@@ -11,7 +11,7 @@
  *   Smart City Jena
  **********************************************************************/
 
-import { type Context, escape, type Drawing } from '../context'
+import { type Context, escape, type Drawing, type Option } from '../context'
 import { flowsOf, shownName, STAGE, type Flow } from '../flows'
 import { columnNamed, toNumber } from '../table'
 
@@ -128,4 +128,46 @@ export function sankey(whole: Context): Drawing {
     },
   ]
   return { option }
+}
+
+/**
+ * Sankeys that keep their nodes where they are, for the periods of a film
+ * and the cells of a chart repeated.
+ *
+ * Laid out on its own, each would order its nodes by its own flows, and a
+ * period in which Food falls behind Drink would swap the two bands across
+ * the tile - movement that says nothing. So every drawing gets every node
+ * any of them has, in one order - by stage, the largest over all of them
+ * first - in one colour each, and is laid out in that order: a node only
+ * grows and shrinks. A node a drawing has no flow for stands there with no
+ * height.
+ */
+export function steadySankey(options: Option[]): void {
+  type Node = { name: string; depth: number }
+  const series = options.map((option) => (Array.isArray(option.series) ? option.series[0] : undefined)).filter((each) => each?.type === 'sankey')
+  if (series.length < 2) return
+  const depth = new Map<string, number>()
+  const total = new Map<string, number>()
+  for (const each of series) {
+    for (const node of each.data as Node[]) if (!depth.has(node.name)) depth.set(node.name, node.depth)
+    for (const link of each.links as Flow[]) {
+      // A node is as large as the larger of what flows in and what flows out; either says how large it is.
+      total.set(link.source, (total.get(link.source) ?? 0) + link.value)
+      total.set(link.target, (total.get(link.target) ?? 0) + link.value)
+    }
+  }
+  const names = [...depth.keys()].sort((a, b) => depth.get(a)! - depth.get(b)! || (total.get(b) ?? 0) - (total.get(a) ?? 0))
+  const crowd = Math.max(...[...new Set(depth.values())].map((stage) => names.filter((name) => depth.get(name) === stage).length))
+  // The palette every drawing starts from (context.base); the nodes take their colours from it by place.
+  const palette: string[] = Array.isArray(options[0].color) ? options[0].color : []
+  for (const each of series) {
+    each.data = names.map((name, index) => ({
+      name,
+      depth: depth.get(name),
+      ...(palette.length ? { itemStyle: { color: palette[index % palette.length] } } : {}),
+    }))
+    // In the order given: ECharts' own passes would move the nodes again, period by period.
+    each.layoutIterations = 0
+    if (crowd > 1) each.nodeGap = Math.min(each.nodeGap ?? 10, Math.max(0, Math.floor(100 / (crowd - 1))))
+  }
 }

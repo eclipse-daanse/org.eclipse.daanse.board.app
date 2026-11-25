@@ -112,7 +112,14 @@ interface Tile extends Node {
  * paler, so that a tile stands apart from the one it lies in.
  */
 function coloured(context: Context, tree: Node[], depth: number): Tile[] {
-  const set = context.palette.set
+  // ECharts lays the tiles out largest first and hands out its colours in that order; so do these.
+  const order = tree.map((_, index) => index).sort((a, b) => (tree[b].value ?? 0) - (tree[a].value ?? 0))
+  const rank = new Map(order.map((index, place) => [tree[index].name, place]))
+  return painted(tree, (name) => context.palette.set[(rank.get(name) ?? 0) % context.palette.set.length], depth)
+}
+
+/** A tree in tiles: each tile of the first level in the colour given for its name, the deeper ones paler. */
+function painted(tree: Node[], colourOf: (name: string) => string, depth: number): Tile[] {
   const paint = (node: Node, base: string, level: number): Tile => {
     const color = level > 1 ? colourAt([base, '#ffffff'], ((level - 1) / Math.max(1, depth - 1)) * 0.4) : base
     const ink = inkOn(color)
@@ -122,10 +129,57 @@ function coloured(context: Context, tree: Node[], depth: number): Tile[] {
     if (node.children) tile.children = node.children.map((child) => paint(child, base, level + 1))
     return tile
   }
-  // ECharts lays the tiles out largest first and hands out its colours in that order; so do these.
-  const order = tree.map((_, index) => index).sort((a, b) => (tree[b].value ?? 0) - (tree[a].value ?? 0))
-  const colours = new Map(order.map((index, rank) => [index, set[rank % set.length]]))
-  return tree.map((node, index) => paint(node, colours.get(index)!, 1))
+  return tree.map((node) => paint(node, colourOf(node.name), 1))
+}
+
+/**
+ * Treemaps of the periods of one film, made to agree: every tile at the
+ * same place and in the same colour in each, so that between two periods
+ * only the sizes change.
+ *
+ * ECharts sorts the tiles of each drawing by their value, largest first,
+ * and lays them out in that order - so a member that grew past another
+ * changed places with it, and its colour, handed out by that order, went
+ * with the place. Here the order is the one of all periods together, the
+ * largest over all of them first, and ECharts is told to keep it. A layout
+ * by squares still sets the rows by the sizes, so a member that changes
+ * greatly may move a little; one that changes little stays where it was.
+ */
+export function steadyTreemap(options: Option[]): void {
+  const series = options.map((option) => (Array.isArray(option.series) ? option.series[0] : undefined)).filter((each) => each?.type === 'treemap')
+  if (series.length < 2) return
+  const total = new Map<string, number>()
+  const first = new Map<string, number>()
+  const count = (nodes: Tile[], path: string) =>
+    nodes.forEach((node) => {
+      const key = `${path}\u0001${node.name}`
+      total.set(key, (total.get(key) ?? 0) + (Number(node.value) || 0))
+      if (!first.has(key)) first.set(key, first.size)
+      if (node.children) count(node.children, key)
+    })
+  for (const each of series) count(each.data as Tile[], '')
+  const ordered = (nodes: Tile[], path: string): Tile[] =>
+    nodes
+      .map((node) => {
+        const key = `${path}\u0001${node.name}`
+        return node.children ? { ...node, children: ordered(node.children, key) } : node
+      })
+      .sort((a, b) => {
+        const [ka, kb] = [`${path}\u0001${a.name}`, `${path}\u0001${b.name}`]
+        return total.get(kb)! - total.get(ka)! || first.get(ka)! - first.get(kb)!
+      })
+  // The colour of a member of the first level, by its place over all periods: the same in each.
+  const tops = [...total.keys()].filter((key) => key.lastIndexOf('\u0001') === 0)
+  tops.sort((a, b) => total.get(b)! - total.get(a)! || first.get(a)! - first.get(b)!)
+  const palette: string[] = Array.isArray(options[0].color) ? options[0].color : []
+  const colour = new Map(tops.map((key, place) => [key.slice(1), palette.length ? palette[place % palette.length] : undefined]))
+  const depth = Math.max(...series.map((each) => depthOf(each.data as Node[])))
+  for (const each of series) {
+    const tiles = ordered(each.data as Tile[], '')
+    each.data = palette.length ? painted(tiles, (name) => colour.get(name)!, depth) : tiles
+    // In the order given, not by the values of this period.
+    each.sort = false
+  }
 }
 
 /** A colour with its hue and saturation kept and its HSL lightness set, as ECharts does for a border. */

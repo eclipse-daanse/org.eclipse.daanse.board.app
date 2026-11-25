@@ -21,6 +21,7 @@
  * new one.
  */
 import { type EClass, type EStructuralFeature } from '@emfts/core'
+import type { Component } from 'vue'
 import { componentRegistry } from '@emfts/vue-registry'
 import { VariablesPackage } from 'org.eclipse.daanse.board.app.lib.variables'
 import SettingsListWidget from './SettingsListWidget.vue'
@@ -78,7 +79,16 @@ export function registerListRenderer(eClass: EClass, seen = new Set<EClass>()): 
   if (seen.has(eClass)) return
   seen.add(eClass)
 
-  for (const feature of eClass.getEStructuralFeatures()) {
+  /*
+   * Every feature the class has, its own and those of the classes it
+   * extends. The composer looks a renderer up by the class of the object
+   * it draws, so a feature inherited but registered only on the class that
+   * declares it is not found for the subclass: the compare settings of the
+   * visual widget drew the kind and the palette they inherit as text areas.
+   * Each is registered for the class drawn and for the class declaring it
+   * (registerFeature), since the composer asks by either.
+   */
+  for (const feature of eClass.getEAllStructuralFeatures()) {
     if (isMany(feature)) {
       /*
        * A list of plain values - which forecast parameters to chart, say -
@@ -87,19 +97,11 @@ export function registerListRenderer(eClass: EClass, seen = new Set<EClass>()): 
        * would ask it which class its entries are and find no answer.
        */
       if (isAttribute(feature)) {
-        componentRegistry.registerForFeature(
-          eClass,
-          feature.getName?.() ?? '',
-          SettingsFieldWidget,
-        )
+        registerFeature(eClass, feature, SettingsFieldWidget)
         continue
       }
 
-      componentRegistry.registerForFeature(
-        eClass,
-        feature.getName?.() ?? '',
-        SettingsListWidget,
-      )
+      registerFeature(eClass, feature, SettingsListWidget)
       /* Each entry is a form too, so the class the list is typed against
        * needs its own features registered - otherwise an entry's fields
        * fall back to the composer's default and ignore their form. */
@@ -115,11 +117,7 @@ export function registerListRenderer(eClass: EClass, seen = new Set<EClass>()): 
      * own renderer is registered against the type above.
      */
     if (isContainedObject(feature)) {
-      componentRegistry.registerForFeature(
-        eClass,
-        feature.getName?.() ?? '',
-        SettingsObjectWidget,
-      )
+      registerFeature(eClass, feature, SettingsObjectWidget)
       /* The nested class needs its own features registered too - its lists
        * are drawn by the same renderer, one level further in. */
       const target = (feature as any).getEReferenceType?.()
@@ -135,13 +133,22 @@ export function registerListRenderer(eClass: EClass, seen = new Set<EClass>()): 
      * it leaves the {x} off, there being no wrapper to bind.
      */
     if (isAttribute(feature)) {
-      componentRegistry.registerForFeature(
-        eClass,
-        feature.getName?.() ?? '',
-        SettingsFieldWidget,
-      )
+      registerFeature(eClass, feature, SettingsFieldWidget)
     }
   }
+}
+
+/*
+ * A feature's renderer, under the class of the object drawn and under the
+ * class that declares the feature. The composer asks by the object's class
+ * where it has the object, and by the declaring class where it does not; a
+ * feature a subclass inherits is found only if it is under both.
+ */
+function registerFeature(eClass: EClass, feature: EStructuralFeature, renderer: Component): void {
+  const name = feature.getName?.() ?? ''
+  componentRegistry.registerForFeature(eClass, name, renderer)
+  const declaring = feature.getEContainingClass?.()
+  if (declaring && declaring !== eClass) componentRegistry.registerForFeature(declaring, name, renderer)
 }
 
 function isAttribute(feature: EStructuralFeature): boolean {

@@ -22,7 +22,12 @@ import { BasicEPackage, BasicEClass, BasicEAttribute, BasicEReference, EPackageR
 import type { EClass, EAttribute, EReference, EEnum, EDataType } from '@emfts/core';
 import { VisualwidgetsFactory } from './VisualwidgetsFactory.js';
 import { VisualKind } from './VisualKind.js';
+import { VisualRepeat } from './VisualRepeat.js';
 import { VisualPalette } from './VisualPalette.js';
+import { VisualCompareBy } from './VisualCompareBy.js';
+import { VisualCompareLayout } from './VisualCompareLayout.js';
+import { VisualDiffType } from './VisualDiffType.js';
+import { VisualDisplay } from './VisualDisplay.js';
 
 /**
  * Resolve a dependency package from the registry, failing with an actionable
@@ -75,8 +80,29 @@ export class VisualwidgetsPackage extends BasicEPackage {
     VISUAL_SETTINGS__SHOW_LABELS: null as unknown as EAttribute | EReference,
     VISUAL_SETTINGS__TOP_N: null as unknown as EAttribute | EReference,
     VISUAL_SETTINGS__FRAME_DURATION: null as unknown as EAttribute | EReference,
+    VISUAL_SETTINGS__TIMELINE: null as unknown as EAttribute | EReference,
+    VISUAL_SETTINGS__AUTOPLAY: null as unknown as EAttribute | EReference,
+    VISUAL_SETTINGS__REPEAT_BY: null as unknown as EAttribute | EReference,
+    VISUAL_SETTINGS__OPEN_COLUMN: null as unknown as EAttribute | EReference,
+    VISUAL_SETTINGS__CLOSE_COLUMN: null as unknown as EAttribute | EReference,
+    VISUAL_SETTINGS__LOW_COLUMN: null as unknown as EAttribute | EReference,
+    VISUAL_SETTINGS__HIGH_COLUMN: null as unknown as EAttribute | EReference,
+    VISUAL_COMPARE_SETTINGS: null as unknown as EClass,
+    VISUAL_COMPARE_SETTINGS__COMPARE_BY: null as unknown as EAttribute | EReference,
+    VISUAL_COMPARE_SETTINGS__SIDE_A: null as unknown as EAttribute | EReference,
+    VISUAL_COMPARE_SETTINGS__SIDE_B: null as unknown as EAttribute | EReference,
+    VISUAL_COMPARE_SETTINGS__LAYOUT: null as unknown as EAttribute | EReference,
+    VISUAL_COMPARE_SETTINGS__DIFF_TYPE: null as unknown as EAttribute | EReference,
+    VISUAL_COMPARE_SETTINGS__DISPLAY: null as unknown as EAttribute | EReference,
+    VISUAL_COMPARE_SETTINGS__THRESHOLD: null as unknown as EAttribute | EReference,
+    VISUAL_COMPARE_SETTINGS__HIDE_UNCHANGED: null as unknown as EAttribute | EReference,
     VISUAL_KIND: null as unknown as EEnum,
+    VISUAL_REPEAT: null as unknown as EEnum,
     VISUAL_PALETTE: null as unknown as EEnum,
+    VISUAL_COMPARE_BY: null as unknown as EEnum,
+    VISUAL_COMPARE_LAYOUT: null as unknown as EEnum,
+    VISUAL_DIFF_TYPE: null as unknown as EEnum,
+    VISUAL_DISPLAY: null as unknown as EEnum,
   };
 
   private constructor() {
@@ -232,6 +258,150 @@ export class VisualwidgetsPackage extends BasicEPackage {
     visualSettingsClass.getEStructuralFeatures().push(visualSettings_frameDuration);
     VisualwidgetsPackage.Literals.VISUAL_SETTINGS__FRAME_DURATION = visualSettings_frameDuration;
 
+    // Create timeline feature
+    const visualSettings_timeline = new BasicEAttribute();
+    visualSettings_timeline.setName('timeline');
+    visualSettings_timeline.setLowerBound(0);
+    visualSettings_timeline.setUpperBound(1);
+    visualSettings_timeline.setDefaultValueLiteral("true");
+    visualSettingsClass.getEStructuralFeatures().push(visualSettings_timeline);
+    VisualwidgetsPackage.Literals.VISUAL_SETTINGS__TIMELINE = visualSettings_timeline;
+
+    // Create autoplay feature
+    const visualSettings_autoplay = new BasicEAttribute();
+    visualSettings_autoplay.setName('autoplay');
+    visualSettings_autoplay.setLowerBound(0);
+    visualSettings_autoplay.setUpperBound(1);
+    visualSettings_autoplay.setDefaultValueLiteral("false");
+    visualSettingsClass.getEStructuralFeatures().push(visualSettings_autoplay);
+    VisualwidgetsPackage.Literals.VISUAL_SETTINGS__AUTOPLAY = visualSettings_autoplay;
+
+    // Create repeatBy feature
+    const visualSettings_repeatBy = new BasicEAttribute();
+    visualSettings_repeatBy.setName('repeatBy');
+    visualSettings_repeatBy.setLowerBound(0);
+    visualSettings_repeatBy.setUpperBound(1);
+    visualSettings_repeatBy.setDefaultValueLiteral("none");
+    visualSettingsClass.getEStructuralFeatures().push(visualSettings_repeatBy);
+    VisualwidgetsPackage.Literals.VISUAL_SETTINGS__REPEAT_BY = visualSettings_repeatBy;
+
+    // Create openColumn feature
+    const visualSettings_openColumn = new BasicEReference();
+    visualSettings_openColumn.setContainment(false);
+    visualSettings_openColumn.setName('openColumn');
+    visualSettings_openColumn.setLowerBound(0);
+    visualSettings_openColumn.setUpperBound(1);
+    visualSettingsClass.getEStructuralFeatures().push(visualSettings_openColumn);
+    VisualwidgetsPackage.Literals.VISUAL_SETTINGS__OPEN_COLUMN = visualSettings_openColumn;
+
+    // Create closeColumn feature
+    const visualSettings_closeColumn = new BasicEReference();
+    visualSettings_closeColumn.setContainment(false);
+    visualSettings_closeColumn.setName('closeColumn');
+    visualSettings_closeColumn.setLowerBound(0);
+    visualSettings_closeColumn.setUpperBound(1);
+    visualSettingsClass.getEStructuralFeatures().push(visualSettings_closeColumn);
+    VisualwidgetsPackage.Literals.VISUAL_SETTINGS__CLOSE_COLUMN = visualSettings_closeColumn;
+
+    // Create lowColumn feature
+    const visualSettings_lowColumn = new BasicEReference();
+    visualSettings_lowColumn.setContainment(false);
+    visualSettings_lowColumn.setName('lowColumn');
+    visualSettings_lowColumn.setLowerBound(0);
+    visualSettings_lowColumn.setUpperBound(1);
+    visualSettingsClass.getEStructuralFeatures().push(visualSettings_lowColumn);
+    VisualwidgetsPackage.Literals.VISUAL_SETTINGS__LOW_COLUMN = visualSettings_lowColumn;
+
+    // Create highColumn feature
+    const visualSettings_highColumn = new BasicEReference();
+    visualSettings_highColumn.setContainment(false);
+    visualSettings_highColumn.setName('highColumn');
+    visualSettings_highColumn.setLowerBound(0);
+    visualSettings_highColumn.setUpperBound(1);
+    visualSettingsClass.getEStructuralFeatures().push(visualSettings_highColumn);
+    VisualwidgetsPackage.Literals.VISUAL_SETTINGS__HIGH_COLUMN = visualSettings_highColumn;
+
+    // Create VisualCompareSettings class
+    const visualCompareSettingsClass = new BasicEClass();
+    visualCompareSettingsClass.setName('VisualCompareSettings');
+    visualCompareSettingsClass.setAbstract(false);
+    visualCompareSettingsClass.setInterface(false);
+    this.getEClassifiers().push(visualCompareSettingsClass);
+    visualCompareSettingsClass.setEPackage(this);
+    VisualwidgetsPackage.Literals.VISUAL_COMPARE_SETTINGS = visualCompareSettingsClass;
+
+    // Create compareBy feature
+    const visualCompareSettings_compareBy = new BasicEAttribute();
+    visualCompareSettings_compareBy.setName('compareBy');
+    visualCompareSettings_compareBy.setLowerBound(0);
+    visualCompareSettings_compareBy.setUpperBound(1);
+    visualCompareSettings_compareBy.setDefaultValueLiteral("time");
+    visualCompareSettingsClass.getEStructuralFeatures().push(visualCompareSettings_compareBy);
+    VisualwidgetsPackage.Literals.VISUAL_COMPARE_SETTINGS__COMPARE_BY = visualCompareSettings_compareBy;
+
+    // Create sideA feature
+    const visualCompareSettings_sideA = new BasicEAttribute();
+    visualCompareSettings_sideA.setName('sideA');
+    visualCompareSettings_sideA.setLowerBound(0);
+    visualCompareSettings_sideA.setUpperBound(1);
+    visualCompareSettings_sideA.setDefaultValueLiteral("");
+    visualCompareSettingsClass.getEStructuralFeatures().push(visualCompareSettings_sideA);
+    VisualwidgetsPackage.Literals.VISUAL_COMPARE_SETTINGS__SIDE_A = visualCompareSettings_sideA;
+
+    // Create sideB feature
+    const visualCompareSettings_sideB = new BasicEAttribute();
+    visualCompareSettings_sideB.setName('sideB');
+    visualCompareSettings_sideB.setLowerBound(0);
+    visualCompareSettings_sideB.setUpperBound(1);
+    visualCompareSettings_sideB.setDefaultValueLiteral("");
+    visualCompareSettingsClass.getEStructuralFeatures().push(visualCompareSettings_sideB);
+    VisualwidgetsPackage.Literals.VISUAL_COMPARE_SETTINGS__SIDE_B = visualCompareSettings_sideB;
+
+    // Create layout feature
+    const visualCompareSettings_layout = new BasicEAttribute();
+    visualCompareSettings_layout.setName('layout');
+    visualCompareSettings_layout.setLowerBound(0);
+    visualCompareSettings_layout.setUpperBound(1);
+    visualCompareSettings_layout.setDefaultValueLiteral("sideBySideDiff");
+    visualCompareSettingsClass.getEStructuralFeatures().push(visualCompareSettings_layout);
+    VisualwidgetsPackage.Literals.VISUAL_COMPARE_SETTINGS__LAYOUT = visualCompareSettings_layout;
+
+    // Create diffType feature
+    const visualCompareSettings_diffType = new BasicEAttribute();
+    visualCompareSettings_diffType.setName('diffType');
+    visualCompareSettings_diffType.setLowerBound(0);
+    visualCompareSettings_diffType.setUpperBound(1);
+    visualCompareSettings_diffType.setDefaultValueLiteral("absolute");
+    visualCompareSettingsClass.getEStructuralFeatures().push(visualCompareSettings_diffType);
+    VisualwidgetsPackage.Literals.VISUAL_COMPARE_SETTINGS__DIFF_TYPE = visualCompareSettings_diffType;
+
+    // Create display feature
+    const visualCompareSettings_display = new BasicEAttribute();
+    visualCompareSettings_display.setName('display');
+    visualCompareSettings_display.setLowerBound(0);
+    visualCompareSettings_display.setUpperBound(1);
+    visualCompareSettings_display.setDefaultValueLiteral("chart");
+    visualCompareSettingsClass.getEStructuralFeatures().push(visualCompareSettings_display);
+    VisualwidgetsPackage.Literals.VISUAL_COMPARE_SETTINGS__DISPLAY = visualCompareSettings_display;
+
+    // Create threshold feature
+    const visualCompareSettings_threshold = new BasicEAttribute();
+    visualCompareSettings_threshold.setName('threshold');
+    visualCompareSettings_threshold.setLowerBound(0);
+    visualCompareSettings_threshold.setUpperBound(1);
+    visualCompareSettings_threshold.setDefaultValueLiteral("0");
+    visualCompareSettingsClass.getEStructuralFeatures().push(visualCompareSettings_threshold);
+    VisualwidgetsPackage.Literals.VISUAL_COMPARE_SETTINGS__THRESHOLD = visualCompareSettings_threshold;
+
+    // Create hideUnchanged feature
+    const visualCompareSettings_hideUnchanged = new BasicEAttribute();
+    visualCompareSettings_hideUnchanged.setName('hideUnchanged');
+    visualCompareSettings_hideUnchanged.setLowerBound(0);
+    visualCompareSettings_hideUnchanged.setUpperBound(1);
+    visualCompareSettings_hideUnchanged.setDefaultValueLiteral("false");
+    visualCompareSettingsClass.getEStructuralFeatures().push(visualCompareSettings_hideUnchanged);
+    VisualwidgetsPackage.Literals.VISUAL_COMPARE_SETTINGS__HIDE_UNCHANGED = visualCompareSettings_hideUnchanged;
+
     // Create VisualKind enum
     const visualKindEnumType = new BasicEEnum();
     visualKindEnumType.setName('VisualKind');
@@ -366,6 +536,66 @@ export class VisualwidgetsPackage extends BasicEPackage {
       visualKindEnumType.addLiteral(literal);
     }
     {
+      const literal = new BasicEEnumLiteral();
+      literal.setName("CANDLESTICK");
+      literal.setValue(13);
+      literal.setLiteral("candlestick");
+      // the generated string constant is the literal's instance, so
+      // createFromString returns the value the generated type declares (#53)
+      literal.setInstance(VisualKind.CANDLESTICK);
+      visualKindEnumType.addLiteral(literal);
+    }
+    {
+      const literal = new BasicEEnumLiteral();
+      literal.setName("SANKEY3D");
+      literal.setValue(14);
+      literal.setLiteral("sankey3d");
+      // the generated string constant is the literal's instance, so
+      // createFromString returns the value the generated type declares (#53)
+      literal.setInstance(VisualKind.SANKEY3D);
+      visualKindEnumType.addLiteral(literal);
+    }
+    {
+      const literal = new BasicEEnumLiteral();
+      literal.setName("BAR");
+      literal.setValue(15);
+      literal.setLiteral("bar");
+      // the generated string constant is the literal's instance, so
+      // createFromString returns the value the generated type declares (#53)
+      literal.setInstance(VisualKind.BAR);
+      visualKindEnumType.addLiteral(literal);
+    }
+    {
+      const literal = new BasicEEnumLiteral();
+      literal.setName("LINE");
+      literal.setValue(16);
+      literal.setLiteral("line");
+      // the generated string constant is the literal's instance, so
+      // createFromString returns the value the generated type declares (#53)
+      literal.setInstance(VisualKind.LINE);
+      visualKindEnumType.addLiteral(literal);
+    }
+    {
+      const literal = new BasicEEnumLiteral();
+      literal.setName("AREA");
+      literal.setValue(17);
+      literal.setLiteral("area");
+      // the generated string constant is the literal's instance, so
+      // createFromString returns the value the generated type declares (#53)
+      literal.setInstance(VisualKind.AREA);
+      visualKindEnumType.addLiteral(literal);
+    }
+    {
+      const literal = new BasicEEnumLiteral();
+      literal.setName("PIE");
+      literal.setValue(18);
+      literal.setLiteral("pie");
+      // the generated string constant is the literal's instance, so
+      // createFromString returns the value the generated type declares (#53)
+      literal.setInstance(VisualKind.PIE);
+      visualKindEnumType.addLiteral(literal);
+    }
+    {
       const annotation = new BasicEAnnotation();
       annotation.setSource("http://www.eclipse.org/emf/2002/GenModel");
       annotation.getDetails().putByKey("documentation", "What the table is drawn as.");
@@ -373,6 +603,48 @@ export class VisualwidgetsPackage extends BasicEPackage {
     }
     VisualwidgetsPackage.Literals.VISUAL_KIND = visualKindEnumType;
     this.getEClassifiers().push(visualKindEnumType);
+
+    // Create VisualRepeat enum
+    const visualRepeatEnumType = new BasicEEnum();
+    visualRepeatEnumType.setName('VisualRepeat');
+    {
+      const literal = new BasicEEnumLiteral();
+      literal.setName("NONE");
+      literal.setValue(0);
+      literal.setLiteral("none");
+      // the generated string constant is the literal's instance, so
+      // createFromString returns the value the generated type declares (#53)
+      literal.setInstance(VisualRepeat.NONE);
+      visualRepeatEnumType.addLiteral(literal);
+    }
+    {
+      const literal = new BasicEEnumLiteral();
+      literal.setName("ROWS");
+      literal.setValue(1);
+      literal.setLiteral("rows");
+      // the generated string constant is the literal's instance, so
+      // createFromString returns the value the generated type declares (#53)
+      literal.setInstance(VisualRepeat.ROWS);
+      visualRepeatEnumType.addLiteral(literal);
+    }
+    {
+      const literal = new BasicEEnumLiteral();
+      literal.setName("COLUMNS");
+      literal.setValue(2);
+      literal.setLiteral("columns");
+      // the generated string constant is the literal's instance, so
+      // createFromString returns the value the generated type declares (#53)
+      literal.setInstance(VisualRepeat.COLUMNS);
+      visualRepeatEnumType.addLiteral(literal);
+    }
+    {
+      const annotation = new BasicEAnnotation();
+      annotation.setSource("http://www.eclipse.org/emf/2002/GenModel");
+      annotation.getDetails().putByKey("documentation", "What a chart is repeated by: once per member of the outermost level of the rows, or of the columns, side by side and on one scale.");
+      visualRepeatEnumType.getEAnnotations().push(annotation);
+    }
+    VisualwidgetsPackage.Literals.VISUAL_REPEAT = visualRepeatEnumType;
+    this.getEClassifiers().push(visualRepeatEnumType);
 
     // Create VisualPalette enum
     const visualPaletteEnumType = new BasicEEnum();
@@ -436,10 +708,169 @@ export class VisualwidgetsPackage extends BasicEPackage {
     VisualwidgetsPackage.Literals.VISUAL_PALETTE = visualPaletteEnumType;
     this.getEClassifiers().push(visualPaletteEnumType);
 
+    // Create VisualCompareBy enum
+    const visualCompareByEnumType = new BasicEEnum();
+    visualCompareByEnumType.setName('VisualCompareBy');
+    {
+      const literal = new BasicEEnumLiteral();
+      literal.setName("TIME");
+      literal.setValue(0);
+      literal.setLiteral("time");
+      // the generated string constant is the literal's instance, so
+      // createFromString returns the value the generated type declares (#53)
+      literal.setInstance(VisualCompareBy.TIME);
+      visualCompareByEnumType.addLiteral(literal);
+    }
+    {
+      const literal = new BasicEEnumLiteral();
+      literal.setName("ROWS");
+      literal.setValue(1);
+      literal.setLiteral("rows");
+      // the generated string constant is the literal's instance, so
+      // createFromString returns the value the generated type declares (#53)
+      literal.setInstance(VisualCompareBy.ROWS);
+      visualCompareByEnumType.addLiteral(literal);
+    }
+    {
+      const literal = new BasicEEnumLiteral();
+      literal.setName("COLUMNS");
+      literal.setValue(2);
+      literal.setLiteral("columns");
+      // the generated string constant is the literal's instance, so
+      // createFromString returns the value the generated type declares (#53)
+      literal.setInstance(VisualCompareBy.COLUMNS);
+      visualCompareByEnumType.addLiteral(literal);
+    }
+    {
+      const annotation = new BasicEAnnotation();
+      annotation.setSource("http://www.eclipse.org/emf/2002/GenModel");
+      annotation.getDetails().putByKey("documentation", "What two parts of a table are: two periods of its time, two members of the outermost level of its rows, or of its columns.");
+      visualCompareByEnumType.getEAnnotations().push(annotation);
+    }
+    VisualwidgetsPackage.Literals.VISUAL_COMPARE_BY = visualCompareByEnumType;
+    this.getEClassifiers().push(visualCompareByEnumType);
+
+    // Create VisualCompareLayout enum
+    const visualCompareLayoutEnumType = new BasicEEnum();
+    visualCompareLayoutEnumType.setName('VisualCompareLayout');
+    {
+      const literal = new BasicEEnumLiteral();
+      literal.setName("SIDE_BY_SIDE");
+      literal.setValue(0);
+      literal.setLiteral("sideBySide");
+      // the generated string constant is the literal's instance, so
+      // createFromString returns the value the generated type declares (#53)
+      literal.setInstance(VisualCompareLayout.SIDE_BY_SIDE);
+      visualCompareLayoutEnumType.addLiteral(literal);
+    }
+    {
+      const literal = new BasicEEnumLiteral();
+      literal.setName("SIDE_BY_SIDE_DIFF");
+      literal.setValue(1);
+      literal.setLiteral("sideBySideDiff");
+      // the generated string constant is the literal's instance, so
+      // createFromString returns the value the generated type declares (#53)
+      literal.setInstance(VisualCompareLayout.SIDE_BY_SIDE_DIFF);
+      visualCompareLayoutEnumType.addLiteral(literal);
+    }
+    {
+      const literal = new BasicEEnumLiteral();
+      literal.setName("DIFF_ONLY");
+      literal.setValue(2);
+      literal.setLiteral("diffOnly");
+      // the generated string constant is the literal's instance, so
+      // createFromString returns the value the generated type declares (#53)
+      literal.setInstance(VisualCompareLayout.DIFF_ONLY);
+      visualCompareLayoutEnumType.addLiteral(literal);
+    }
+    {
+      const annotation = new BasicEAnnotation();
+      annotation.setSource("http://www.eclipse.org/emf/2002/GenModel");
+      annotation.getDetails().putByKey("documentation", "How two parts are put against each other: side by side, side by side with their difference beside them, or the difference alone.");
+      visualCompareLayoutEnumType.getEAnnotations().push(annotation);
+    }
+    VisualwidgetsPackage.Literals.VISUAL_COMPARE_LAYOUT = visualCompareLayoutEnumType;
+    this.getEClassifiers().push(visualCompareLayoutEnumType);
+
+    // Create VisualDiffType enum
+    const visualDiffTypeEnumType = new BasicEEnum();
+    visualDiffTypeEnumType.setName('VisualDiffType');
+    {
+      const literal = new BasicEEnumLiteral();
+      literal.setName("ABSOLUTE");
+      literal.setValue(0);
+      literal.setLiteral("absolute");
+      // the generated string constant is the literal's instance, so
+      // createFromString returns the value the generated type declares (#53)
+      literal.setInstance(VisualDiffType.ABSOLUTE);
+      visualDiffTypeEnumType.addLiteral(literal);
+    }
+    {
+      const literal = new BasicEEnumLiteral();
+      literal.setName("PERCENT");
+      literal.setValue(1);
+      literal.setLiteral("percent");
+      // the generated string constant is the literal's instance, so
+      // createFromString returns the value the generated type declares (#53)
+      literal.setInstance(VisualDiffType.PERCENT);
+      visualDiffTypeEnumType.addLiteral(literal);
+    }
+    {
+      const literal = new BasicEEnumLiteral();
+      literal.setName("BOTH");
+      literal.setValue(2);
+      literal.setLiteral("both");
+      // the generated string constant is the literal's instance, so
+      // createFromString returns the value the generated type declares (#53)
+      literal.setInstance(VisualDiffType.BOTH);
+      visualDiffTypeEnumType.addLiteral(literal);
+    }
+    {
+      const annotation = new BasicEAnnotation();
+      annotation.setSource("http://www.eclipse.org/emf/2002/GenModel");
+      annotation.getDetails().putByKey("documentation", "How a difference is written: B minus A, the same as a share of A, or both. A chart draws the share only when asked for it alone.");
+      visualDiffTypeEnumType.getEAnnotations().push(annotation);
+    }
+    VisualwidgetsPackage.Literals.VISUAL_DIFF_TYPE = visualDiffTypeEnumType;
+    this.getEClassifiers().push(visualDiffTypeEnumType);
+
+    // Create VisualDisplay enum
+    const visualDisplayEnumType = new BasicEEnum();
+    visualDisplayEnumType.setName('VisualDisplay');
+    {
+      const literal = new BasicEEnumLiteral();
+      literal.setName("CHART");
+      literal.setValue(0);
+      literal.setLiteral("chart");
+      // the generated string constant is the literal's instance, so
+      // createFromString returns the value the generated type declares (#53)
+      literal.setInstance(VisualDisplay.CHART);
+      visualDisplayEnumType.addLiteral(literal);
+    }
+    {
+      const literal = new BasicEEnumLiteral();
+      literal.setName("TABLE");
+      literal.setValue(1);
+      literal.setLiteral("table");
+      // the generated string constant is the literal's instance, so
+      // createFromString returns the value the generated type declares (#53)
+      literal.setInstance(VisualDisplay.TABLE);
+      visualDisplayEnumType.addLiteral(literal);
+    }
+    {
+      const annotation = new BasicEAnnotation();
+      annotation.setSource("http://www.eclipse.org/emf/2002/GenModel");
+      annotation.getDetails().putByKey("documentation", "Whether the parts compared are drawn as the chart's kind or written out as a table.");
+      visualDisplayEnumType.getEAnnotations().push(annotation);
+    }
+    VisualwidgetsPackage.Literals.VISUAL_DISPLAY = visualDisplayEnumType;
+    this.getEClassifiers().push(visualDisplayEnumType);
+
 
     // ============================================
     // Set ESuperTypes (must be done after all classes are created)
     // ============================================
+    (VisualwidgetsPackage.Literals.VISUAL_COMPARE_SETTINGS as BasicEClass).getESuperTypes().push(VisualwidgetsPackage.Literals.VISUAL_SETTINGS);
 
     // ============================================
     // Set ETypes for all features (must be done after all classes are created).
@@ -460,6 +891,21 @@ export class VisualwidgetsPackage extends BasicEPackage {
     (VisualwidgetsPackage.Literals.VISUAL_SETTINGS__SHOW_LABELS as BasicEAttribute).setEType(getEcorePackage().getEClassifier('EBoolean')!);
     (VisualwidgetsPackage.Literals.VISUAL_SETTINGS__TOP_N as BasicEAttribute).setEType(getEcorePackage().getEClassifier('EInt')!);
     (VisualwidgetsPackage.Literals.VISUAL_SETTINGS__FRAME_DURATION as BasicEAttribute).setEType(getEcorePackage().getEClassifier('EInt')!);
+    (VisualwidgetsPackage.Literals.VISUAL_SETTINGS__TIMELINE as BasicEAttribute).setEType(getEcorePackage().getEClassifier('EBoolean')!);
+    (VisualwidgetsPackage.Literals.VISUAL_SETTINGS__AUTOPLAY as BasicEAttribute).setEType(getEcorePackage().getEClassifier('EBoolean')!);
+    (VisualwidgetsPackage.Literals.VISUAL_SETTINGS__REPEAT_BY as BasicEAttribute).setEType(VisualwidgetsPackage.Literals.VISUAL_REPEAT);
+    (VisualwidgetsPackage.Literals.VISUAL_SETTINGS__OPEN_COLUMN as BasicEReference).setEType(requireEPackage('http://org.eclipse.daanse.board.app.lib.variables').getEClassifier('VariableWrapper')!);
+    (VisualwidgetsPackage.Literals.VISUAL_SETTINGS__CLOSE_COLUMN as BasicEReference).setEType(requireEPackage('http://org.eclipse.daanse.board.app.lib.variables').getEClassifier('VariableWrapper')!);
+    (VisualwidgetsPackage.Literals.VISUAL_SETTINGS__LOW_COLUMN as BasicEReference).setEType(requireEPackage('http://org.eclipse.daanse.board.app.lib.variables').getEClassifier('VariableWrapper')!);
+    (VisualwidgetsPackage.Literals.VISUAL_SETTINGS__HIGH_COLUMN as BasicEReference).setEType(requireEPackage('http://org.eclipse.daanse.board.app.lib.variables').getEClassifier('VariableWrapper')!);
+    (VisualwidgetsPackage.Literals.VISUAL_COMPARE_SETTINGS__COMPARE_BY as BasicEAttribute).setEType(VisualwidgetsPackage.Literals.VISUAL_COMPARE_BY);
+    (VisualwidgetsPackage.Literals.VISUAL_COMPARE_SETTINGS__SIDE_A as BasicEAttribute).setEType(getEcorePackage().getEClassifier('EString')!);
+    (VisualwidgetsPackage.Literals.VISUAL_COMPARE_SETTINGS__SIDE_B as BasicEAttribute).setEType(getEcorePackage().getEClassifier('EString')!);
+    (VisualwidgetsPackage.Literals.VISUAL_COMPARE_SETTINGS__LAYOUT as BasicEAttribute).setEType(VisualwidgetsPackage.Literals.VISUAL_COMPARE_LAYOUT);
+    (VisualwidgetsPackage.Literals.VISUAL_COMPARE_SETTINGS__DIFF_TYPE as BasicEAttribute).setEType(VisualwidgetsPackage.Literals.VISUAL_DIFF_TYPE);
+    (VisualwidgetsPackage.Literals.VISUAL_COMPARE_SETTINGS__DISPLAY as BasicEAttribute).setEType(VisualwidgetsPackage.Literals.VISUAL_DISPLAY);
+    (VisualwidgetsPackage.Literals.VISUAL_COMPARE_SETTINGS__THRESHOLD as BasicEAttribute).setEType(getEcorePackage().getEClassifier('EDouble')!);
+    (VisualwidgetsPackage.Literals.VISUAL_COMPARE_SETTINGS__HIDE_UNCHANGED as BasicEAttribute).setEType(getEcorePackage().getEClassifier('EBoolean')!);
 
     // ============================================
     // Set EOpposites (must be done after all features are created) (#59)
