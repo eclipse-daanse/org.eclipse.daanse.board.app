@@ -1,0 +1,41 @@
+{
+  "Fields": {
+    "connection": "Connection (the OData service)",
+    "entitySet": "Entity set",
+    "select": "Properties ($select)",
+    "expand": "Read along ($expand)",
+    "filter": "Filter ($filter)",
+    "orderBy": "Order ($orderby)",
+    "top": "Rows at most ($top)",
+    "skip": "Rows passed over ($skip)"
+  },
+  "Hints": {
+    "connection": "A REST connection whose address is the service root, e.g. https://services.odata.org/V4/Northwind/Northwind.svc",
+    "select": "Empty: all properties.",
+    "expand": "A link to one entry becomes columns Link/Property in a table.",
+    "filter": "An OData expression, e.g. UnitPrice gt 20 and Discontinued eq false. Variables as $name.",
+    "orderBy": "Comma separated, desc for descending, e.g. UnitPrice desc,ProductName.",
+    "top": "Pages the service cuts are read up to this number. 0: no limit."
+  },
+  "Settings": {
+    "reload": "Read $metadata again",
+    "noSets": "The service lists no entity set.",
+    "failure": {
+      "unreachable": "The service cannot be reached, or does not allow the board to read it (CORS).",
+      "unreadable": "The answer to $metadata cannot be read: {{message}}",
+      "answered": "The service answered $metadata with an error: {{message}}"
+    }
+  },
+  "Preview": {
+    "entitySets": "Entity sets ({{count}})",
+    "set": "Entity set",
+    "key": "Key",
+    "properties": "Properties",
+    "links": "Links",
+    "noQuery": "Choose a connection and an entity set to read rows.",
+    "loading": "Reading …",
+    "count": "{{count}} rows",
+    "empty": "The query answered no rows.",
+    "failed": "The service answered with an error: {{message}}"
+  }
+}
