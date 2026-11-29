@@ -36,6 +36,10 @@ Ergebnis, Weiter. Ein nummerierter Schritt ist eine Handlung. Ein Bild
 folgt dort, wo sich der Bildschirm deutlich ändert. Ein orangefarbener
 Rahmen zeigt, wo der Schritt handelt.
 
+Am Ende steht ein Abschnitt „Notizen zur Bedienbarkeit“. Er hält fest, was
+beim Schreiben schwer zu erklären war: unklare Namen, fehlende
+Rückmeldungen, unnötige Schritte. Jeder Punkt verweist auf ein Ticket.
+
 ## Bildschirmfotos neu erzeugen
 
 Die Bilder entstehen durch ein Skript, nicht von Hand:

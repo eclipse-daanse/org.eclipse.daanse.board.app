@@ -78,6 +78,24 @@ gibt nur den Teil `hourly` weiter: Stunden und Temperaturen. Die Werte
 > Einstellungen **Regelmäßig neu laden** ein und gib einen Abstand in
 > Millisekunden an.
 
+## Notizen zur Bedienbarkeit
+
+Beim Schreiben aufgefallen. Jeder Punkt hat ein Ticket.
+
+- Schritt 1: Die Beschreibungen der Datenquellentypen sind englisch und
+  sagen nicht, wofür ein Typ gut ist. [#1448](https://github.com/eclipse-daanse/org.eclipse.daanse.board.app/issues/1448)
+- Schritt 2: Die Felder „Resource Url“, „Selected JSONValue“ und „Polling
+  Interval“ sind englisch und heißen in den Einstellungen anders („Pfad“,
+  „Ausgewählter Wert“, „Abstand (ms)“). [#1448](https://github.com/eclipse-daanse/org.eclipse.daanse.board.app/issues/1448), [#1449](https://github.com/eclipse-daanse/org.eclipse.daanse.board.app/issues/1449)
+- Schritt 2: Die Parameter müssen als URL-Syntax mit Prozent-Kodierung
+  eingetippt werden. Der Abstand zum Neuladen ist in Millisekunden. Bei
+  einem Fehler zeigt die Vorschau nicht, welche Adresse gefragt wurde.
+  [#1456](https://github.com/eclipse-daanse/org.eclipse.daanse.board.app/issues/1456)
+- Schritt 3 und 4: Die zwei Bereiche der Vorschau haben keine Überschrift.
+  Die weißen Kreise sehen nicht wie Knöpfe aus. Die gewählte Zeile ist im
+  dunklen Theme nicht lesbar. [#1454](https://github.com/eclipse-daanse/org.eclipse.daanse.board.app/issues/1454)
+- Schritt 6: Die Einstellungen beginnen mit der technischen UID. [#1457](https://github.com/eclipse-daanse/org.eclipse.daanse.board.app/issues/1457)
+
 ## Weiter
 
 03 · Ein Widget aus einer Datenquelle anlegen (folgt)

@@ -76,7 +76,32 @@ Browserspeicher ab. Nach dem Neuladen der Seite ist die Verbindung noch da.
 > **Hinweis:** Die Prüfung fragt genau die eingegebene Adresse ab. Viele
 > Dienste antworten auf ihre Basisadresse mit einem Fehler, zum Beispiel
 > `https://api.open-meteo.com/v1/` mit 404. Dann steht dort
-> **Nicht erreichbar (404)**, obwohl die Datenquellen später funktionieren.
+> **Nicht erreichbar (404)**, obwohl die Datenquellen später funktionieren
+> ([#1447](https://github.com/eclipse-daanse/org.eclipse.daanse.board.app/issues/1447)).
+
+## Notizen zur Bedienbarkeit
+
+Beim Schreiben aufgefallen. Jeder Punkt hat ein Ticket.
+
+- Schritt 3: Ein neues Board öffnet eine leere Seite im Bearbeitungsmodus.
+  Der erste sinnvolle Schritt ist aber eine Verbindung. Der Weg dorthin ist
+  ein Symbol ohne sichtbare Beschriftung. [#1455](https://github.com/eclipse-daanse/org.eclipse.daanse.board.app/issues/1455)
+- Schritt 2: „Ablegen in“ nennt den Speicherort mit seiner technischen
+  Kennung `BrowserFileRepo`. [#1452](https://github.com/eclipse-daanse/org.eclipse.daanse.board.app/issues/1452)
+- Schritt 4: Jeder neue Arbeitsstand enthält eine Test-Verbindung und eine
+  Test-Datenquelle, die niemand angelegt hat. [#1451](https://github.com/eclipse-daanse/org.eclipse.daanse.board.app/issues/1451)
+- Schritt 5: Die Beschreibungen der Verbindungstypen sind englisch. Die
+  Typnamen sind technische Kennungen. [#1448](https://github.com/eclipse-daanse/org.eclipse.daanse.board.app/issues/1448)
+- Schritt 6 und 7: Dasselbe Feld heißt im Dialog „Adresse“ und in den
+  Einstellungen „URL“. [#1449](https://github.com/eclipse-daanse/org.eclipse.daanse.board.app/issues/1449)
+- Schritt 7: Die Prüfung meldet „Nicht erreichbar (404)“ für Dienste, die
+  funktionieren. Der Dialog selbst prüft die Adresse nicht. [#1447](https://github.com/eclipse-daanse/org.eclipse.daanse.board.app/issues/1447)
+- Schritt 7: Die Einstellungen beginnen mit der technischen UID als
+  bearbeitbarem Feld. [#1457](https://github.com/eclipse-daanse/org.eclipse.daanse.board.app/issues/1457)
+- Eine Verbindung hat keine Vorschau. Daten sieht man erst an einer
+  Datenquelle. [#1161](https://github.com/eclipse-daanse/org.eclipse.daanse.board.app/issues/1161)
+- Der Speicher-Dialog zeigt den Namen „Wetter Jena“ als
+  „Wetter%20Jena“. [#1450](https://github.com/eclipse-daanse/org.eclipse.daanse.board.app/issues/1450)
 
 ## Weiter
 
