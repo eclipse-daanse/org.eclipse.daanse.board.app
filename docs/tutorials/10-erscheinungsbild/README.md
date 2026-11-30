@@ -79,4 +79,4 @@ Beim Schreiben aufgefallen. Jeder Punkt hat ein Ticket.
 
 ## Weiter
 
-11 · Speichern, laden, herunterladen (folgt)
+[11 · Speichern, ablegen, herunterladen](../11-speichern/README.md)

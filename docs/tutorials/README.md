@@ -16,7 +16,7 @@ auf dem vorigen auf.
 | 08 | [Variablen und Steuerelemente](08-variablen/README.md) | fertig |
 | 09 | [Ereignisse: Wenn etwas geschieht, tue dies](09-ereignisse/README.md) | fertig |
 | 10 | [Erscheinungsbild und Sprache](10-erscheinungsbild/README.md) | fertig |
-| 11 | Speichern, laden, herunterladen; Git-Repository als Speicherort | geplant |
+| 11 | [Speichern, ablegen, herunterladen](11-speichern/README.md) | fertig |
 | 12 | Weitere Verbindungen: GraphQL, RSS, WebSocket, MQTT; Endpunkte suchen | geplant |
 | 13 | Geodaten: WFS und OGC SensorThings, Karte und 3D-Karte | geplant |
 | 14 | OLAP: XMLA-Verbindung, Pivot-Tabelle, MDX-Workbench | geplant |
