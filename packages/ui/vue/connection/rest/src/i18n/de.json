@@ -24,5 +24,8 @@
     "timeout": "Keine Antwort nach {{seconds}} s",
     "unreachable": "Nicht erreichbar",
     "unreachableWhy": "Keine Antwort vom Server. Bitte Adresse und Netzwerk prüfen."
+  },
+  "Placeholders": {
+    "url": "https://api.example.com/v1/"
   }
 }

@@ -96,6 +96,35 @@ describe('checkReachability', () => {
     expect(await checkReachability('https://no-cors-headers.example.com/')).toEqual({ kind: 'cors' })
   })
 
+  it('lets the no-cors probe decide where HEAD is refused and GET fails without a status', async () => {
+    const fetch = stub(async (_url, init) => {
+      if (init.mode === 'no-cors') return { ok: false, status: 0, type: 'opaque' }
+      return init.method === 'HEAD' ? answer(405) : failed()
+    })
+    expect(await checkReachability('https://head-refused.example.com/')).toEqual({ kind: 'cors' })
+    expect(fetch.mock.calls.map(([, init]) => `${init.method}/${init.mode ?? 'cors'}`)).toEqual([
+      'HEAD/cors',
+      'GET/cors',
+      'HEAD/no-cors',
+    ])
+  })
+
+  it('gives the whole check one deadline, not one per request', async () => {
+    const fetch = stub(failed)
+    await checkReachability('https://nowhere.invalid/')
+    const signals = fetch.mock.calls.map(([, init]) => init.signal)
+    expect(signals).toHaveLength(3)
+    expect(new Set(signals).size).toBe(1)
+  })
+
+  it('withdraws its requests when the caller gives up', async () => {
+    const fetch = stub(failed)
+    const cancel = new AbortController()
+    cancel.abort()
+    await checkReachability('https://nowhere.invalid/', 8000, cancel.signal)
+    expect(fetch.mock.calls[0][1].signal?.aborted).toBe(true)
+  })
+
   it('calls a server silent that does not answer in time', async () => {
     stub(() => Promise.reject(Object.assign(new Error('timed out'), { name: 'TimeoutError' })))
     expect(await checkReachability('https://slow.example.com/', 5000)).toEqual({

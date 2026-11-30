@@ -80,4 +80,43 @@ describe('REST connection create form', () => {
 
     expect(wrapper.find('[data-reach]').attributes('data-reach')).toBe('unreachable')
   })
+
+  it('shows what the newest address answered, not whichever answer came back last', async () => {
+    vi.useFakeTimers()
+    let answerFirst: (value: unknown) => void = () => undefined
+    const fetch = vi.fn((url: string) =>
+      url.includes('first')
+        ? new Promise((resolve) => (answerFirst = resolve))
+        : Promise.resolve({ status: 200 }),
+    )
+    vi.stubGlobal('fetch', fetch)
+    const config = reactive<Record<string, unknown>>({ url: 'https://first.example.com/' })
+    const wrapper = mount(Create, { props: { config } })
+
+    await wrapper.find('input').setValue('https://second.example.com/')
+    await vi.advanceTimersByTimeAsync(800)
+    await flushPromises()
+    expect(wrapper.find('[data-reach]').attributes('data-reach')).toBe('ok')
+
+    /* The first address answers now - too late to be shown. */
+    answerFirst({ status: 404 })
+    await flushPromises()
+    expect(wrapper.find('[data-reach]').attributes('data-reach')).toBe('ok')
+  })
+
+  it('asks nothing more, and withdraws what it asked, once the form is closed', async () => {
+    vi.useFakeTimers()
+    const fetch = vi.fn(() => new Promise(() => undefined))
+    vi.stubGlobal('fetch', fetch)
+    const config = reactive<Record<string, unknown>>({ url: 'https://api.example.com/' })
+    const wrapper = mount(Create, { props: { config } })
+    const signal = (fetch.mock.calls[0] as any)[1].signal as AbortSignal
+
+    await wrapper.find('input').setValue('https://other.example.com/')
+    wrapper.unmount()
+    await vi.advanceTimersByTimeAsync(800)
+
+    expect(fetch).toHaveBeenCalledTimes(1)
+    expect(signal.aborted).toBe(true)
+  })
 })

@@ -61,7 +61,7 @@ export type Reach =
   /** Nothing came back at all: address, name, network or server. */
   | { kind: 'unreachable' }
 
-/** How long a check waits before it calls the server silent. */
+/** How long a whole check - every request it makes - waits before it calls the server silent. */
 export const CHECK_TIMEOUT_MS = 8000
 
 /** A status the server sent, sorted by what it says about the address. */
@@ -90,10 +90,12 @@ export async function classifyFailure(
   error: unknown,
   url: string,
   timeoutMs: number = CHECK_TIMEOUT_MS,
+  /** The deadline of the check this belongs to; a fresh one where omitted. */
+  signal: AbortSignal | undefined = timeoutSignal(timeoutMs),
 ): Promise<Reach> {
   if (isTimeout(error)) return { kind: 'timeout', seconds: Math.round(timeoutMs / 1000) }
   try {
-    await fetch(url, { method: 'HEAD', mode: 'no-cors', signal: timeoutSignal(timeoutMs) })
+    await fetch(url, { method: 'HEAD', mode: 'no-cors', signal })
     return { kind: 'cors' }
   } catch (second) {
     if (isTimeout(second)) return { kind: 'timeout', seconds: Math.round(timeoutMs / 1000) }
@@ -106,6 +108,12 @@ function timeoutSignal(ms: number): AbortSignal | undefined {
   return typeof AbortSignal !== 'undefined' && 'timeout' in AbortSignal
     ? AbortSignal.timeout(ms)
     : undefined
+}
+
+/** One signal that fires when either does - the deadline, or the caller giving up. */
+function eitherOf(a?: AbortSignal, b?: AbortSignal): AbortSignal | undefined {
+  if (!a || !b) return a ?? b
+  return 'any' in AbortSignal ? AbortSignal.any([a, b]) : a
 }
 
 /*
@@ -131,23 +139,32 @@ const REFUSES_HEAD = new Set([405, 501])
 export async function checkReachability(
   url: string,
   timeoutMs: number = CHECK_TIMEOUT_MS,
+  /** Aborts every request of the check - a form closed while it runs. */
+  cancel?: AbortSignal,
 ): Promise<Reach> {
   /* fetch reads a data: address from the address itself; nothing to reach. */
   if (url.startsWith('data:')) return { kind: 'ok', status: 200 }
 
+  /*
+   * One deadline for the whole check, not one per request: HEAD, GET and
+   * the probe each waiting their own eight seconds left "checking" on the
+   * screen for up to sixteen.
+   */
+  const signal = eitherOf(timeoutSignal(timeoutMs), cancel)
+
   try {
-    const head = await fetch(url, { method: 'HEAD', signal: timeoutSignal(timeoutMs) })
+    const head = await fetch(url, { method: 'HEAD', signal })
     if (!REFUSES_HEAD.has(head.status)) return classifyStatus(head.status)
   } catch (error) {
     if (isTimeout(error)) return { kind: 'timeout', seconds: Math.round(timeoutMs / 1000) }
   }
 
   try {
-    const get = await fetch(url, { method: 'GET', signal: timeoutSignal(timeoutMs) })
+    const get = await fetch(url, { method: 'GET', signal })
     /* The status is in; the body is not wanted. */
     get.body?.cancel().catch(() => undefined)
     return classifyStatus(get.status)
   } catch (error) {
-    return classifyFailure(error, url, timeoutMs)
+    return classifyFailure(error, url, timeoutMs, signal)
   }
 }

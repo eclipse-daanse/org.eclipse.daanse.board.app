@@ -47,6 +47,9 @@ const reach = ref<Reach | 'checking' | undefined>(undefined)
  */
 let asking = 0
 
+/* The requests of the check under way, withdrawn when the form closes. */
+let running: AbortController | undefined
+
 async function check() {
   const url = props.url
   const mine = ++asking
@@ -55,7 +58,8 @@ async function check() {
     return
   }
   reach.value = 'checking'
-  const found = await checkReachability(url)
+  running = typeof AbortController === 'undefined' ? undefined : new AbortController()
+  const found = await checkReachability(url, undefined, running?.signal)
   if (mine === asking) reach.value = found
 }
 
@@ -79,6 +83,7 @@ onMounted(() => {
 onBeforeUnmount(() => {
   settled.cancel()
   asking++
+  running?.abort()
 })
 
 defineExpose({ check })

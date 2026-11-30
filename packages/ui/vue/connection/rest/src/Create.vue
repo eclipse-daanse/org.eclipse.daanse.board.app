@@ -49,7 +49,7 @@ const urlError = computed(() => (!url.value || isFetchable(url.value) ? undefine
       :label="t('Fields.url')"
       :hint="t('Hints.url')"
       :error="urlError"
-      placeholder="https://"
+      :placeholder="t('Placeholders.url')"
       stacked
       required
     />
