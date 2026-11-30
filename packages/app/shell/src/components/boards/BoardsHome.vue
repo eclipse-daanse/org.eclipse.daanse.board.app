@@ -204,8 +204,9 @@ function discardThenNew() {
  *
  * Made here rather than by registering a page, which was the only other
  * way one came into being. Where a board is already open, the new one
- * replaces it with an empty state of its own - its connections, sources
- * and variables stay with the old one (#1435).
+ * replaces it with an empty workspace: the connections, sources and
+ * variables are the workspace's, and they are cleared with the board
+ * they were made for (#1435).
  *
  * It is written to its place at once. That write is what gives it an
  * origin, and the origin is what makes every later save a write rather

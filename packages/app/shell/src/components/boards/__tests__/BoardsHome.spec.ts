@@ -412,6 +412,58 @@ describe('a new board while one is open', () => {
     expect(push).toHaveBeenCalledWith(`/board/${board.id}`)
   })
 
+  /* The start page is about the board that is open now. */
+  it('shows the new board on the start page once it has replaced the old one', async () => {
+    const { wrapper, workspace } = setUp({ connections: 1 })
+    startTracking(workspace)
+    await flushPromises()
+
+    await newBoard(wrapper)!.trigger('click')
+    wrapper.findComponent(NewBoardDialog).vm.$emit('create', 'Caradog', undefined)
+    await flushPromises()
+
+    expect(wrapper.find('.single__name').text()).toBe('Caradog')
+    expect(wrapper.text()).not.toContain('Sparky')
+    expect(wrapper.text()).toContain('0 connections')
+  })
+
+  /*
+   * Whether the new board is unsaved is whether it is stored: written to
+   * a place at once, it is clean; made nowhere, it is work not kept yet.
+   */
+  it('is clean once written to the place it was made in', async () => {
+    const { wrapper, workspace, written } = setUp({ connections: 1 })
+    startTracking(workspace)
+    await flushPromises()
+
+    await newBoard(wrapper)!.trigger('click')
+    wrapper.findComponent(NewBoardDialog).vm.$emit('create', 'Caradog', {
+      uri: 'file:///states',
+      name: 'Browser',
+      create: async (entry: Record<string, unknown>) => {
+        written.push(entry)
+      },
+    } as unknown as Repository)
+    await flushPromises()
+
+    expect(written).toHaveLength(1)
+    expect(useWorkspaceOrigin().value?.name).toBe('Caradog')
+    expect(useUnsavedChanges()!.dirty).toBe(false)
+  })
+
+  it('counts as unsaved when it was made without a place', async () => {
+    const { wrapper, workspace } = setUp({ connections: 1, places: false })
+    startTracking(workspace)
+    await flushPromises()
+
+    await newBoard(wrapper)!.trigger('click')
+    wrapper.findComponent(NewBoardDialog).vm.$emit('create', 'Caradog', undefined)
+    await flushPromises()
+
+    expect(useWorkspaceOrigin().value).toBeUndefined()
+    expect(useUnsavedChanges()!.dirty).toBe(true)
+  })
+
   it('stores the open board where it came from, then asks for the new one', async () => {
     const { wrapper, workspace, updated } = setUp({ connections: 1 })
     withUnsavedWork(workspace)

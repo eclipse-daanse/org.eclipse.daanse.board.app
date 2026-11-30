@@ -353,13 +353,16 @@ export function useWorkspaceFile() {
   /**
    * Replaces what is open with a new, empty board (#1435).
    *
-   * A workspace holds one board, and the connections, sources, variables
-   * and events beside it belong to that board's state. A new board is a
-   * new state, so it is opened the way a stored one is - through apply,
-   * from an empty workspace - and nothing of the one before comes along.
-   * What was stored of that one stays where it was stored.
+   * A workspace holds one board. The connections, sources, variables and
+   * events beside it are the workspace's, not the board's - but they were
+   * made for what the board shows, and a new board starts a new state. So
+   * it is opened the way a stored state is - through apply, from an empty
+   * workspace - and the workspace's contents are cleared with the board
+   * they were made for. What was stored of that state stays where it was
+   * stored.
    *
-   * It has no origin until it is stored somewhere.
+   * It has no origin until it is stored somewhere, and until then it
+   * counts as unsaved: storing it is what makes it clean.
    */
   function startEmpty(name: string): string | undefined {
     const fresh = new WorkspaceImpl()
