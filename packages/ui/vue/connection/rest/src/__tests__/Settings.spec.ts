@@ -47,7 +47,7 @@ describe('REST Connection Settings.vue', () => {
       }
     })
 
-    expect(fieldNamed(wrapper, 'URL')?.exists()).toBe(true)
+    expect(fieldNamed(wrapper, 'Fields.url')?.exists()).toBe(true)
     expect(wrapper.find('input[type="checkbox"]').exists()).toBe(true)
     // TTL input should be hidden when cache is disabled
     expect(wrapper.findAll('input[type="number"]').length).toBe(0)
@@ -105,7 +105,7 @@ describe('REST Connection Settings.vue', () => {
     })
 
     // Modify URL
-    const urlInput = fieldNamed(wrapper, 'URL')!
+    const urlInput = fieldNamed(wrapper, 'Fields.url')!
     await urlInput.setValue('https://api.newplace.com')
     // wait for 700ms debounce in updateUrl
     await new Promise(resolve => setTimeout(resolve, 800))

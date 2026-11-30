@@ -2,10 +2,6 @@
   "Settings": {
     "connection": "Connection"
   },
-  "Ws": {
-    "accumulate": "Collect messages",
-    "topic": "Topic"
-  },
   "Type": {
     "name": "WebSocket messages",
     "summary": "Reads the messages of a WebSocket connection as they arrive."

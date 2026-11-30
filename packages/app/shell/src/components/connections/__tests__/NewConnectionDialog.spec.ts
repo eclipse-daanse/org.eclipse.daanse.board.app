@@ -123,9 +123,9 @@ describe('NewConnectionDialog - XMLA', () => {
     await chooseXmla()
 
     await type('Editor.name', 'FoodMart')
-    await type('URL', 'https://example.org/xmla')
-    await type('Xmla.catalog', 'FoodMart')
-    await type('Xmla.cube', 'Sales')
+    await type('Fields.url', 'https://example.org/xmla')
+    await type('Fields.catalogName', 'FoodMart')
+    await type('Fields.cubeName', 'Sales')
     button('Wizard.create').click()
     await flushPromises()
 
@@ -142,8 +142,8 @@ describe('NewConnectionDialog - XMLA', () => {
     await chooseXmla()
 
     await type('Editor.name', 'FoodMart')
-    await type('URL', 'https://example.org/xmla')
-    await type('Xmla.catalog', 'FoodMart')
+    await type('Fields.url', 'https://example.org/xmla')
+    await type('Fields.catalogName', 'FoodMart')
     button('Wizard.create').click()
     await flushPromises()
 
@@ -157,16 +157,16 @@ describe('NewConnectionDialog - XMLA', () => {
     setUp()
     await chooseXmla()
 
-    await type('URL', 'https://example.org/xmla')
+    await type('Fields.url', 'https://example.org/xmla')
     expect(XmlaConnection.getCatalogs).not.toHaveBeenCalled()
     await vi.advanceTimersByTimeAsync(600)
 
     expect(XmlaConnection.getCatalogs).toHaveBeenCalledWith('https://example.org/xmla', expect.anything())
-    expect(suggestionsOf('Xmla.catalog')).toEqual(['FoodMart', 'Steelwheels'])
+    expect(suggestionsOf('Fields.catalogName')).toEqual(['FoodMart', 'Steelwheels'])
 
-    await type('Xmla.catalog', 'Steelwheels')
+    await type('Fields.catalogName', 'Steelwheels')
     await vi.advanceTimersByTimeAsync(600)
-    expect(suggestionsOf('Xmla.cube')).toEqual(['Orders'])
+    expect(suggestionsOf('Fields.cubeName')).toEqual(['Orders'])
   })
 
   it('says that the server could not be reached', async () => {
@@ -175,7 +175,7 @@ describe('NewConnectionDialog - XMLA', () => {
     setUp()
     await chooseXmla()
 
-    await type('URL', 'https://wrong.example/xmla')
+    await type('Fields.url', 'https://wrong.example/xmla')
     await vi.advanceTimersByTimeAsync(600)
 
     const alert = document.querySelector('[role="alert"]')
@@ -187,7 +187,7 @@ describe('NewConnectionDialog - XMLA', () => {
     await chooseXmla()
 
     await type('Editor.name', 'FoodMart')
-    await type('URL', 'https://example.org/xmla')
+    await type('Fields.url', 'https://example.org/xmla')
 
     /* The model says a connection cannot be opened without one. */
     expect(button('Wizard.create').disabled).toBe(true)

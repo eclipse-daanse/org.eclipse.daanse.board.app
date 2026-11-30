@@ -118,7 +118,7 @@ onMounted(async () => {
 
 <template>
   <div class="rest">
-    <DInput v-model="url" label="URL" :error="urlError" />
+    <DInput v-model="url" :label="t('Fields.url')" :hint="t('Hints.url')" :error="urlError" />
 
     <p v-if="reach" class="reach">
       <span class="reach__dot" :style="{ backgroundColor: `var(--${reach.tone})` }" />

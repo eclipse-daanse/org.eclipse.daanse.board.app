@@ -1,8 +1,6 @@
 {
   "Settings": {
-    "connection": "Connection",
-    "polling": "Reload regularly",
-    "intervalMs": "Interval (ms)"
+    "connection": "Connection"
   },
   "Type": {
     "name": "GraphQL query",

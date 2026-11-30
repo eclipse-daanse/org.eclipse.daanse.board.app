@@ -48,6 +48,6 @@ watch(() => innerInterval.value, (nv) => {
     <!-- eslint-disable-next-line vue/no-mutating-props -->
     <DSelect v-model="config.connection" :label="t('Settings.connection')" :options="connectionsFiltered" label-key="name"
         value-key="uid" />
-    <DSwitch v-model="config.pollingEnabled" :label="t('Settings.polling')" />
-    <DInput v-if="config.pollingEnabled" v-model="innerInterval" :label="t('Settings.intervalMs')" />
+    <DSwitch v-model="config.pollingEnabled" :label="t('common:Fields.pollingEnabled')" />
+    <DInput v-if="config.pollingEnabled" v-model="innerInterval" :label="t('common:Fields.pollingInterval')" :hint="t('Hints.pollingInterval')" />
 </template>

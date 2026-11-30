@@ -1,9 +1,6 @@
 {
   "Settings": {
-    "connection": "Verbindung",
-    "polling": "Regelmäßig neu laden",
-    "intervalMs": "Abstand (ms)",
-    "cube": "Würfel"
+    "connection": "Verbindung"
   },
   "Xmla": {
     "build": "Abfrage bauen",

@@ -64,11 +64,11 @@ describe('REST Datasource Settings.vue', () => {
     })
 
     expect(wrapper.find('select').exists()).toBe(true)
-    expect(fieldNamed(wrapper, 'Settings.path')?.exists()).toBe(true)
-    expect(fieldNamed(wrapper, 'Rest.selectedValue')?.exists()).toBe(true)
+    expect(fieldNamed(wrapper, 'Fields.resourceUrl')?.exists()).toBe(true)
+    expect(fieldNamed(wrapper, 'Fields.selectedJSONValue')?.exists()).toBe(true)
     expect(wrapper.find('[role="switch"]').exists()).toBe(true)
     // The interval is only asked for once polling is on
-    expect(fieldNamed(wrapper, 'Settings.intervalMs')).toBeUndefined()
+    expect(fieldNamed(wrapper, 'common:Fields.pollingInterval')).toBeUndefined()
   })
 
   it('filters connections list to type rest', () => {
@@ -109,14 +109,14 @@ describe('REST Datasource Settings.vue', () => {
     expect(config.connection).toBe('conn1')
 
     // Modify Resource Url (debounced)
-    await fieldNamed(wrapper, 'Settings.path')!.setValue('users')
+    await fieldNamed(wrapper, 'Fields.resourceUrl')!.setValue('users')
     // wait for 700ms debounce in updateResourceUrl
     await new Promise(resolve => setTimeout(resolve, 800))
     expect(config.resourceUrl).toBe('users')
     expect(mockFetch).toHaveBeenCalledWith('https://api.test.com/users', { method: 'HEAD' })
 
     // Modify Selected Value
-    await fieldNamed(wrapper, 'Rest.selectedValue')!.setValue('data.items')
+    await fieldNamed(wrapper, 'Fields.selectedJSONValue')!.setValue('data.items')
     expect(config.selectedJSONValue).toBe('data.items')
 
     // Enable Polling
@@ -127,7 +127,7 @@ describe('REST Datasource Settings.vue', () => {
     await wrapper.vm.$nextTick()
 
     // Modify Polling Interval (debounced)
-    await fieldNamed(wrapper, 'Settings.intervalMs')!.setValue('7500')
+    await fieldNamed(wrapper, 'common:Fields.pollingInterval')!.setValue('7500')
     // wait for 700ms debounce in intervalDebounce
     await new Promise(resolve => setTimeout(resolve, 800))
     expect(config.pollingInterval).toBe(7500)

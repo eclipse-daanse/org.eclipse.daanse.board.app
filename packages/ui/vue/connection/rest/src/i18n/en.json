@@ -11,7 +11,7 @@
     "ttlHint": "How long a response is reused before asking again."
   },
   "Fields": {
-    "url": "Address"
+    "url": "Base address"
   },
   "Hints": {
     "url": "The base address of the API; a data source requests a path below it."

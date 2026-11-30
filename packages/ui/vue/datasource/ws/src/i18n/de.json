@@ -2,10 +2,6 @@
   "Settings": {
     "connection": "Verbindung"
   },
-  "Ws": {
-    "accumulate": "Nachrichten sammeln",
-    "topic": "Thema"
-  },
   "Type": {
     "name": "WebSocket-Nachrichten",
     "summary": "Liest die Nachrichten einer WebSocket-Verbindung, sobald sie ankommen."

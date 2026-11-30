@@ -106,9 +106,9 @@ onMounted(async () => {
         value-key="uid" />
 
     <!-- eslint-disable-next-line vue/no-mutating-props -->
-    <DInput v-model="tempResourceUrl" :label="t('Settings.path')"
-        :rules="[() => !tempResourceUrl || available || `Invalid resource URL`]" />
-    <DInput v-model="config.selectedJSONValue" :label="t('Rest.selectedValue')" />
-    <DSwitch class="m-2" v-model="config.pollingEnabled" :label="t('Settings.polling')" />
-    <DInput v-if="config.pollingEnabled" v-model="innerInterval" :label="t('Settings.intervalMs')" />
+    <DInput v-model="tempResourceUrl" :label="t('Fields.resourceUrl')"
+        :rules="[() => !tempResourceUrl || available || t('Rest.unreachable')]" />
+    <DInput v-model="config.selectedJSONValue" :label="t('Fields.selectedJSONValue')" />
+    <DSwitch class="m-2" v-model="config.pollingEnabled" :label="t('common:Fields.pollingEnabled')" />
+    <DInput v-if="config.pollingEnabled" v-model="innerInterval" :label="t('common:Fields.pollingInterval')" />
 </template>

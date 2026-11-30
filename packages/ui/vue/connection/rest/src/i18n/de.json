@@ -11,7 +11,7 @@
     "ttlHint": "Wie lange eine Antwort wiederverwendet wird, bevor neu gefragt wird."
   },
   "Fields": {
-    "url": "Adresse"
+    "url": "Basisadresse"
   },
   "Hints": {
     "url": "Die Basisadresse der API; eine Datenquelle fragt einen Pfad darunter ab."

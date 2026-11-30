@@ -1,8 +1,6 @@
 {
   "Settings": {
-    "connection": "Verbindung",
-    "polling": "Regelmäßig neu laden",
-    "intervalMs": "Abstand (ms)"
+    "connection": "Verbindung"
   },
   "Type": {
     "name": "GraphQL-Abfrage",

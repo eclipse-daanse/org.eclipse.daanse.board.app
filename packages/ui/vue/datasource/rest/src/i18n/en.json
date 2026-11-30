@@ -1,12 +1,6 @@
 {
   "Settings": {
-    "connection": "Connection",
-    "polling": "Reload regularly",
-    "intervalMs": "Interval (ms)",
-    "path": "Path"
-  },
-  "Rest": {
-    "selectedValue": "Selected value"
+    "connection": "Connection"
   },
   "View": {
     "tree": "Tree",
@@ -28,5 +22,8 @@
   "Hints": {
     "resourceUrl": "The path below the address of the connection, e.g. /api/data.",
     "selectedJSONValue": "Takes only this part of the answer, e.g. data.items. Empty: the whole answer."
+  },
+  "Rest": {
+    "unreachable": "The connection does not answer at this path."
   }
 }
