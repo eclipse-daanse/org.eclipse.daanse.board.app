@@ -20,9 +20,13 @@ import {
   WorkspaceImpl,
   BoardImpl,
   ConnectionImpl,
+  DatasourceImpl,
+  PageImpl,
 } from 'org.eclipse.daanse.board.app.lib.model.workspace'
+import { identifier as PageIdentifier } from 'org.eclipse.daanse.board.app.lib.api.page'
 import OpenBoard from '../OpenBoard.vue'
 import { useStorageDialog } from '../../composables/useStorageDialog'
+import { useNewConnection } from '../../composables/useNewConnection'
 import en from '../../i18n/en.json'
 
 /*
@@ -89,7 +93,7 @@ const STORED = {
   ],
 }
 
-function setUp({ open = 'b1', asked = 'b1', connections = 1 } = {}) {
+function setUp({ open = 'b1', asked = 'b1', connections = 1, pages = 0, datasources = 0 } = {}) {
   params = asked ? { boardid: asked } : {}
   const workspace = new WorkspaceImpl()
   if (open) {
@@ -102,20 +106,51 @@ function setUp({ open = 'b1', asked = 'b1', connections = 1 } = {}) {
       connection.uid = `c${at}`
       workspace.connections.add(connection)
     }
+    for (let at = 0; at < datasources; at++) {
+      const source = new DatasourceImpl()
+      source.uid = `d${at}`
+      workspace.datasources.add(source)
+    }
+    for (let at = 0; at < pages; at++) {
+      const page = new PageImpl()
+      page.id = `p${at}`
+      page.name = `Page ${at}`
+      board.pages.push(page)
+    }
   }
+
+  /* What the registry does with a page it is given: the board holds it. */
+  const registered: Array<Record<string, unknown>> = []
+  const pageRepo = {
+    registerPage: (page: Record<string, unknown>) => {
+      registered.push(page)
+      const made = new PageImpl()
+      made.id = page.id as string
+      made.name = page.name as string
+      workspace.board!.pages.push(made)
+      return made
+    },
+  }
+
   const wrapper = mount(OpenBoard, {
     global: {
-      provide: { ...withoutServices, [WORKSPACE]: workspace, i18n: translator },
+      provide: {
+        ...withoutServices,
+        [WORKSPACE]: workspace,
+        [PageIdentifier]: pageRepo,
+        i18n: translator,
+      },
       stubs: { BoardFloorplan: true },
     },
   })
-  return { wrapper, workspace }
+  return { wrapper, workspace, registered }
 }
 
 beforeEach(() => {
   replace.mockClear()
   push.mockClear()
   useStorageDialog().hide()
+  useNewConnection().open.value = false
   localStorage.clear()
 })
 
@@ -278,5 +313,98 @@ describe('the open board', () => {
     await flushPromises()
 
     expect(replace).toHaveBeenCalledWith('/')
+  })
+
+  /* ---------------------------------------------------- first steps */
+
+  /*
+   * A new board opens here (#1455), and holds nothing: no page, no
+   * connection. The screen says what to do first, as actions.
+   */
+  it('offers the first steps on a board that holds nothing yet', async () => {
+    const { wrapper } = setUp({ connections: 0 })
+    await flushPromises()
+
+    expect(wrapper.find('.start').exists()).toBe(true)
+    expect(wrapper.text()).toContain(en.Board.start.heading)
+    expect(wrapper.text()).toContain(en.Board.start.text)
+    const labels = wrapper.findAll('.start button').map((each) => each.text())
+    expect(labels).toEqual([en.Tree.newConnection, en.Board.start.page])
+    /* Nothing to read from yet: the connection comes first. */
+    expect(wrapper.find('.start .btn--primary').text()).toBe(en.Tree.newConnection)
+  })
+
+  it('goes to the data screen with the connection dialog asked for', async () => {
+    const { wrapper } = setUp({ connections: 0 })
+    await flushPromises()
+
+    const create = wrapper.findAll('.start button').find((b) => b.text() === en.Tree.newConnection)
+    await create!.trigger('click')
+
+    expect(useNewConnection().open.value).toBe(true)
+    expect(push).toHaveBeenCalledWith('/board/b1/data')
+  })
+
+  it('makes a page and opens it to be built', async () => {
+    const { wrapper, workspace, registered } = setUp({ connections: 0 })
+    await flushPromises()
+
+    const create = wrapper.findAll('.start button').find((b) => b.text() === en.Board.start.page)
+    await create!.trigger('click')
+
+    expect(registered).toHaveLength(1)
+    const id = registered[0].id as string
+    expect(workspace.board!.pages.size()).toBe(1)
+    expect(push).toHaveBeenCalledWith(`/board/b1/pages/${id}/edit`)
+    await flushPromises()
+    expect(wrapper.find('.start').exists()).toBe(false)
+  })
+
+  /* A source is something to read from too, connection or not. */
+  it('puts the page first on a board that has a data source and no page', async () => {
+    const { wrapper } = setUp({ connections: 0, datasources: 1 })
+    await flushPromises()
+
+    expect(wrapper.find('.start').exists()).toBe(true)
+    expect(wrapper.text()).not.toContain(en.Board.start.heading)
+    expect(wrapper.find('.start .btn--primary').text()).toBe(en.Board.start.page)
+  })
+
+  /* Explored from, not laid out yet: the page is the next step. */
+  it('puts the page first on a board that has connections and no page', async () => {
+    const { wrapper } = setUp({ connections: 2 })
+    await flushPromises()
+
+    expect(wrapper.find('.start').exists()).toBe(true)
+    expect(wrapper.text()).not.toContain(en.Board.start.heading)
+    expect(wrapper.text()).toContain(en.Board.noPages.text)
+    expect(wrapper.find('.start .btn--primary').text()).toBe(en.Board.start.page)
+  })
+
+  it('leaves the overview of a board with pages as it was', async () => {
+    const { wrapper } = setUp({ connections: 0, pages: 1 })
+    await flushPromises()
+
+    expect(wrapper.find('.start').exists()).toBe(false)
+    expect(wrapper.text()).not.toContain(en.Tree.newConnection)
+  })
+
+  /* Read off the model as it changes, without a reload. */
+  it('follows what the board comes to hold', async () => {
+    const { wrapper, workspace } = setUp({ connections: 0 })
+    await flushPromises()
+    expect(wrapper.find('.start .btn--primary').text()).toBe(en.Tree.newConnection)
+
+    const connection = new ConnectionImpl()
+    connection.uid = 'c9'
+    workspace.connections.add(connection)
+    await flushPromises()
+    expect(wrapper.find('.start .btn--primary').text()).toBe(en.Board.start.page)
+
+    const page = new PageImpl()
+    page.id = 'p9'
+    workspace.board!.pages.push(page)
+    await flushPromises()
+    expect(wrapper.find('.start').exists()).toBe(false)
   })
 })

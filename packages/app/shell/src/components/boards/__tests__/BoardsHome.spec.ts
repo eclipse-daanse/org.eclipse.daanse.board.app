@@ -238,7 +238,7 @@ describe('making a board', () => {
   })
 
   it('names the board and writes it where it was told', async () => {
-    const { wrapper, workspace, written, registered } = setUp({ board: false })
+    const { wrapper, workspace, written } = setUp({ board: false })
     await flushPromises()
 
     useWorkspaceOrigin().value = undefined
@@ -252,7 +252,6 @@ describe('making a board', () => {
     } as unknown as Repository)
     await flushPromises()
 
-    expect(registered).toHaveLength(1)
     expect(workspace.board!.name).toBe('Caradog')
     expect(written).toHaveLength(1)
     expect(String(written[0].uri)).toBe('file:///Caradog.json')
@@ -263,16 +262,35 @@ describe('making a board', () => {
 
   /* A board that cannot be kept anywhere is still a board. */
   it('makes the board even where nothing can be written to', async () => {
-    const { wrapper, workspace, written, registered } = setUp({ board: false, places: false })
+    const { wrapper, workspace, written } = setUp({ board: false, places: false })
     await flushPromises()
 
     useWorkspaceOrigin().value = undefined
     wrapper.findComponent(NewBoardDialog).vm.$emit('create', 'Caradog', undefined)
     await flushPromises()
 
-    expect(registered).toHaveLength(1)
     expect(workspace.board!.name).toBe('Caradog')
     expect(written).toHaveLength(0)
     expect(useWorkspaceOrigin().value).toBeUndefined()
+  })
+
+  /*
+   * A new board opened on an empty page in edit mode, with a palette of
+   * widgets and nothing for them to read (#1455). It is made without a
+   * page now, and opens on its overview, which says what to do first.
+   */
+  it('makes the board without a page and opens it on its overview', async () => {
+    const { wrapper, workspace, registered } = setUp({ board: false })
+    await flushPromises()
+    push.mockClear()
+
+    wrapper.findComponent(NewBoardDialog).vm.$emit('create', 'Caradog', undefined)
+    await flushPromises()
+
+    const board = workspace.board!
+    expect(board.id).toBeTruthy()
+    expect(board.pages.size()).toBe(0)
+    expect(registered).toHaveLength(0)
+    expect(push).toHaveBeenCalledWith(`/board/${board.id}`)
   })
 })

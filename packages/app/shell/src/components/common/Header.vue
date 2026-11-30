@@ -33,7 +33,7 @@ import {
   type LayoutRepositoryI,
   identifier as LayoutRepositoryIdentifier,
 } from 'org.eclipse.daanse.board.app.lib.api.layout.page'
-import { v4 } from 'uuid'
+import { registerNewPage } from '@/composables/newPage'
 import {
   identifier as WORKSPACE,
   type Workspace,
@@ -246,16 +246,8 @@ onBeforeUnmount(() => {
  * than a question asked before the page exists.
  */
 function addPage() {
-  const id = v4()
-  pageRepo?.registerPage({
-    id,
-    name: t('Page.newName'),
-    description: '',
-    icon: '',
-    visibleInNavigation: true,
-    /* The id; the layout itself is resolved from the repository on render. */
-    layoutId: 'org.eclipse.daanse.board.app.ui.vue.layouts.base',
-  })
+  if (!pageRepo) return
+  const id = registerNewPage(pageRepo, t('Page.newName'))
   pagesOpen.value = false
   router.push(pagePath(boardId.value, id, true))
 }

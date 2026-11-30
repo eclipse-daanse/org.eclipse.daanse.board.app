@@ -47,6 +47,7 @@ import { useDatasourceUsage } from '@/composables/useDatasourceUsage'
 import NewConnectionDialog from '../connections/NewConnectionDialog.vue'
 import NewDatasourceDialog from './NewDatasourceDialog.vue'
 import { useNewDatasource } from '@/composables/useNewDatasource'
+import { useNewConnection } from '@/composables/useNewConnection'
 import TreeMenu, { type MenuItem } from './TreeMenu.vue'
 
 /** A source as the tree shows it. */
@@ -247,7 +248,8 @@ function select(type: Selection['type'], itemId: string) {
  * per accidental click. The dialog asks for the type first, because the
  * type's model is what says which fields exist and what they are for.
  */
-const creatingConnection = ref(false)
+/* Shared, so a new board's overview can ask for it; see useNewConnection. */
+const { open: creatingConnection } = useNewConnection()
 /* Shared, because a catalogue hit opens the same dialog from the other
   side of the screen; see useNewDatasource. */
 const {
