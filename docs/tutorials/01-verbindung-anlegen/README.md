@@ -19,6 +19,8 @@ an.
 
 ## Schritte
 
+<!-- steps:start -->
+
 1. Öffne die Startseite der App. Ohne Board zeigt sie „Noch kein Board“.
    Klicke auf **Board anlegen**.
 
@@ -66,6 +68,8 @@ an.
    dort **Erreichbar (200)** steht.
 
    ![Die Verbindung ist angelegt und erreichbar](images/07-verbindung-erreichbar.png)
+
+<!-- steps:end -->
 
 ## Ergebnis
 

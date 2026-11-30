@@ -49,13 +49,10 @@
  * rerun in English does not overwrite the images the German text shows.
  */
 import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
-import { fileURLToPath, pathToFileURL } from 'node:url'
+import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
 import { chromium } from '@playwright/test'
-
-const HERE = dirname(fileURLToPath(import.meta.url))
-const TUTORIALS = join(HERE, '..')
-const ROOT = join(HERE, '..', '..', '..')
+import { FIXTURES, SCRIPTS as HERE, TUTORIALS, frame, prepareContext, settle, snapshot, translations, unframe } from './lib.mjs'
 
 function parse(argv) {
   const options = {
@@ -97,51 +94,6 @@ function tutorials(filters) {
     .filter(({ id }) => !filters.length || filters.some((filter) => id.includes(filter)))
 }
 
-/*
- * The app's own texts, so the steps find buttons by what they say in the
- * language being captured. Each package keeps its texts in src/i18n/ and
- * names its namespace in src/i18n/index.ts; the same table is built here.
- */
-const translated = new Map()
-
-function translations(lang) {
-  if (translated.has(lang)) return translated.get(lang)
-  const table = new Map()
-  const visit = (dir, depth) => {
-    if (depth > 6) return
-    for (const entry of readdirSync(dir, { withFileTypes: true })) {
-      if (!entry.isDirectory() || ['node_modules', 'dist', 'dist-bundle'].includes(entry.name)) continue
-      const path = join(dir, entry.name)
-      const index = join(path, 'src', 'i18n', 'index.ts')
-      const texts = join(path, 'src', 'i18n', `${lang}.json`)
-      if (existsSync(index) && existsSync(texts)) {
-        const namespace = /NAMESPACE = '([^']+)'/.exec(readFileSync(index, 'utf8'))?.[1]
-        if (namespace && !table.has(namespace)) table.set(namespace, JSON.parse(readFileSync(texts, 'utf8')))
-      }
-      visit(path, depth + 1)
-    }
-  }
-  visit(join(ROOT, 'packages'), 0)
-  const t = (key, values = {}) => {
-    const [namespace, path] = key.includes(':') ? key.split(':') : ['shell', key]
-    const text = path.split('.').reduce((at, part) => at?.[part], table.get(namespace))
-    if (typeof text !== 'string') throw new Error(`no text ${key} in ${lang}`)
-    return text.replace(/{{\s*(\w+)\s*}}/g, (_, name) => String(values[name] ?? ''))
-  }
-  translated.set(lang, t)
-  return t
-}
-
-const FIXTURES = join(HERE, 'fixtures')
-/* What the app keeps in localStorage that is not the workspace. */
-const NOT_WORKSPACE = /^(__vue-devtools|daanse\.board\.language$)/
-
-/** The workspace the page holds now, as localStorage entries. */
-async function snapshot(page) {
-  const entries = await page.evaluate(() => Object.entries(localStorage))
-  return Object.fromEntries(entries.filter(([key]) => !NOT_WORKSPACE.test(key)))
-}
-
 async function capture(browser, tutorial, options) {
   const images = join(TUTORIALS, tutorial.id, 'images', ...(options.lang === 'de' ? [] : [options.lang]))
   mkdirSync(images, { recursive: true })
@@ -155,23 +107,7 @@ async function capture(browser, tutorial, options) {
       ? { recordVideo: { dir: images, size: { width: options.width, height: options.height } } }
       : {}),
   })
-  /* The app remembers the language here (useLanguage.ts); set before any
-    script of the page runs, so the first render is already in it. */
-  await context.addInitScript((lang) => {
-    try {
-      localStorage.setItem('daanse.board.language', lang)
-    } catch {
-      // storage turned off: the app falls back to the browser locale
-    }
-  }, options.lang)
-  /* The dev server adds the Vue devtools button and inspector; they are not
-    part of the app and stay out of the pictures. */
-  await context.addInitScript(() => {
-    const style = document.createElement('style')
-    style.textContent =
-      '#__vue-devtools-container__, #vue-inspector-container { display: none !important; }'
-    document.addEventListener('DOMContentLoaded', () => document.head.append(style))
-  })
+  await prepareContext(context, options.lang)
 
   const page = await context.newPage()
   page.setDefaultTimeout(20_000)
@@ -182,6 +118,12 @@ async function capture(browser, tutorial, options) {
   const ctx = {
     page,
     options,
+    width: options.width,
+    height: options.height,
+    /** Where a tutorial in the step format saves its images; none when replaying. */
+    get images() {
+      return shooting ? images : null
+    },
     /** A text of the app, 'namespace:Key.path' ('shell' when left out). */
     t: translations(options.lang),
     /**
@@ -203,7 +145,7 @@ async function capture(browser, tutorial, options) {
         if (clip) await clip.screenshot({ path, animations: 'disabled' })
         else await page.screenshot({ path, fullPage, animations: 'disabled' })
       } finally {
-        await marks.evaluate((all) => all.forEach((each) => each.remove())).catch(() => {})
+        await unframe(marks)
       }
       console.log(`  ${tutorial.id}/${name}.png`)
     },
@@ -263,42 +205,6 @@ async function capture(browser, tutorial, options) {
     if (video) renameSync(await video.path(), join(images, `${tutorial.id}.webm`))
   }
   for (const problem of problems) console.warn(`  page error: ${problem}`)
-}
-
-/** Draws a frame around each locator; returns a handle to remove them. */
-async function frame(page, locators) {
-  const boxes = []
-  for (const locator of locators) {
-    const box = await locator.boundingBox()
-    if (box) boxes.push(box)
-  }
-  return page.evaluateHandle((boxes) => {
-    const PAD = 4
-    return boxes.map((box) => {
-      const mark = document.createElement('div')
-      Object.assign(mark.style, {
-        position: 'fixed',
-        left: `${box.x - PAD}px`,
-        top: `${box.y - PAD}px`,
-        width: `${box.width + 2 * PAD}px`,
-        height: `${box.height + 2 * PAD}px`,
-        border: '3px solid #ff8c1a',
-        borderRadius: '6px',
-        boxSizing: 'border-box',
-        pointerEvents: 'none',
-        zIndex: '2147483647',
-      })
-      document.body.append(mark)
-      return mark
-    })
-  }, boxes)
-}
-
-/** Waits until the network is quiet and fonts are in, then one more frame. */
-async function settle(page) {
-  await page.waitForLoadState('networkidle').catch(() => {})
-  await page.evaluate(() => document.fonts?.ready).catch(() => {})
-  await page.waitForTimeout(300)
 }
 
 const options = parse(process.argv.slice(2))
