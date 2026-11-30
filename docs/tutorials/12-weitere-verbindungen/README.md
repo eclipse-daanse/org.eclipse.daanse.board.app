@@ -96,4 +96,4 @@ Beim Schreiben aufgefallen. Jeder Punkt hat ein Ticket.
 
 ## Weiter
 
-13 · Geodaten und Karten (folgt)
+[13 · Geodaten: eine WFS-Datenquelle](../13-geodaten/README.md)
