@@ -124,4 +124,4 @@ Beim Schreiben aufgefallen. Jeder Punkt hat ein Ticket.
 
 ## Weiter
 
-04 · Ein Diagramm einrichten (folgt)
+[04 · Messwerte als Tabelle](../04-tabelle/README.md)

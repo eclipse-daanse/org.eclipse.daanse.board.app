@@ -9,8 +9,8 @@ auf dem vorigen auf.
 | 01 | [Eine Verbindung anlegen](01-verbindung-anlegen/README.md) | fertig |
 | 02 | [Eine Datenquelle anlegen und ansehen](02-datenquelle-anlegen/README.md) | fertig |
 | 03 | [Ein Widget aus einer Datenquelle anlegen](03-widget-aus-datenquelle/README.md) | fertig |
-| 04 | Ein Diagramm einrichten: Daten, Reihen, Achsen | geplant |
-| 05 | Tabelle, Kennzahl, Rundanzeige und Fortschritt | geplant |
+| 04 | [Messwerte als Tabelle](04-tabelle/README.md) | fertig |
+| 05 | Ein Diagramm einrichten: Daten, Reihen, Achsen | geplant |
 | 06 | Seiten anlegen und einrichten: Layout, Hintergrund, Navigation | geplant |
 | 07 | Widgets anordnen: Palette, Raster, Kopieren, Rückgängig, Rahmen | geplant |
 | 08 | Variablen: fest, berechnet, Zeitauswahl; an Widgets und Datenquellen binden | geplant |
@@ -25,8 +25,10 @@ auf dem vorigen auf.
 Später, sobald es auf `main` ist: eine OData-Datenquelle (#1442) und das
 Importieren eines Boards aus einer Datei oder URL (#1424).
 
-Die Tutorials nutzen öffentliche Dienste ohne Schlüssel, vor allem
-[Open-Meteo](https://open-meteo.com/).
+Die Tutorials nutzen öffentliche Dienste ohne Schlüssel:
+[Open-Meteo](https://open-meteo.com/) für aktuelle Werte und
+[Bright Sky](https://brightsky.dev/) (Daten des DWD) für Messwerte eines
+festen Tages, die sich nicht mehr ändern.
 
 ## Aufbau eines Tutorials
 

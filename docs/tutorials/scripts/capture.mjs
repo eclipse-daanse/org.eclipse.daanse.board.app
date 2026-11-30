@@ -17,8 +17,11 @@
  *
  * Every tutorial starts from a clean workspace: a fresh browser context has
  * no localStorage, so the app comes up exactly as on a first visit. A
- * tutorial that builds on an earlier one replays that one's steps first
- * (without screenshots), so each can be captured on its own.
+ * tutorial that builds on an earlier one says so with `start(id)`: the
+ * workspace that tutorial left behind is loaded from fixtures/<id>.json, or,
+ * without that file (or with --replay), its steps are replayed without
+ * screenshots. Each complete run of a tutorial writes its fixture, so a run
+ * of all tutorials in order refreshes every one.
  *
  * Usage:
  *   node docs/tutorials/scripts/capture.mjs [filter...] [options]
@@ -34,6 +37,8 @@
  *                   video tutorials), next to the images
  *   --slow n        wait n ms after every action (useful with --video)
  *   --headed        show the browser
+ *   --replay        build the starting state of a tutorial by replaying
+ *                   the earlier tutorials, not from their stored fixtures
  *
  * Environment:
  *   CHROME_PATH     browser executable; without it Playwright's own
@@ -43,7 +48,7 @@
  * docs/tutorials/<tutorial>/images/<lang>/ for any other language, so a
  * rerun in English does not overwrite the images the German text shows.
  */
-import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { chromium } from '@playwright/test'
@@ -62,6 +67,7 @@ function parse(argv) {
     video: false,
     slow: 0,
     headed: false,
+    replay: false,
     filters: [],
   }
   for (let i = 0; i < argv.length; i++) {
@@ -75,6 +81,7 @@ function parse(argv) {
     else if (arg === '--video') options.video = true
     else if (arg === '--slow') options.slow = Number(next())
     else if (arg === '--headed') options.headed = true
+    else if (arg === '--replay') options.replay = true
     else options.filters.push(arg)
   }
   return options
@@ -123,6 +130,16 @@ function translations(lang) {
   }
   translated.set(lang, t)
   return t
+}
+
+const FIXTURES = join(HERE, 'fixtures')
+/* What the app keeps in localStorage that is not the workspace. */
+const NOT_WORKSPACE = /^(__vue-devtools|daanse\.board\.language$)/
+
+/** The workspace the page holds now, as localStorage entries. */
+async function snapshot(page) {
+  const entries = await page.evaluate(() => Object.entries(localStorage))
+  return Object.fromEntries(entries.filter(([key]) => !NOT_WORKSPACE.test(key)))
 }
 
 async function capture(browser, tutorial, options) {
@@ -195,6 +212,29 @@ async function capture(browser, tutorial, options) {
       await settle(page)
       if (options.slow) await page.waitForTimeout(options.slow)
     },
+    /**
+     * Starts from the workspace tutorial `id` left behind: from its
+     * fixture, or by replaying it. Ends on the start page of the app.
+     */
+    async start(id) {
+      const other = tutorials([id])[0]
+      if (!other) throw new Error(`no tutorial matches ${id}`)
+      const fixture = join(FIXTURES, `${other.id}.json`)
+      if (options.replay || !existsSync(fixture)) {
+        await ctx.replay(id)
+        await page.goto('/')
+        return
+      }
+      const entries = JSON.parse(readFileSync(fixture, 'utf8'))
+      /* Once per tab: an init script runs on every navigation, and a
+        reload must not put the fixture back over what the steps did. */
+      await page.addInitScript((entries) => {
+        if (sessionStorage.getItem('tutorial.seeded')) return
+        sessionStorage.setItem('tutorial.seeded', '1')
+        for (const [key, value] of Object.entries(entries)) localStorage.setItem(key, value)
+      }, entries)
+      await page.goto('/')
+    },
     /** Runs another tutorial's steps without taking its screenshots. */
     async replay(id) {
       const other = tutorials([id])[0]
@@ -214,6 +254,9 @@ async function capture(browser, tutorial, options) {
   const module = await import(pathToFileURL(tutorial.file).href)
   try {
     await module.default(ctx)
+    await page.waitForTimeout(1000)
+    mkdirSync(FIXTURES, { recursive: true })
+    writeFileSync(join(FIXTURES, `${tutorial.id}.json`), `${JSON.stringify(await snapshot(page), null, 2)}\n`)
   } finally {
     const video = page.video()
     await context.close()
