@@ -28,7 +28,8 @@
  */
 export const BOARD = 'Wetter Jena'
 export const CONNECTION = 'Open-Meteo'
-export const BASE_URL = 'https://api.open-meteo.com/'
+export const BASE_URL = 'https://api.open-meteo.com/v1/'
+export const PATH = 'forecast?latitude=50.93&longitude=11.59&current=temperature_2m'
 
 export default {
   id: '01-verbindung-anlegen',
@@ -59,113 +60,122 @@ Klicke auf **Board anlegen**.`,
       image: '02-neues-board',
       alt: 'Dialog „Neues Board“',
       text: `Gib als Name \`${BOARD}\` ein.
-Lass bei „Ablegen in“ den vorgeschlagenen Ort stehen. Der Ort
-\`BrowserFileRepo\` ist der Speicher deines Browsers.`,
+Lass bei **Ablegen in** den vorgeschlagenen Ort **Dieser Browser** stehen:
+Das Board liegt dann im Speicher dieses Browsers.`,
       async run({ page, t }) {
-        const name = page.getByRole('dialog').getByLabel(t('Boards.new.name'))
+        const dialog = page.getByRole('dialog')
+        const name = dialog.getByLabel(t('Boards.new.name'))
         await name.fill(BOARD)
-        return name
+        return [name, dialog.getByLabel(t('Boards.new.place'))]
       },
       async check({ page, t, expect }) {
         await expect(page.getByRole('dialog').getByLabel(t('Boards.new.name'))).toHaveValue(BOARD)
       },
     },
     {
-      image: '03-board-offen',
-      alt: 'Das neue Board im Bearbeitungsmodus',
+      image: '03-erste-schritte',
+      alt: 'Die Übersicht des neuen Boards mit „Erste Schritte“',
       text: `Klicke auf **Anlegen**.
-Die App öffnet die erste Seite des Boards im Modus **Bearbeiten**. Links
-steht die Widget-Palette. Ganz links steht die Leiste mit den Bereichen
-des Boards.`,
+Die App öffnet die **Übersicht** des Boards. Unter **Erste Schritte** steht,
+was als Nächstes zu tun ist: eine Verbindung zu deinen Daten anlegen.`,
       async run({ page, t }) {
         await page.getByRole('dialog').getByRole('button', { name: t('common:Action.create'), exact: true }).click()
-        await page.waitForURL(/\/board\/[^/]+\/pages\/[^/]+\/edit/)
-        const dataArea = page.getByTitle(t('Rail.data'), { exact: true })
-        await dataArea.waitFor()
-        return dataArea
+        const start = page.getByRole('button', { name: t('Tree.newConnection'), exact: true })
+        await start.waitFor()
+        return [page.getByText(t('Board.start.heading'), { exact: true }), start]
       },
-      async check({ page, expect }) {
-        await expect(page).toHaveURL(/\/board\/[^/]+\/pages\/[^/]+\/edit$/)
+      async check({ page, t, expect }) {
+        await expect(page).toHaveURL(/\/board\/[^/]+$/)
+        await expect(page.getByText(t('Board.start.heading'), { exact: true })).toBeVisible()
         await expect(page.getByText(BOARD, { exact: true }).first()).toBeVisible()
       },
     },
     {
-      image: '04-verbindungen-und-daten',
-      alt: 'Bereich „Verbindungen & Daten“',
-      text: `Klicke in der Leiste links auf **Verbindungen & Daten** (das markierte
-Symbol).
-Der Bereich zeigt links einen Baum mit Verbindungen und Datenquellen.
-Ein neues Board enthält schon eine Beispielverbindung
-„Test Connection 01“. Du brauchst sie für die Tutorials nicht.`,
-      async run({ page, t }) {
-        await page.getByTitle(t('Rail.data'), { exact: true }).click()
-        await page.waitForURL(/\/data/)
-        return page.getByTitle(t('Tree.newConnection'), { exact: true })
-      },
-      async check({ page, expect }) {
-        await expect(page).toHaveURL(/\/board\/[^/]+\/data/)
-        await expect(page.locator('.tree')).toContainText('Test Connection 01')
-      },
-    },
-    {
-      image: '05-verbindungstyp',
+      image: '04-verbindungstyp',
       alt: 'Verbindungstyp wählen',
-      text: `Klicke über dem Baum auf **Verbindung anlegen** (das Symbol mit dem
-Kettenglied).
-Der Dialog zeigt alle Verbindungstypen. Klicke auf **rest**.`,
+      text: `Klicke auf **Verbindung anlegen**.
+Die App wechselt zu **Verbindungen & Daten** und öffnet den Dialog
+**Verbindung anlegen**. Er zeigt alle Verbindungstypen. Klicke auf **REST**.`,
       async run({ page, t }) {
-        await page.getByTitle(t('Tree.newConnection'), { exact: true }).click()
-        const rest = page.getByRole('dialog').getByRole('button', { name: /^rest\b/ })
+        await page.getByRole('button', { name: t('Tree.newConnection'), exact: true }).click()
+        const rest = page.getByRole('dialog').getByRole('button', { name: new RegExp(`^${t('connectionRest:Type.name')}\\b`) })
         await rest.waitFor()
         return rest
       },
-      async then({ page }) {
-        await page.getByRole('dialog').getByRole('button', { name: /^rest\b/ }).click()
+      async then({ page, t }) {
+        await page.getByRole('dialog').getByRole('button', { name: new RegExp(`^${t('connectionRest:Type.name')}\\b`) }).click()
       },
       async check({ page, t, expect }) {
+        await expect(page).toHaveURL(/\/board\/[^/]+\/data/)
         await expect(page.getByRole('dialog').getByLabel(t('connectionRest:Fields.url'))).toBeVisible()
       },
     },
     {
-      image: '06-rest-formular',
-      alt: 'Formular der REST-Verbindung',
+      image: '05-basisadresse',
+      alt: 'Name und Basisadresse, darunter die Prüfung',
       text: `Fülle das Formular aus:
 - **Name**: \`${CONNECTION}\`
-- **Adresse**: \`${BASE_URL}\`
+- **Basisadresse**: \`${BASE_URL}\`
 
-Die Adresse ist die Basisadresse des Dienstes. Den Pfad zu den Daten gibt
-später die Datenquelle an.`,
+Die App prüft die Adresse, sobald du sie eingegeben hast. Sie meldet
+**Server antwortet (404)**: Die Basisadresse selbst liefert keine Daten. Das
+ist bei vielen Diensten so; die Daten liegen auf Pfaden darunter.`,
       async run({ page, t }) {
         const dialog = page.getByRole('dialog')
         const name = dialog.getByLabel(t('Editor.name'))
         const address = dialog.getByLabel(t('connectionRest:Fields.url'))
         await name.fill(CONNECTION)
         await address.fill(BASE_URL)
-        return [name, address]
+        const reach = dialog.getByText(t('connectionRest:Reach.answers', { status: 404 }), { exact: true })
+        await reach.waitFor()
+        return [name, address, reach]
       },
       async check({ page, t, expect }) {
         const dialog = page.getByRole('dialog')
         await expect(dialog.getByLabel(t('Editor.name'))).toHaveValue(CONNECTION)
         await expect(dialog.getByLabel(t('connectionRest:Fields.url'))).toHaveValue(BASE_URL)
+        await expect(dialog.getByText(t('connectionRest:Reach.answersWhy'), { exact: true })).toBeVisible()
       },
     },
     {
-      image: '07-verbindung-erreichbar',
-      alt: 'Die Verbindung ist angelegt und erreichbar',
+      image: '06-vorschau',
+      alt: 'Die neue Verbindung öffnet sich auf ihrer Vorschau',
       text: `Klicke auf **Anlegen**.
-Die Verbindung steht jetzt im Baum. Rechts öffnen sich ihre
-Einstellungen. Unter dem Feld **URL** prüft die App die Adresse. Warte, bis
-dort **Erreichbar (200)** steht.`,
+Die Verbindung steht jetzt links im Baum. Rechts öffnet sie sich auf der
+**Vorschau**: Hier fragst du einen Pfad unter der Basisadresse ab. Zuerst
+zeigt sie, was die Basisadresse selbst antwortet: wieder 404, mit der
+Fehlermeldung des Dienstes.`,
       async run({ page, t }) {
         await page.getByRole('dialog').getByRole('button', { name: t('Wizard.create'), exact: true }).click()
-        const reachable = page.getByText(t('connectionRest:Rest.reachable', { status: 200 }), { exact: true })
-        await reachable.waitFor()
-        return [reachable, page.locator('.tree').getByText(CONNECTION, { exact: true })]
+        const path = page.locator('.data-page__detail').getByLabel(t('connectionRest:Preview.path'), { exact: true })
+        await path.waitFor()
+        return [page.locator('.tree').getByText(CONNECTION, { exact: true }), path]
       },
       async check({ page, t, expect }) {
         await expect(page.getByRole('dialog')).toHaveCount(0)
+        await expect(page.locator('.data-page__detail').getByText(t('connectionRest:Reach.answers', { status: 404 }), { exact: true })).toBeVisible()
         await expect(page.locator('.tree').getByText(CONNECTION, { exact: true })).toBeVisible()
-        await expect(page.getByText(t('connectionRest:Rest.reachable', { status: 200 }), { exact: true })).toBeVisible()
+        await expect(page.getByRole('tab', { name: t('Data.preview'), exact: true })).toHaveAttribute('aria-selected', 'true')
+      },
+    },
+    {
+      image: '07-antwort',
+      alt: 'Die Antwort des Dienstes als Baum',
+      text: `Gib als **Pfad** \`${PATH}\` ein und klicke auf **Abrufen**.
+Die App meldet **Antwort erhalten (200)** und zeigt die Antwort als Baum:
+den Ort, die Zeitzone und unter \`current\` die Temperatur von jetzt.`,
+      async run({ page, t }) {
+        const detail = page.locator('.data-page__detail')
+        await detail.getByLabel(t('connectionRest:Preview.path'), { exact: true }).fill(PATH)
+        await detail.getByRole('button', { name: t('connectionRest:Preview.read'), exact: true }).click()
+        const ok = detail.getByText(t('connectionRest:Reach.pathOk', { status: 200 }), { exact: true })
+        await ok.waitFor()
+        return [ok, detail.locator('.preview__answer')]
+      },
+      async check({ page, t, expect }) {
+        const detail = page.locator('.data-page__detail')
+        await expect(detail.locator('.preview__answer')).toContainText('temperature_2m')
+        await expect(detail.getByRole('button', { name: t('connectionRest:Preview.createDatasource'), exact: true })).toBeVisible()
       },
     },
   ],

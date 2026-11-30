@@ -3,13 +3,14 @@
 ## Ziel
 
 Du legst ein Board an. Im Board legst du eine REST-Verbindung zum
-Wetterdienst [Open-Meteo](https://open-meteo.com/) an. Danach prüfst du, ob
-der Dienst erreichbar ist.
+Wetterdienst [Open-Meteo](https://open-meteo.com/) an. Die App prüft die
+Adresse schon beim Eingeben. Danach fragst du in der Vorschau der Verbindung
+die aktuelle Temperatur in Jena ab.
 
 Eine **Verbindung** sagt, mit welchem Dienst das Board spricht: die
-Basisadresse und das Protokoll. Daten liest erst eine Datenquelle auf dieser
-Verbindung. Sie legst du in [Tutorial 02](../02-datenquelle-anlegen/README.md)
-an.
+Basisadresse und das Protokoll. Daten für Widgets liest eine Datenquelle auf
+dieser Verbindung. Sie legst du in
+[Tutorial 02](../02-datenquelle-anlegen/README.md) an.
 
 ## Voraussetzungen
 
@@ -27,89 +28,73 @@ an.
    ![Startseite ohne Board](images/01-start.png)
 
 2. Gib als Name `Wetter Jena` ein.
-   Lass bei „Ablegen in“ den vorgeschlagenen Ort stehen. Der Ort
-   `BrowserFileRepo` ist der Speicher deines Browsers.
+   Lass bei **Ablegen in** den vorgeschlagenen Ort **Dieser Browser** stehen:
+   Das Board liegt dann im Speicher dieses Browsers.
 
    ![Dialog „Neues Board“](images/02-neues-board.png)
 
 3. Klicke auf **Anlegen**.
-   Die App öffnet die erste Seite des Boards im Modus **Bearbeiten**. Links
-   steht die Widget-Palette. Ganz links steht die Leiste mit den Bereichen
-   des Boards.
+   Die App öffnet die **Übersicht** des Boards. Unter **Erste Schritte** steht,
+   was als Nächstes zu tun ist: eine Verbindung zu deinen Daten anlegen.
 
-   ![Das neue Board im Bearbeitungsmodus](images/03-board-offen.png)
+   ![Die Übersicht des neuen Boards mit „Erste Schritte“](images/03-erste-schritte.png)
 
-4. Klicke in der Leiste links auf **Verbindungen & Daten** (das markierte
-   Symbol).
-   Der Bereich zeigt links einen Baum mit Verbindungen und Datenquellen.
-   Ein neues Board enthält schon eine Beispielverbindung
-   „Test Connection 01“. Du brauchst sie für die Tutorials nicht.
+4. Klicke auf **Verbindung anlegen**.
+   Die App wechselt zu **Verbindungen & Daten** und öffnet den Dialog
+   **Verbindung anlegen**. Er zeigt alle Verbindungstypen. Klicke auf **REST**.
 
-   ![Bereich „Verbindungen & Daten“](images/04-verbindungen-und-daten.png)
+   ![Verbindungstyp wählen](images/04-verbindungstyp.png)
 
-5. Klicke über dem Baum auf **Verbindung anlegen** (das Symbol mit dem
-   Kettenglied).
-   Der Dialog zeigt alle Verbindungstypen. Klicke auf **rest**.
-
-   ![Verbindungstyp wählen](images/05-verbindungstyp.png)
-
-6. Fülle das Formular aus:
+5. Fülle das Formular aus:
    - **Name**: `Open-Meteo`
-   - **Adresse**: `https://api.open-meteo.com/`
+   - **Basisadresse**: `https://api.open-meteo.com/v1/`
 
-   Die Adresse ist die Basisadresse des Dienstes. Den Pfad zu den Daten gibt
-   später die Datenquelle an.
+   Die App prüft die Adresse, sobald du sie eingegeben hast. Sie meldet
+   **Server antwortet (404)**: Die Basisadresse selbst liefert keine Daten. Das
+   ist bei vielen Diensten so; die Daten liegen auf Pfaden darunter.
 
-   ![Formular der REST-Verbindung](images/06-rest-formular.png)
+   ![Name und Basisadresse, darunter die Prüfung](images/05-basisadresse.png)
 
-7. Klicke auf **Anlegen**.
-   Die Verbindung steht jetzt im Baum. Rechts öffnen sich ihre
-   Einstellungen. Unter dem Feld **URL** prüft die App die Adresse. Warte, bis
-   dort **Erreichbar (200)** steht.
+6. Klicke auf **Anlegen**.
+   Die Verbindung steht jetzt links im Baum. Rechts öffnet sie sich auf der
+   **Vorschau**: Hier fragst du einen Pfad unter der Basisadresse ab. Zuerst
+   zeigt sie, was die Basisadresse selbst antwortet: wieder 404, mit der
+   Fehlermeldung des Dienstes.
 
-   ![Die Verbindung ist angelegt und erreichbar](images/07-verbindung-erreichbar.png)
+   ![Die neue Verbindung öffnet sich auf ihrer Vorschau](images/06-vorschau.png)
+
+7. Gib als **Pfad** `forecast?latitude=50.93&longitude=11.59&current=temperature_2m` ein und klicke auf **Abrufen**.
+   Die App meldet **Antwort erhalten (200)** und zeigt die Antwort als Baum:
+   den Ort, die Zeitzone und unter `current` die Temperatur von jetzt.
+
+   ![Die Antwort des Dienstes als Baum](images/07-antwort.png)
 
 <!-- steps:end -->
 
 ## Ergebnis
 
-Das Board „Wetter Jena“ hat eine Verbindung „Open-Meteo“. Die App hat die
-Adresse geprüft: Der Dienst antwortet. Nach dem Neuladen der Seite ist die
-Verbindung noch da. Im Speicher abgelegt ist der Stand damit aber noch nicht:
-Das zeigt Tutorial 12 ([#1468](https://github.com/eclipse-daanse/org.eclipse.daanse.board.app/issues/1468)).
+Das Board „Wetter Jena“ hat eine Verbindung „Open-Meteo“. Ihre Vorschau
+zeigt, was der Dienst unter einem Pfad antwortet.
 
-> **Hinweis:** Die Prüfung fragt genau die eingegebene Adresse ab. Viele
-> Dienste antworten auf ihre Basisadresse mit einem Fehler, zum Beispiel
-> `https://api.open-meteo.com/v1/` mit 404. Dann steht dort
-> **Nicht erreichbar (404)**, obwohl die Datenquellen später funktionieren
-> ([#1447](https://github.com/eclipse-daanse/org.eclipse.daanse.board.app/issues/1447)).
+Der Punkt am Knopf **Speichern** (oben links, Disketten-Symbol) zeigt
+ungespeicherte Änderungen. Ein Klick darauf legt das Board in **Dieser
+Browser** ab.
+
+> **Tipp:** **Datenquelle daraus anlegen** macht aus dem abgefragten Pfad
+> eine Datenquelle. Das zeigt Tutorial 02.
 
 ## Notizen zur Bedienbarkeit
 
 Beim Schreiben aufgefallen. Jeder Punkt hat ein Ticket.
 
-- Schritt 3: Ein neues Board öffnet eine leere Seite im Bearbeitungsmodus.
-  Der erste sinnvolle Schritt ist aber eine Verbindung. Der Weg dorthin ist
-  ein Symbol ohne sichtbare Beschriftung. [#1455](https://github.com/eclipse-daanse/org.eclipse.daanse.board.app/issues/1455)
-- Schritt 2: „Ablegen in“ nennt den Speicherort mit seiner technischen
-  Kennung `BrowserFileRepo`. [#1452](https://github.com/eclipse-daanse/org.eclipse.daanse.board.app/issues/1452)
-- Schritt 4: Jeder neue Arbeitsstand enthält eine Test-Verbindung und eine
-  Test-Datenquelle, die niemand angelegt hat. [#1451](https://github.com/eclipse-daanse/org.eclipse.daanse.board.app/issues/1451)
-- Schritt 5: Die Beschreibungen der Verbindungstypen sind englisch. Die
-  Typnamen sind technische Kennungen. [#1448](https://github.com/eclipse-daanse/org.eclipse.daanse.board.app/issues/1448)
-- Schritt 6 und 7: Dasselbe Feld heißt im Dialog „Adresse“ und in den
-  Einstellungen „URL“. [#1449](https://github.com/eclipse-daanse/org.eclipse.daanse.board.app/issues/1449)
-- Schritt 7: Die Prüfung meldet „Nicht erreichbar (404)“ für Dienste, die
-  funktionieren. Der Dialog selbst prüft die Adresse nicht. [#1447](https://github.com/eclipse-daanse/org.eclipse.daanse.board.app/issues/1447)
-- Schritt 7: Die Einstellungen beginnen mit der technischen UID als
-  bearbeitbarem Feld. [#1457](https://github.com/eclipse-daanse/org.eclipse.daanse.board.app/issues/1457)
-- Eine Verbindung hat keine Vorschau. Daten sieht man erst an einer
-  Datenquelle. [#1161](https://github.com/eclipse-daanse/org.eclipse.daanse.board.app/issues/1161)
-- Die App merkt sich die Arbeit über ein Neuladen hinweg, legt sie aber
-  nicht im gewählten Speicherort ab. Der Knopf „Speichern“ fragt wieder nach
-  einem Ort. [#1468](https://github.com/eclipse-daanse/org.eclipse.daanse.board.app/issues/1468)
-- Der Speicher-Dialog zeigt den Namen „Wetter Jena“ als
-  „Wetter%20Jena“. [#1450](https://github.com/eclipse-daanse/org.eclipse.daanse.board.app/issues/1450)
+- Schritt 6: Die Vorschau fragt beim Öffnen sofort die Basisadresse ab und
+  zeigt deren Fehlerantwort (`"reason": "Not Found"`) als ersten Eindruck.
+  Das Feld **Pfad** zeigt als grauen Platzhalter einen Open-Meteo-Pfad; er
+  sieht aus wie ein vorbelegter Wert.
+  [#1161](https://github.com/eclipse-daanse/org.eclipse.daanse.board.app/issues/1161)
+
+Erledigt seit der ersten Fassung dieses Tutorials: #1447, #1448, #1449,
+#1450, #1451, #1452, #1455, #1457, #1468.
 
 ## Weiter
 
