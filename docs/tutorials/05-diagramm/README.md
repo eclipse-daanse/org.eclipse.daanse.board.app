@@ -134,4 +134,4 @@ Beim Schreiben aufgefallen. Jeder Punkt hat ein Ticket.
 
 ## Weiter
 
-06 · Seiten anlegen und einrichten (folgt)
+[06 · Seiten anlegen und einrichten](../06-seiten/README.md)
