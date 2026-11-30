@@ -20,7 +20,7 @@ Contributors:
  */
 import { computed, inject, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { v4 as uuidv4 } from 'uuid'
+import { registerNewPage } from '@/composables/newPage'
 import { DButton } from 'org.eclipse.daanse.board.app.ui.vue.controls'
 import BoardFloorplan from '@/components/boards/BoardFloorplan.vue'
 import { summarizePage, type PageSummary } from '@/composables/pageSummary'
@@ -97,15 +97,7 @@ function editPage(id: string) {
   first page of a fresh workspace does. */
 function createPage() {
   if (!pageRepo) return
-  const id = uuidv4()
-  pageRepo.registerPage({
-    id,
-    name: t('Page.newName'),
-    description: '',
-    icon: '',
-    visibleInNavigation: true,
-    layoutId: 'org.eclipse.daanse.board.app.ui.vue.layouts.base',
-  })
+  const id = registerNewPage(pageRepo, t('Page.newName'))
   router.push(pagePath(boardId.value, id, true))
 }
 </script>

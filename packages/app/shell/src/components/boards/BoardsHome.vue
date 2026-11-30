@@ -35,12 +35,12 @@ import { summarizePage, type PageSummary } from '@/composables/pageSummary'
 import { useBoardUsage } from '@/composables/useBoardUsage'
 import {
   identifier as WORKSPACE,
+  BoardImpl,
   type Workspace,
 } from 'org.eclipse.daanse.board.app.lib.model.workspace'
 import { useEList, useTranslation } from 'org.eclipse.daanse.board.app.ui.vue.composables'
 import {
   boardPath,
-  pagePath,
   type PageRegistryI,
   type PageI,
 } from 'org.eclipse.daanse.board.app.lib.api.page'
@@ -155,11 +155,17 @@ function openBoard() {
 const naming = ref(false)
 
 /**
- * A board, with its first page in it.
+ * A board, empty, opened on its overview.
  *
- * The registry makes the board if there is none yet - which is what
- * creating the first page of a fresh workspace does - so the board comes
- * into being here, and this is where it is given its name.
+ * It used to come with a first page and open on it in edit mode: an empty
+ * grid and a palette of widgets, on a board with no data for any of them
+ * to read (#1455). A board needs no page - one that holds only
+ * connections is a board like any other - so it is made bare, and its
+ * overview says what to do first.
+ *
+ * Made here rather than by registering a page, which was the only other
+ * way one came into being. Where a board is already open it is the one
+ * named; this dialog is offered only where none is.
  *
  * It is written to its place at once. That write is what gives it an
  * origin, and the origin is what makes every later save a write rather
@@ -167,20 +173,12 @@ const naming = ref(false)
  * offers none, and the board is made unstored.
  */
 async function createBoard(name: string, place?: Repository) {
-  const repo = props.pageRepo
-  if (!repo || !props.layoutRepo) return
-
-  const id = uuidv4()
-  repo.registerPage({
-    id,
-    name: t('Page.newName'),
-    description: '',
-    icon: '',
-    visibleInNavigation: true,
-    /* The id; the layout itself is resolved from the repository on render. */
-    layoutId: 'org.eclipse.daanse.board.app.ui.vue.layouts.base',
-  })
-  if (workspace.board) workspace.board.name = name
+  if (!workspace.board) {
+    const made = new BoardImpl()
+    made.id = uuidv4()
+    workspace.board = made
+  }
+  workspace.board.name = name
 
   if (place) {
     try {
@@ -205,7 +203,7 @@ async function createBoard(name: string, place?: Repository) {
   const boardId = workspace.board?.id as string | undefined
   if (boardId) rememberOpened({ boardId, name, data: save(), origin: origin.value })
 
-  router.push(pagePath(workspace.board?.id as string | undefined, id, true))
+  router.push(boardPath(boardId))
 }
 
 function openStorage() {

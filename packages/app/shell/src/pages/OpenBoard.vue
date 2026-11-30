@@ -25,6 +25,7 @@ Contributors:
  */
 import { computed, inject, nextTick, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { DButton } from 'org.eclipse.daanse.board.app.ui.vue.controls'
 import {
   identifier as WORKSPACE,
   type Workspace,
@@ -40,6 +41,17 @@ import { useEList, useTranslation } from 'org.eclipse.daanse.board.app.ui.vue.co
 import BoardFloorplan from '@/components/boards/BoardFloorplan.vue'
 import { useRestoreLastOpened } from '@/composables/useRestoreLastOpened'
 import { useWorkspaceFile } from '@/composables/useWorkspaceFile'
+import { useNewConnection } from '@/composables/useNewConnection'
+import { registerNewPage } from '@/composables/newPage'
+import { addExampleData } from '@/exampleData'
+import {
+  identifier as CONNECTION_REPOSITORY,
+  type ConnectionRepository,
+} from 'org.eclipse.daanse.board.app.lib.api.connection'
+import {
+  identifier as DATASOURCE_REPOSITORY,
+  type DatasourceRepository,
+} from 'org.eclipse.daanse.board.app.lib.api.datasource'
 
 const route = useRoute()
 const router = useRouter()
@@ -183,6 +195,61 @@ function openPage(id: string) {
   router.push(pagePath(boardId.value, id, true))
 }
 
+/* --------------------------------------------------------- first steps */
+
+/**
+ * The next steps, offered while the board has no page.
+ *
+ * A board just made has none, and it opens here (#1455). It used to open
+ * on an empty page in edit mode, with a palette of widgets that had
+ * nothing to read from. Here the steps are actions instead: a connection
+ * first while there is none to read from, a page once there is.
+ *
+ * Only while there is no page - where the note on a board without pages
+ * stood before. A board with pages has them to show, and every step is
+ * reachable from the rail and the topbar; its overview stays as it was.
+ */
+const startsOut = computed(() => !pages.value.length)
+
+/* Nothing to read from yet: the connection is what to do first. */
+const needsConnection = computed(() => !connections.value.length && !datasources.value.length)
+
+const { show: showNewConnection } = useNewConnection()
+
+/* The data screen's tree opens the dialog the moment it is there. */
+function createConnection() {
+  showNewConnection()
+  router.push(dataPath(boardId.value))
+}
+
+/* The same page the pages area and the topbar make, opened to be built. */
+function createPage() {
+  if (!pageRepo) return
+  const id = registerNewPage(pageRepo, t('Page.newName'))
+  router.push(pagePath(boardId.value, id, true))
+}
+
+/*
+ * An example to start from, made only when asked for (#1451).
+ *
+ * Offered beside making a connection, while there is nothing to read
+ * from; it is a connection and a source, named as an example. Where it
+ * lands is the source, on the data screen - its data is what shows the
+ * example works.
+ */
+const connectionRepository = inject<ConnectionRepository | undefined>(CONNECTION_REPOSITORY, undefined)
+const datasourceRepository = inject<DatasourceRepository | undefined>(DATASOURCE_REPOSITORY, undefined)
+const canAddExample = !!connectionRepository && !!datasourceRepository
+
+function startWithExample() {
+  if (!connectionRepository || !datasourceRepository) return
+  const uid = addExampleData(connectionRepository, datasourceRepository, {
+    connection: t('Board.example.connection'),
+    source: t('Board.example.source'),
+  })
+  router.push({ path: dataPath(boardId.value), query: { select: uid, kind: 'DataSource' } })
+}
+
 /* ------------------------------------------------------------ the name */
 
 /**
@@ -257,6 +324,39 @@ function cancelRenaming() {
       -->
     </header>
 
+    <!-- A board without a page says what to do next. -->
+    <section v-if="startsOut" class="start">
+      <h2 v-if="needsConnection" class="section__heading">{{ t('Board.start.heading') }}</h2>
+      <p class="start__text">
+        {{ needsConnection ? t('Board.start.text') : t('Board.noPages.text') }}
+      </p>
+      <div class="start__actions">
+        <DButton
+          :intent="needsConnection ? 'primary' : 'default'"
+          size="sm"
+          @click="createConnection"
+        >
+          {{ t('Tree.newConnection') }}
+        </DButton>
+        <DButton
+          v-if="pageRepo"
+          :intent="needsConnection ? 'default' : 'primary'"
+          size="sm"
+          @click="createPage"
+        >
+          {{ t('Board.start.page') }}
+        </DButton>
+        <DButton
+          v-if="needsConnection && canAddExample"
+          intent="quiet"
+          size="sm"
+          @click="startWithExample"
+        >
+          {{ t('Board.start.example') }}
+        </DButton>
+      </div>
+    </section>
+
     <!-- Figures speak mono, as everything countable in this interface does. -->
     <ul class="figures">
       <li v-for="total in totals" :key="total.key">
@@ -314,8 +414,6 @@ function cancelRenaming() {
         </li>
       </ul>
     </section>
-
-    <p v-if="!pages.length" class="board__note">{{ t('Board.noPages.text') }}</p>
   </div>
 </template>
 
@@ -408,6 +506,37 @@ function cancelRenaming() {
   color: var(--color-dim);
 }
 
+
+/* ---------------------------------------------------------- first steps */
+
+.start {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 18px;
+  background-color: var(--color-pane);
+  border: 1px solid var(--color-divider);
+  border-left: 3px solid var(--color-accent);
+  border-radius: var(--radius-sm);
+}
+
+.start .section__heading {
+  margin: 0;
+}
+
+.start__text {
+  margin: 0;
+  max-width: 60ch;
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  color: var(--color-dim);
+}
+
+.start__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
 
 /* ---------------------------------------------------------- the figures */
 
@@ -568,8 +697,7 @@ function cancelRenaming() {
   color: var(--color-dim);
 }
 
-.holds__none,
-.board__note {
+.holds__none {
   margin: 0;
   font-family: var(--font-sans);
   font-size: var(--text-sm);

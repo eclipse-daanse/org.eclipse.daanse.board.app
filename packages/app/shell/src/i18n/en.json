@@ -588,7 +588,17 @@
     },
     "rename": "Change the name",
     "keepIn": "Save into \"{{name}}\"",
-    "keepSomewhere": "Not stored anywhere yet — pick a place"
+    "keepSomewhere": "Not stored anywhere yet — pick a place",
+    "start": {
+      "heading": "First steps",
+      "text": "This board holds nothing yet. Create a connection to your data first — lay out a page for widgets over it whenever you want one.",
+      "page": "Create page",
+      "example": "Start with example data"
+    },
+    "example": {
+      "connection": "Example: JSONPlaceholder",
+      "source": "Example: posts"
+    }
   },
   "NewWidget": {
     "title": "A widget on \"{{source}}\"",

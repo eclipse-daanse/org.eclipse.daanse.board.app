@@ -588,7 +588,17 @@
     },
     "rename": "Namen ändern",
     "keepIn": "In „{{name}}“ speichern",
-    "keepSomewhere": "Noch nirgends gespeichert — Speicherort wählen"
+    "keepSomewhere": "Noch nirgends gespeichert — Speicherort wählen",
+    "start": {
+      "heading": "Erste Schritte",
+      "text": "Dieses Board hält noch nichts. Lege zuerst eine Verbindung zu deinen Daten an — eine Seite für Widgets legst du darüber an, sobald du eine brauchst.",
+      "page": "Seite anlegen",
+      "example": "Mit Beispieldaten starten"
+    },
+    "example": {
+      "connection": "Beispiel: JSONPlaceholder",
+      "source": "Beispiel: Beiträge"
+    }
   },
   "NewWidget": {
     "title": "Widget auf „{{source}}“",
