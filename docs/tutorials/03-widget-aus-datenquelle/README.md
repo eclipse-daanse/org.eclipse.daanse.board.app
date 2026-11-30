@@ -86,8 +86,8 @@ Antwort es nimmt, stellst du am Widget ein.
 
 Die Seite „Neue Seite“ zeigt eine Rundanzeige mit der Temperatur in Jena.
 Die Rundanzeige liest aus „Temperatur Jena“ nur den Teil `current` und zeigt
-daraus das Feld `temperature_2m`. Die App legt den Stand im Browserspeicher
-ab. Nach dem Neuladen ist die Rundanzeige noch da.
+daraus das Feld `temperature_2m`. Nach dem Neuladen ist die Rundanzeige noch
+da.
 
 > **Tipp:** Mit **Verwerfen** statt **Fertig** schließt du die
 > Einstellungen, ohne etwas zu ändern. Änderungen greifen erst mit

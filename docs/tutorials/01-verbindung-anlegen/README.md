@@ -70,8 +70,9 @@ an.
 ## Ergebnis
 
 Das Board „Wetter Jena“ hat eine Verbindung „Open-Meteo“. Die App hat die
-Adresse geprüft: Der Dienst antwortet. Die App legt den Stand im
-Browserspeicher ab. Nach dem Neuladen der Seite ist die Verbindung noch da.
+Adresse geprüft: Der Dienst antwortet. Nach dem Neuladen der Seite ist die
+Verbindung noch da. Im Speicher abgelegt ist der Stand damit aber noch nicht:
+Das zeigt Tutorial 12 ([#1468](https://github.com/eclipse-daanse/org.eclipse.daanse.board.app/issues/1468)).
 
 > **Hinweis:** Die Prüfung fragt genau die eingegebene Adresse ab. Viele
 > Dienste antworten auf ihre Basisadresse mit einem Fehler, zum Beispiel
@@ -100,6 +101,9 @@ Beim Schreiben aufgefallen. Jeder Punkt hat ein Ticket.
   bearbeitbarem Feld. [#1457](https://github.com/eclipse-daanse/org.eclipse.daanse.board.app/issues/1457)
 - Eine Verbindung hat keine Vorschau. Daten sieht man erst an einer
   Datenquelle. [#1161](https://github.com/eclipse-daanse/org.eclipse.daanse.board.app/issues/1161)
+- Die App merkt sich die Arbeit über ein Neuladen hinweg, legt sie aber
+  nicht im gewählten Speicherort ab. Der Knopf „Speichern“ fragt wieder nach
+  einem Ort. [#1468](https://github.com/eclipse-daanse/org.eclipse.daanse.board.app/issues/1468)
 - Der Speicher-Dialog zeigt den Namen „Wetter Jena“ als
   „Wetter%20Jena“. [#1450](https://github.com/eclipse-daanse/org.eclipse.daanse.board.app/issues/1450)
 

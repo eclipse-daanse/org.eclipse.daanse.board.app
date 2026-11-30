@@ -101,6 +101,10 @@ der Daten: Verbindung „Bright Sky (DWD)“ → Datenquelle „Messwerte Jena
 1. Juli 2026“ → zusammengesetzte Datenquelle „Temperaturverlauf 1. Juli“ →
 Diagramm.
 
+> **Achtung:** Nach einem Neuladen der Seite bleibt das Diagramm leer. Das ist
+> ein Fehler der App ([#1467](https://github.com/eclipse-daanse/org.eclipse.daanse.board.app/issues/1467)). Die Einstellungen gehen dabei nicht
+> verloren.
+
 > **Tipp:** Weitere Linien bekommst du über **Reihen**: Wähle mit Strg-Klick
 > zusätzlich `dew_point` (Taupunkt).
 
@@ -123,6 +127,8 @@ Beim Schreiben aufgefallen. Jeder Punkt hat ein Ticket.
 - Schritte 8 und 9: Die Hinweise unter den Feldern sind englisch. Die
   Diagrammtypen heißen `line`, `bar`, `polarArea`.
   [#1448](https://github.com/eclipse-daanse/org.eclipse.daanse.board.app/issues/1448)
+- Nach einem Neuladen bleibt das Diagramm leer: Die zusammengesetzte
+  Datenquelle entsteht vor ihrer Quelle und danach nie wieder. [#1467](https://github.com/eclipse-daanse/org.eclipse.daanse.board.app/issues/1467)
 - Die y-Achse lässt sich nicht begrenzen (bekannt:
   [#962](https://github.com/eclipse-daanse/org.eclipse.daanse.board.app/issues/962)).
 
