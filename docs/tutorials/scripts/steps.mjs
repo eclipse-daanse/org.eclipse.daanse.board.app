@@ -22,6 +22,11 @@
  *   images              directory for the README screenshots, or nothing
  *   captions            show the step caption in the page (for the video)
  *   pace                milliseconds to hold caption and frame
+ *   inputPause          milliseconds to hold after every input (a filled
+ *                       field, a chosen option, a ticked box), so a video
+ *                       shows what was entered
+ *   typeDelay           milliseconds per key: fields are typed visibly
+ *                       instead of filled at once (0: filled)
  *   annotate(issue)     called when a step marked with `fails: '#123'`
  *                       fails as its issue says it does
  *
@@ -38,10 +43,45 @@ export function stepTitle(index, step) {
   return `${index + 1}. ${firstSentence(step.text)}`
 }
 
+/*
+ * Inputs made visible: the steps call fill(), selectOption() and check()
+ * on Playwright locators; while a paced run lasts, those are wrapped on the
+ * Locator prototype, so no tutorial has to know about pacing.
+ */
+async function paceInputs(page, { inputPause, typeDelay }) {
+  if (!inputPause && !typeDelay) return () => {}
+  const proto = Object.getPrototypeOf(page.locator('body'))
+  const original = { fill: proto.fill, selectOption: proto.selectOption, check: proto.check, uncheck: proto.uncheck }
+  const hold = () => (inputPause ? page.waitForTimeout(inputPause) : undefined)
+  proto.fill = async function (value, options) {
+    if (typeDelay && typeof value === 'string' && value) {
+      await original.fill.call(this, '', options)
+      await this.pressSequentially(value, { ...options, delay: typeDelay })
+    } else await original.fill.call(this, value, options)
+    await hold()
+  }
+  for (const name of ['selectOption', 'check', 'uncheck']) {
+    proto[name] = async function (...args) {
+      const result = await original[name].apply(this, args)
+      await hold()
+      return result
+    }
+  }
+  return () => Object.assign(proto, original)
+}
+
 export async function runSteps(definition, ctx, options = {}) {
   const { step = (_title, body) => body(), expect, images, captions = false, pace = 0, annotate = () => {} } = options
   const { page, width = 1440, height = 900 } = ctx
+  const unpace = await paceInputs(page, options)
+  try {
+    await runEach(definition, ctx, { step, expect, images, captions, pace, annotate, page, width, height })
+  } finally {
+    unpace()
+  }
+}
 
+async function runEach(definition, ctx, { step, expect, images, captions, pace, annotate, page, width, height }) {
   for (const [index, each] of definition.steps.entries()) {
     const title = stepTitle(index, each)
     await step(title, async () => {

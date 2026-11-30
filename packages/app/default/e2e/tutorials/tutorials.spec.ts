@@ -33,6 +33,9 @@ const { runSteps } = await import(pathToFileURL(join(TUTORIALS, 'scripts', 'step
 const lang = process.env.TUTORIAL_LANG ?? 'de'
 const net = process.env.TUTORIAL_NET ?? 'replay'
 const pace = Number(process.env.TUTORIAL_PACE ?? 0)
+/* Paced runs hold after every input and type visibly; plain test runs do neither */
+const inputPause = Number(process.env.TUTORIAL_INPUT_PAUSE ?? (pace > 0 ? 3000 : 0))
+const typeDelay = Number(process.env.TUTORIAL_TYPE_DELAY ?? (pace > 0 ? 60 : 0))
 const shots = process.env.TUTORIAL_SHOTS === '1'
 /* 1: store the workspace a tutorial leaves as the fixture the next one starts from */
 const fixtures = process.env.TUTORIAL_FIXTURES === '1'
@@ -85,6 +88,8 @@ for (const id of ids) {
         images,
         captions: true,
         pace,
+        inputPause,
+        typeDelay,
         annotate: (issue: string) => testInfo.annotations.push({ type: 'known defect', description: issue }),
       },
     )

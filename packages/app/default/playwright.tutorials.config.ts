@@ -27,6 +27,11 @@
  *                       network.har; live: ask them, write nothing
  *   TUTORIAL_PACE       ms to hold each caption and frame (default 0; ~1500
  *                       for a video one can follow)
+ *   TUTORIAL_INPUT_PAUSE ms to hold after every input - a filled field, a
+ *                       chosen option (default 3000 when TUTORIAL_PACE > 0,
+ *                       else 0)
+ *   TUTORIAL_TYPE_DELAY ms per key, fields typed visibly (default 60 when
+ *                       TUTORIAL_PACE > 0, else 0: filled at once)
  *   TUTORIAL_SLOWMO     ms between browser actions (default 0)
  *   TUTORIAL_SHOTS      1: write the README screenshots of the run
  *   TUTORIAL_FIXTURES   1: store the workspace each tutorial leaves in
