@@ -20,8 +20,8 @@
 import { CONNECTION } from '../01-verbindung-anlegen/tutorial.mjs'
 
 export const SOURCE = 'Temperatur Jena'
-/* Jena: the temperature now, and hourly for today and the next days. */
-export const PATH = 'forecast?latitude=50.93&longitude=11.59&hourly=temperature_2m&current=temperature_2m'
+/* Jena: the temperature now, and hourly for the next days, in local time. */
+export const PATH = 'forecast?latitude=50.93&longitude=11.59&hourly=temperature_2m&current=temperature_2m&timezone=Europe%2FBerlin'
 
 const detail = (page) => page.locator('.data-page__detail')
 const panes = (page) => detail(page).locator('.vjs-tree')
@@ -79,7 +79,8 @@ Ende von Tutorial 01.`,
       text: `Gib als **Pfad** \`${PATH}\` ein und klicke auf **Abrufen**.
 Die Antwort enthält jetzt zwei Teile: \`current\` mit der Temperatur von
 jetzt und \`hourly\` mit einer Liste von Stunden und einer Liste von
-Temperaturen. Klicke auf **Datenquelle daraus anlegen**.`,
+Temperaturen. \`timezone=Europe%2FBerlin\` liefert alle Zeiten in
+deutscher Ortszeit. Klicke auf **Datenquelle daraus anlegen**.`,
       async run({ page, t }) {
         await detail(page).getByLabel(t('connectionRest:Preview.path'), { exact: true }).fill(PATH)
         await detail(page).getByRole('button', { name: t('connectionRest:Preview.read'), exact: true }).click()

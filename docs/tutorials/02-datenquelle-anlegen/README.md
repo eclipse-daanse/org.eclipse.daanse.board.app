@@ -32,10 +32,11 @@ immer aus einer Datenquelle, nie direkt aus einer Verbindung.
 
    ![Die Vorschau der Verbindung Open-Meteo](images/02-verbindung-vorschau.png)
 
-3. Gib als **Pfad** `forecast?latitude=50.93&longitude=11.59&hourly=temperature_2m&current=temperature_2m` ein und klicke auf **Abrufen**.
+3. Gib als **Pfad** `forecast?latitude=50.93&longitude=11.59&hourly=temperature_2m&current=temperature_2m&timezone=Europe%2FBerlin` ein und klicke auf **Abrufen**.
    Die Antwort enthält jetzt zwei Teile: `current` mit der Temperatur von
    jetzt und `hourly` mit einer Liste von Stunden und einer Liste von
-   Temperaturen. Klicke auf **Datenquelle daraus anlegen**.
+   Temperaturen. `timezone=Europe%2FBerlin` liefert alle Zeiten in
+   deutscher Ortszeit. Klicke auf **Datenquelle daraus anlegen**.
 
    ![Die Antwort auf den Pfad mit current und hourly](images/03-pfad-abrufen.png)
 
