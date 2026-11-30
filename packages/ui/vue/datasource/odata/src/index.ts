@@ -28,6 +28,11 @@ const ODataDatasourceIdentifier = Symbol.for('ODataStoreFactory')
 const previewSymbol = Symbol.for('ODataPreview')
 const settingsSymbol = Symbol.for('ODataSettings')
 
+/*
+ * The shell names the type and the create wizard explains its fields from
+ * this package's pack, under the namespace registered below:
+ * i18n-keys: datasourceOdata:Type.*, i18n-keys: datasourceOdata:Hints.*
+ */
 export function activate({ services }: ActivationContext) {
   services.register('ODataPreview', Preview)
   services.register('ODataSettings', Settings)

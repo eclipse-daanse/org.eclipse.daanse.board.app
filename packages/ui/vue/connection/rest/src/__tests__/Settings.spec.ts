@@ -136,7 +136,7 @@ describe('REST Connection Settings.vue', () => {
     const config = { url: 'https://api.example.com/', cacheEnabled: false }
     const wrapper = mount(Settings, { props: { config } })
 
-    await fieldNamed(wrapper, 'URL')!.setValue('https://api.example.com/v2/')
+    await fieldNamed(wrapper, 'Fields.url')!.setValue('https://api.example.com/v2/')
 
     expect(config.url).toBe('https://api.example.com/v2/')
   })
