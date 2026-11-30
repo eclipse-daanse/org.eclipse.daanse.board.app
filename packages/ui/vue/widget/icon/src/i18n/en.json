@@ -13,6 +13,14 @@
     "chooseSymbol": "Choose icon",
     "searchPlaceholder": "Search icon…"
   },
+  "IconWidgetHelp": {
+    "iconFilled": "Draws the icon filled instead of outlined.",
+    "iconColor": "The colour of the icon, as a hex value or CSS colour name.",
+    "iconSize": "The size of the icon in pixels.",
+    "strokeWeight": "How thick the lines of the icon are.",
+    "opticSize": "Adjusts the icon's details to the size it is shown at.",
+    "grade": "Makes the icon a little heavier or lighter without changing its size."
+  },
   "Widget": {
     "name": "Icon"
   }

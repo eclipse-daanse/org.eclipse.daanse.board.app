@@ -1,0 +1,12 @@
+{
+  "Type": {
+    "name": "WebSocket",
+    "summary": "Ein WebSocket-Endpunkt. Die Verbindung bleibt offen und liefert jede Nachricht, sobald der Server sie schickt."
+  },
+  "Fields": {
+    "url": "Adresse"
+  },
+  "Hints": {
+    "url": "Die Adresse des Endpunkts, z. B. wss://example.com/socket."
+  }
+}

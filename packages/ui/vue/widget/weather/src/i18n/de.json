@@ -54,6 +54,9 @@
     "gridColor": "Farbe der Gitterlinien",
     "temperatureUnit": "Temperatur ohne Einheit ist in"
   },
+  "FormHelp": {
+    "temperatureUnit": "Die Einheit einer Temperatur, die die Quelle ohne Einheit schickt. K und °F werden in °C umgerechnet, °C bleibt wie es ist. Leer: wie geliefert. Eine Temperatur mit eigener Einheit behält sie."
+  },
   "Options": {
     "refresh": {
       "m1": "Jede Minute",

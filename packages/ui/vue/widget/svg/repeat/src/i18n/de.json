@@ -6,6 +6,10 @@
     "fill": "Füllfarbe",
     "stroke": "Linienfarbe"
   },
+  "FormStylesHelp": {
+    "fill": "Die Füllfarbe der Grafik, z. B. als Hex-Code (#ff0000) oder Farbname (red).",
+    "stroke": "Die Farbe der Linien und Umrisse der Grafik."
+  },
   "Form": {
     "sourceGroup": "Grafik",
     "src": "Adresse der Grafik",
@@ -13,6 +17,11 @@
     "progress": "Davon hervorgehoben",
     "activeGroup": "Hervorgehoben",
     "defaultGroup": "Übrige"
+  },
+  "FormHelp": {
+    "src": "Pfad oder URL der SVG-Datei, die wiederholt wird.",
+    "repetitions": "Wie oft die Grafik insgesamt gezeigt wird. Eine feste Zahl oder ein Wert aus einer Variable.",
+    "progress": "Wie viele der Grafiken hervorgehoben werden. Eine feste Zahl oder ein Wert aus einer Variable."
   },
   "Action": {
     "level": "Zoomstufe"

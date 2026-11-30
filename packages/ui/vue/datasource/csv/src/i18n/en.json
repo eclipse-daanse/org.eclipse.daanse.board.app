@@ -1,16 +1,10 @@
 {
   "Settings": {
     "connection": "Connection",
-    "polling": "Reload regularly",
-    "interval": "Interval",
-    "path": "Path",
-    "pathHint": "Relative to the connection's address.",
     "unreachable": "Not reachable"
   },
   "Csv": {
     "separator": "Separator",
-    "skipTop": "Skip rows at the top",
-    "skipBottom": "Skip rows at the bottom",
     "separators": {
       "comma": "Comma (,)",
       "semicolon": "Semicolon (;)",
@@ -37,5 +31,9 @@
     "failed": "Nothing came back from this address. Are the connection and the path right?",
     "empty": "Something came back, but no rows. It may not be CSV — look in the connection at what the endpoint serves.",
     "loading": "Reading …"
+  },
+  "Type": {
+    "name": "CSV file",
+    "summary": "Reads a CSV file from a path below the connection and answers it as a table."
   }
 }

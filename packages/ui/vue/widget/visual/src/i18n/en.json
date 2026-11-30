@@ -22,6 +22,22 @@
     "showScale": "Show the scale of values",
     "showLabels": "Show names"
   },
+  "FormHelp": {
+    "kind": "What the table is drawn as. The form asks only for what the chosen kind needs.",
+    "title": "Written above the drawing. Empty: no title.",
+    "palette": "The colours: a scale for the values and a set of colours to tell things apart.",
+    "xColumn": "For points: the column along the first axis. Empty: the first column of numbers.",
+    "yColumn": "For points: the column along the second axis. Empty: the second column of numbers.",
+    "zColumn": "For points: the column for the height. Empty: the third column of numbers.",
+    "sizeColumn": "For points: the column the size of a point follows. Empty: all points the same size.",
+    "valueColumn": "The column whose numbers set the size and colour of the drawing, for kinds with one value per row. Empty: the first column of numbers.",
+    "pathSeparator": "Where a label splits into levels, for kinds that use levels. With - the label 1997 - Q1 - Drink has three levels. The label columns from the left are levels too.",
+    "autoRotate": "The 3D kinds turn slowly by themselves. Otherwise you turn them by dragging; a double click brings them back to where they started.",
+    "topN": "How many bars the race shows at once: the largest of each step.",
+    "frameDuration": "How long the race stays on one step, in milliseconds.",
+    "showScale": "Shows the scale from the lowest value to the highest beside the drawing. Dragging its handles hides what lies outside.",
+    "showLabels": "The parts of the drawing carry their names, such as rings, tiles, bars or cells. Without them the tooltip still names each part."
+  },
   "Options": {
     "kind": {
       "bars3d": "Bars in 3D",

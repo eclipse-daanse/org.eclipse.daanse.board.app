@@ -1,5 +1,8 @@
 {
   "FormComputed": {
     "expression": "Expression"
+  },
+  "FormComputedHelp": {
+    "expression": "The expression, with other variables named in it. It is worked out again whenever one of them changes."
   }
 }

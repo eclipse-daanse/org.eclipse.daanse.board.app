@@ -30,5 +30,24 @@
     "shadowTransparence": "Deckkraft",
     "behaviourGroup": "Verhalten",
     "fullscreen": "Vollbild erlauben"
+  },
+  "FormHelp": {
+    "title": "Der Titel über dem Widget. Leer: kein Titel.",
+    "titleFontSize": "Die Schriftgröße des Titels in Pixeln.",
+    "titleColor": "Die Farbe des Titels, z. B. als Hex-Code (#333333).",
+    "backgroundColor": "Die Hintergrundfarbe des Widgets, z. B. als Hex-Code (#ffffff).",
+    "backgroundColorTransparence": "Wie deckend der Hintergrund ist, von 0 (durchsichtig) bis 255 (voll deckend).",
+    "transparency": "Wie deckend das ganze Widget ist, von 0 (unsichtbar) bis 255 (voll deckend).",
+    "blur": "Wie stark das, was hinter dem Widget liegt, weichgezeichnet wird, in Pixeln.",
+    "padding": "Der Abstand zwischen Rand und Inhalt in Pixeln.",
+    "borderSize": "Die Stärke des Rands in Pixeln. 0: kein Rand.",
+    "borderColor": "Die Farbe des Rands, z. B. als Hex-Code (#cccccc).",
+    "borderRadius": "Wie stark die Ecken abgerundet sind, in Pixeln. 0: eckig.",
+    "shadowColor": "Die Farbe des Schattens, z. B. als Hex-Code (#000000).",
+    "shadowBlur": "Wie weich der Schatten ausläuft, in Pixeln.",
+    "shadowX": "Wie weit der Schatten nach rechts versetzt ist, in Pixeln. Negative Werte versetzen ihn nach links.",
+    "shadowY": "Wie weit der Schatten nach unten versetzt ist, in Pixeln. Negative Werte versetzen ihn nach oben.",
+    "shadowTransparence": "Wie deckend der Schatten ist, von 0 (unsichtbar) bis 255 (voll deckend).",
+    "fullscreen": "Das Widget lässt sich im Vollbild öffnen."
   }
 }

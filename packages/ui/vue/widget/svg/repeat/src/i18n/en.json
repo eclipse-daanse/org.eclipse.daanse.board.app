@@ -6,6 +6,10 @@
     "fill": "Fill colour",
     "stroke": "Line colour"
   },
+  "FormStylesHelp": {
+    "fill": "The fill colour of the graphic, e.g. as a hex code (#ff0000) or a colour name (red).",
+    "stroke": "The colour of the lines and outlines of the graphic."
+  },
   "Form": {
     "sourceGroup": "Graphic",
     "src": "Address of the graphic",
@@ -13,6 +17,11 @@
     "progress": "Of which highlighted",
     "activeGroup": "Highlighted",
     "defaultGroup": "Others"
+  },
+  "FormHelp": {
+    "src": "Path or URL of the SVG file that is repeated.",
+    "repetitions": "How many times the graphic is shown in total. A fixed number or a value from a variable.",
+    "progress": "How many of the graphics are highlighted. A fixed number or a value from a variable."
   },
   "Action": {
     "level": "Zoom level"

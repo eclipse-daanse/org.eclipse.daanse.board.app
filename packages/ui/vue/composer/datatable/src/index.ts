@@ -21,10 +21,17 @@ import {
 const DatatableComposerIdentifier = Symbol.for('DataTableComposer')
 import Preview from './Preview.vue'
 import Settings from './Settings.vue'
+import { NAMESPACE } from './i18n'
 
 const previewSymbol = Symbol.for('DatatablePreview')
 const settingsSymbol = Symbol.for('DatatableSettings')
 
+/*
+ * What the type is called, what it is for, and what each field the
+ * create wizard asks for means - read by the shell under the namespace the
+ * type registers with (#1448).
+ * i18n-keys: composerDatatable:Type.*, i18n-keys: composerDatatable:Fields.*, i18n-keys: composerDatatable:Hints.*
+ */
 export function activate({ services }: ActivationContext) {
   services.register('DatatablePreview', Preview)
   services.register('DatatableSettings', Settings)
@@ -32,6 +39,7 @@ export function activate({ services }: ActivationContext) {
   services
     .getRequired<DatasourceRepository>(DATASOURCE_REPOSITORY)
     .registerDatasourceType('datatable', {
+      namespace: NAMESPACE,
       answers: ['DataTable'],
       icon: 'table_chart',
       kind: 'composer',

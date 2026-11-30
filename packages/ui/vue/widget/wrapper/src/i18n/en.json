@@ -30,5 +30,24 @@
     "shadowTransparence": "Opacity",
     "behaviourGroup": "Behaviour",
     "fullscreen": "Allow full screen"
+  },
+  "FormHelp": {
+    "title": "The title above the widget. Empty: no title.",
+    "titleFontSize": "The font size of the title, in pixels.",
+    "titleColor": "The colour of the title, e.g. as a hex code (#333333).",
+    "backgroundColor": "The background colour of the widget, e.g. as a hex code (#ffffff).",
+    "backgroundColorTransparence": "How opaque the background is, from 0 (see-through) to 255 (fully opaque).",
+    "transparency": "How opaque the whole widget is, from 0 (invisible) to 255 (fully opaque).",
+    "blur": "How much what lies behind the widget is blurred, in pixels.",
+    "padding": "The space between the border and the content, in pixels.",
+    "borderSize": "The width of the border, in pixels. 0: no border.",
+    "borderColor": "The colour of the border, e.g. as a hex code (#cccccc).",
+    "borderRadius": "How round the corners are, in pixels. 0: square.",
+    "shadowColor": "The colour of the shadow, e.g. as a hex code (#000000).",
+    "shadowBlur": "How softly the shadow fades out, in pixels.",
+    "shadowX": "How far the shadow is moved to the right, in pixels. Negative values move it to the left.",
+    "shadowY": "How far the shadow is moved down, in pixels. Negative values move it up.",
+    "shadowTransparence": "How opaque the shadow is, from 0 (invisible) to 255 (fully opaque).",
+    "fullscreen": "The widget can be opened in full screen."
   }
 }

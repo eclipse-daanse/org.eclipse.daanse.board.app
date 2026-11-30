@@ -1,5 +1,8 @@
 {
   "FormTimepicker": {
     "datetime": "Zeitpunkt"
+  },
+  "FormTimepickerHelp": {
+    "datetime": "Der Zeitpunkt, den die Variable hält. Du gibst ihn in deiner Ortszeit ein."
   }
 }

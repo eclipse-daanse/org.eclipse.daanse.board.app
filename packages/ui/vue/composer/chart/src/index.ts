@@ -21,10 +21,17 @@ import {
 const ChartComposerIdentifier = Symbol.for('ChartComposer')
 import Preview from './Preview.vue'
 import Settings from './Settings.vue'
+import { NAMESPACE } from './i18n'
 
 const previewSymbol = Symbol.for('ChartPreview')
 const settingsSymbol = Symbol.for('ChartSettings')
 
+/*
+ * What the type is called, what it is for, and what each field the
+ * create wizard asks for means - read by the shell under the namespace the
+ * type registers with (#1448).
+ * i18n-keys: composerChart:Type.*, i18n-keys: composerChart:Fields.*, i18n-keys: composerChart:Hints.*
+ */
 export function activate({ services }: ActivationContext) {
   services.register('ChartPreview', Preview)
   services.register('ChartSettings', Settings)
@@ -32,6 +39,7 @@ export function activate({ services }: ActivationContext) {
   services
     .getRequired<DatasourceRepository>(DATASOURCE_REPOSITORY)
     .registerDatasourceType('chart', {
+      namespace: NAMESPACE,
       answers: ['ChartData', 'DataTable'],
       icon: 'bar_chart',
       kind: 'composer',

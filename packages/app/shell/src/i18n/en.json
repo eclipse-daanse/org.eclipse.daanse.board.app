@@ -270,13 +270,19 @@
     "tags": "Tags",
     "notLive": "Saved, but this source cannot run yet: its settings are incomplete. The marked fields above say what is missing.",
     "unsaved": "Changed here and not saved yet — the widgets still read the saved version.",
-    "discard": "Discard"
+    "discard": "Discard",
+    "technical": "Technical",
+    "uid": "Technical ID",
+    "uidHint": "Widgets and boards find this entry by its ID. It cannot be changed.",
+    "copy": "Copy",
+    "copyUid": "Copy the technical ID",
+    "copied": "Copied"
   },
   "Connection": {
     "tagsHint": "What this connection is for — you can search by it.",
     "types": "Connection types",
     "create": "Create connection",
-    "createLead": "What should be talked to? The descriptions come from the types' models.",
+    "createLead": "What should be talked to?",
     "namePlaceholder": "What this connection stands for",
     "nameHint": "You pick the connection by this name later."
   },
@@ -328,7 +334,7 @@
       "suited": "Suited to the type",
       "other": "Other"
     },
-    "createLead": "What kind of data should be read? The descriptions come from the types' models.",
+    "createLead": "What kind of data should be read?",
     "namePlaceholder": "What this data source stands for",
     "nameHint": "You pick the data source in the widget by this name.",
     "noConnection": "There is no connection yet. Create one first — without it the data source has nothing to read from.",

@@ -1,0 +1,12 @@
+{
+  "Type": {
+    "name": "GraphQL",
+    "summary": "Ein GraphQL-Server. Datenquellen darauf schicken ihm Abfragen."
+  },
+  "Fields": {
+    "url": "Adresse"
+  },
+  "Hints": {
+    "url": "Die Adresse, unter der der GraphQL-Server Abfragen annimmt."
+  }
+}

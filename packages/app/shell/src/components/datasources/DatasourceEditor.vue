@@ -23,6 +23,8 @@ import {
 import { useEList, useRegistrations, useTranslation } from 'org.eclipse.daanse.board.app.ui.vue.composables'
 import { cloneDeep } from 'lodash'
 import { DButton, DIconPicker, DInput, DSelect } from 'org.eclipse.daanse.board.app.ui.vue.controls'
+import { useTypeTexts } from '../../composables/useTypeTexts'
+import TechnicalDetails from '../common/TechnicalDetails.vue'
 import TagInput from './TagInput.vue'
 
 const props = withDefaults(
@@ -68,6 +70,12 @@ const knownTags = computed(() => {
 const availableDatasources = useRegistrations(
   datasourceRepository,
   () => datasourceRepository.registeredDatasources,
+)
+
+/* The types by name, the id kept as the value a board stores (#1448). */
+const { nameOf } = useTypeTexts('datasource')
+const typeOptions = computed(() =>
+  availableDatasources.value.map((each: string) => ({ value: each, label: nameOf(each) })),
 )
 
 /*
@@ -208,9 +216,16 @@ defineExpose({ unsaved, commit })
   <div class="editor">
     <template v-if="view === 'settings'">
       <div class="editor__fields">
-        <DInput v-model="datasourceProxy.uid" label="UID" readonly />
         <DInput v-model="datasourceProxy.name" :label="t('Editor.name')" />
-        <DSelect v-model="datasourceProxy.type" :label="t('Editor.type')" :options="availableDatasources" />
+        <DSelect v-model="datasourceProxy.type" :label="t('Editor.type')" :options="typeOptions" value-key="value" label-key="label" />
+        <!-- What the type needs comes right after what it is called: the
+          address or path is what a person opens the settings for (#1457) -->
+        <component
+          :is="settingsComponent"
+          :config="datasourceProxy.config"
+          :connections="connections"
+          :dataSources="dataSources"
+        />
         <DIconPicker
           v-model="datasourceProxy.icon"
           :label="t('Editor.icon')"
@@ -223,12 +238,7 @@ defineExpose({ unsaved, commit })
           :hint="t('Datasource.tagsHint')"
           :known="knownTags"
         />
-        <component
-          :is="settingsComponent"
-          :config="datasourceProxy.config"
-          :connections="connections"
-          :dataSources="dataSources"
-        />
+        <TechnicalDetails :uid="datasourceProxy.uid" />
       </div>
       <p v-if="notLive" class="editor__error" role="alert">{{ t('Editor.notLive') }}</p>
       <div class="editor__actions">

@@ -1,0 +1,14 @@
+{
+  "Type": {
+    "name": "MQTT",
+    "summary": "An MQTT broker. The connection stays open and delivers each message as soon as it is published."
+  },
+  "Fields": {
+    "url": "Address",
+    "topic": "Topic"
+  },
+  "Hints": {
+    "url": "The address of the broker, e.g. mqtt://localhost:1883.",
+    "topic": "The topic used when a data source names none. May stay empty."
+  }
+}

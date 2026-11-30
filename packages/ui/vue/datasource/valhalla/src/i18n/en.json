@@ -33,5 +33,9 @@
       "miles": "Miles"
     },
     "language": "Language of the directions (e.g. de-DE)"
+  },
+  "Type": {
+    "name": "Routing (Valhalla)",
+    "summary": "Calculates routes with a Valhalla service and answers them as geodata."
   }
 }

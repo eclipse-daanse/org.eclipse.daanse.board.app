@@ -34,6 +34,12 @@ import { NAMESPACE } from './i18n'
 const previewSymbol = Symbol.for('CsvPreview')
 const settingsSymbol = Symbol.for('CsvSettings')
 
+/*
+ * What the type is called, what it is for, and what each field the
+ * create wizard asks for means - read by the shell under the namespace the
+ * type registers with (#1448).
+ * i18n-keys: datasourceCsv:Type.*
+ */
 export function activate({ services }: ActivationContext) {
   services.register('CsvPreview', Preview)
   services.register('CsvSettings', Settings)

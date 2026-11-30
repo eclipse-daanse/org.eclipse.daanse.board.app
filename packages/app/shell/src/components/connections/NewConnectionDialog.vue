@@ -35,6 +35,7 @@ import {
   useTranslation,
 } from 'org.eclipse.daanse.board.app.ui.vue.composables'
 import { DIconPicker, DInput } from 'org.eclipse.daanse.board.app.ui.vue.controls'
+import { useTypeTexts } from '../../composables/useTypeTexts'
 import CreateWizard from '../datasources/CreateWizard.vue'
 import ModelFields from '../datasources/ModelFields.vue'
 import TagInput from '../datasources/TagInput.vue'
@@ -58,8 +59,8 @@ const types = useRegistrations(connections, () => connections.registeredConnecti
 
 const groups = computed(() => [{ label: t('Connection.types'), types: types.value }])
 
-const summaryOf = (each: string) =>
-  describeModel(connections.getConnectionIdentifiers(each)?.Model)?.documentation
+/* Named and described by the type's language pack, the model as fallback (#1448). */
+const { nameOf, summaryOf } = useTypeTexts('connection')
 
 const iconOf = (each: string) => connections.getConnectionIdentifiers(each)?.icon ?? 'link'
 
@@ -143,6 +144,7 @@ function create() {
     :title="t('Connection.create')"
     :lead="t('Connection.createLead')"
     :groups="groups"
+    :name-of="nameOf"
     :summary-of="summaryOf"
     :icon-of="iconOf"
     :ready="ready"

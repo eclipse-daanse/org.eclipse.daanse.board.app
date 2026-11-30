@@ -1,5 +1,8 @@
 {
   "FormComputed": {
     "expression": "Ausdruck"
+  },
+  "FormComputedHelp": {
+    "expression": "Der Ausdruck, in dem du andere Variablen nennst. Sein Wert wird neu berechnet, sobald sich eine davon ändert."
   }
 }

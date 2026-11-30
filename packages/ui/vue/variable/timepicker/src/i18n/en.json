@@ -1,5 +1,8 @@
 {
   "FormTimepicker": {
     "datetime": "Point in time"
+  },
+  "FormTimepickerHelp": {
+    "datetime": "The point in time the variable holds. You enter it in your local time."
   }
 }

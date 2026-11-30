@@ -60,7 +60,7 @@ onMounted(() => {
 
 <template>
   <div class="rest">
-    <DInput v-model="url" label="URL" :error="urlError" />
+    <DInput v-model="url" :label="t('Fields.url')" :hint="t('Hints.url')" :error="urlError" />
 
     <ReachabilityCheck :url="url" />
 

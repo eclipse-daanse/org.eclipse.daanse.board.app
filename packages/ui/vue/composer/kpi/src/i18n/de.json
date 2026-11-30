@@ -1,5 +1,9 @@
 {
   "Kpi": {
     "sources": "KPI-Quellen"
+  },
+  "Type": {
+    "name": "Kennzahlen-Sammlung",
+    "summary": "Fasst die Kennzahlen mehrerer KPI-Quellen in einem Ordner zusammen."
   }
 }

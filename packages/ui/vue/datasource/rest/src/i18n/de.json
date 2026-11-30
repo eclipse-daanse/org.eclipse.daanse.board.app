@@ -1,12 +1,6 @@
 {
   "Settings": {
-    "connection": "Verbindung",
-    "polling": "Regelmäßig neu laden",
-    "intervalMs": "Abstand (ms)",
-    "path": "Pfad"
-  },
-  "Rest": {
-    "selectedValue": "Ausgewählter Wert"
+    "connection": "Verbindung"
   },
   "View": {
     "tree": "Baum",
@@ -16,5 +10,20 @@
     "loading": "Wird gelesen …",
     "failed": "Von dieser Adresse kam nichts zurück. Stimmen Verbindung und Pfad?",
     "empty": "Es kam etwas zurück, aber es war leer. Sieh in den Verbindungen nach, was der Endpunkt liefert."
+  },
+  "Type": {
+    "name": "REST (JSON)",
+    "summary": "Liest JSON von einem Pfad unter der Verbindung."
+  },
+  "Fields": {
+    "resourceUrl": "Pfad",
+    "selectedJSONValue": "Ausgewählter Wert"
+  },
+  "Hints": {
+    "resourceUrl": "Der Pfad unter der Adresse der Verbindung, z. B. /api/data.",
+    "selectedJSONValue": "Nimmt nur diesen Teil der Antwort, z. B. data.items. Leer: die ganze Antwort."
+  },
+  "Rest": {
+    "unreachable": "An diesem Pfad antwortet die Verbindung nicht."
   }
 }

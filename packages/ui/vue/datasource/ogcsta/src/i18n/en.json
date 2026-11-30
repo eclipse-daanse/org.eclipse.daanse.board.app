@@ -74,5 +74,9 @@
       "addMapping": "Add mapping",
       "addColumn": "Add column"
     }
+  },
+  "Type": {
+    "name": "SensorThings (OGC)",
+    "summary": "Reads sensors, datastreams and observations from an OGC SensorThings service."
   }
 }

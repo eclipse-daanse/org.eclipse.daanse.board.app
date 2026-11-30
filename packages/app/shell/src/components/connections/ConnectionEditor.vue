@@ -17,6 +17,8 @@ import {
   identifier,
 } from 'org.eclipse.daanse.board.app.lib.api.connection'
 import { DButton, DIconPicker, DInput, DSelect } from 'org.eclipse.daanse.board.app.ui.vue.controls'
+import { useTypeTexts } from '../../composables/useTypeTexts'
+import TechnicalDetails from '../common/TechnicalDetails.vue'
 import TagInput from '../datasources/TagInput.vue'
 import { useRegistrations, useTranslation } from 'org.eclipse.daanse.board.app.ui.vue.composables'
 
@@ -59,6 +61,12 @@ const connectionRepository = inject<ConnectionRepository>(identifier)!
 const availableConnections = useRegistrations(
   connectionRepository,
   () => connectionRepository.registeredConnections,
+)
+
+/* The types by name, the id kept as the value a board stores (#1448). */
+const { nameOf } = useTypeTexts('connection')
+const typeOptions = computed(() =>
+  availableConnections.value.map((each: string) => ({ value: each, label: nameOf(each) })),
 )
 
 /*
@@ -133,9 +141,11 @@ const saveConnection = () => {
   <div class="editor" :class="{ 'editor--preview': view === 'preview' }">
     <template v-if="view === 'settings'">
       <div class="editor__fields">
-        <DInput v-model="connectionProxy.uid" label="UID" readonly />
         <DInput v-model="connectionProxy.name" :label="t('Editor.name')" />
-        <DSelect v-model="connectionProxy.type" :label="t('Editor.type')" :options="availableConnections" />
+        <DSelect v-model="connectionProxy.type" :label="t('Editor.type')" :options="typeOptions" value-key="value" label-key="label" />
+        <!-- What the type needs comes right after what it is called: the
+          address or path is what a person opens the settings for (#1457) -->
+        <component :is="settingsComponent" :config="connectionProxy.config" />
         <DIconPicker
           v-model="connectionProxy.icon"
           :label="t('Editor.icon')"
@@ -148,7 +158,7 @@ const saveConnection = () => {
           :hint="t('Connection.tagsHint')"
           :known="knownTags"
         />
-        <component :is="settingsComponent" :config="connectionProxy.config" />
+        <TechnicalDetails :uid="connectionProxy.uid" />
       </div>
       <div class="editor__actions">
         <DButton intent="quiet" @click="$emit('close')">{{ t('common:Action.close') }}</DButton>

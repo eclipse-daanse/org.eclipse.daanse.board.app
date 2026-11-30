@@ -145,9 +145,9 @@ onMounted(async () => {
     <!-- eslint-disable-next-line vue/no-mutating-props -->
     <DInput
       v-model="tempResourceUrl"
-      :label="t('Settings.path')"
+      :label="t('Fields.resourceUrl')"
       :error="urlError"
-      :hint="t('Settings.pathHint')"
+      :hint="t('Hints.resourceUrl')"
       required
     />
 
@@ -162,7 +162,7 @@ onMounted(async () => {
     <DInput
       v-model.number="config.skipRowsFromStart"
       type="number"
-      :label="t('Csv.skipTop')"
+      :label="t('Fields.skipRowsFromStart')"
       :min="0"
       placeholder="0"
     />
@@ -170,19 +170,18 @@ onMounted(async () => {
     <DInput
       v-model.number="config.skipRowsFromEnd"
       type="number"
-      :label="t('Csv.skipBottom')"
+      :label="t('Fields.skipRowsFromEnd')"
       :min="0"
       placeholder="0"
     />
 
-    <DSwitch v-model="config.pollingEnabled" :label="t('Settings.polling')" />
+    <DSwitch v-model="config.pollingEnabled" :label="t('Fields.pollingEnabled')" />
 
     <DInput
       v-if="config.pollingEnabled"
       v-model="innerInterval"
-      :label="t('Settings.interval')"
+      :label="t('Fields.pollingInterval')"
       type="number"
-      suffix="ms"
     />
   </div>
 </template>

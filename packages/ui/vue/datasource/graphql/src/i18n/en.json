@@ -1,7 +1,16 @@
 {
   "Settings": {
-    "connection": "Connection",
-    "polling": "Reload regularly",
-    "intervalMs": "Interval (ms)"
+    "connection": "Connection"
+  },
+  "Type": {
+    "name": "GraphQL query",
+    "summary": "Sends a GraphQL query to the connection and reads the answer."
+  },
+  "Fields": {
+    "query": "Query"
+  },
+  "Hints": {
+    "query": "The GraphQL query that is sent.",
+    "pollingInterval": "How long to wait between two queries, in milliseconds."
   }
 }

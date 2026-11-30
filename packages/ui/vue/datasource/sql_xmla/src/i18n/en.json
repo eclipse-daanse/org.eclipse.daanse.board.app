@@ -15,5 +15,15 @@
     "run": "Run",
     "tabs": "Result or messages",
     "nothingRun": "Nothing run yet"
+  },
+  "Type": {
+    "name": "SQL over XMLA",
+    "summary": "Sends an SQL query through an XMLA connection and answers the result as a table."
+  },
+  "Fields": {
+    "sql": "SQL query"
+  },
+  "Hints": {
+    "sql": "The SQL query the server runs."
   }
 }

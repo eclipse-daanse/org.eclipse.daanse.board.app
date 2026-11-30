@@ -540,7 +540,6 @@ onBeforeUnmount(() => {
         <div class="stage">
           <header class="stage__head">
             <span class="stage__name">{{ widgetName }}</span>
-            <code class="stage__uid">{{ widget?.uid }}</code>
             <span class="stage__spacer" />
             <div class="seg" role="group" :aria-label="t('WidgetSettings.previewSize')">
               <button type="button" :class="{ on: !fill }" @click="fill = false">{{ t('WidgetSettings.sizeBoard') }}</button>
@@ -821,12 +820,6 @@ onBeforeUnmount(() => {
   font-size: var(--text-base);
   font-weight: 600;
   color: var(--color-fg);
-}
-
-.stage__uid {
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  color: var(--color-dim);
 }
 
 .stage__spacer {

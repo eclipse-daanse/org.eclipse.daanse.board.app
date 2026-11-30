@@ -32,5 +32,8 @@
   },
   "Form": {
     "defaultCosting": "Verkehrsart"
+  },
+  "FormHelp": {
+    "defaultCosting": "Die Verkehrsart, die beim Öffnen des Widgets gewählt ist."
   }
 }

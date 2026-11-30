@@ -1,0 +1,12 @@
+{
+  "Type": {
+    "name": "RSS/Atom feed",
+    "summary": "An RSS or Atom feed. Data sources on it read its entries."
+  },
+  "Fields": {
+    "url": "Address"
+  },
+  "Hints": {
+    "url": "The address of the feed."
+  }
+}

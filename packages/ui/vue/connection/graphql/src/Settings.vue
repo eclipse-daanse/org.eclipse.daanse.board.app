@@ -12,13 +12,17 @@ Contributors:
 -->
 <script setup lang="ts">
 import { DInput } from 'org.eclipse.daanse.board.app.ui.vue.controls'
+import { useTranslation } from 'org.eclipse.daanse.board.app.ui.vue.composables'
 
 const { config } = defineProps<{
   config: any
 }>()
+
+/* The same words the create wizard uses for this field (#1449). */
+const { t } = useTranslation('connectionGraphql')
 </script>
 
 <template>
   <!-- eslint-disable-next-line vue/no-mutating-props -->
-  <DInput v-model="config.url" label="URL" />
+  <DInput v-model="config.url" :label="t('Fields.url')" :hint="t('Hints.url')" />
 </template>

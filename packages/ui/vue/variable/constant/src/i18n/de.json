@@ -1,5 +1,8 @@
 {
   "FormConstant": {
     "value": "Wert"
+  },
+  "FormConstantHelp": {
+    "value": "Der feste Wert dieser Variable. Er wird als Text gespeichert; ein Widget, das eine Zahl braucht, liest sie daraus."
   }
 }

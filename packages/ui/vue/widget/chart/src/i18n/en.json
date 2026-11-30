@@ -50,6 +50,23 @@
     "backgroundColorHint": "bars, pie, filled area",
     "valueFormula": "Formula"
   },
+  "FormSeriesHelp": {
+    "label": "The name of this series in the chart. Left empty, the name from the data source is used.",
+    "seriesIndex": "Which series of the data these settings apply to, counted from 0.",
+    "chartType": "How this series is drawn: bar, line, radar, pie, doughnut or polar area. Left empty, the series uses the chart's type.",
+    "xAxisId": "The X axis this series uses, such as x, x1 or x2.",
+    "yAxisId": "The Y axis this series uses, such as y, y1 or y2.",
+    "yAxisTitle": "The title of the Y axis this series uses, such as Temperature (°C).",
+    "borderColor": "The colour of this series' line and edges, such as #FF6384 or rgba(255,99,132,1).",
+    "borderWidth": "The line width in pixels.",
+    "borderDash": "Whether the line is solid, dashed or dotted.",
+    "fill": "Fills the area under the line.",
+    "backgroundColor": "The fill colour of this series, such as rgba(75, 192, 192, 0.2).",
+    "showPoints": "Shows the data points on the line.",
+    "pointColor": "The colour of the points.",
+    "pointSize": "The radius of the points in pixels.",
+    "valueFormula": "A JavaScript expression applied to every value of this series; the raw value is called value. Example: (value - 32) * 5 / 9 turns Fahrenheit into Celsius."
+  },
   "Form": {
     "typeGroup": "Chart type",
     "chartType": "Type",
@@ -84,6 +101,32 @@
     "lineTension": "Line curve (0 = straight, 0.35 = smooth)",
     "xTicksHorizontal": "Keep x axis labels level",
     "xTicksLimit": "At most this many x axis labels (0 = as many as fit)"
+  },
+  "FormHelp": {
+    "chartType": "How the series are drawn: bar, line, radar, pie, doughnut or polar area. A series with its own type keeps it.",
+    "barOrientation": "Whether the bars stand upright or lie horizontally.",
+    "stacked": "Stacks the bars of all series on top of each other.",
+    "seriesSettings": "Settings for single series, such as their type, axis or colours. A series without an entry uses the settings below.",
+    "borderColor": "The colour of lines and bar edges, such as #FF6384 or rgba(255,99,132,1).",
+    "borderWidth": "The line width in pixels.",
+    "borderDash": "Whether the line is solid, dashed or dotted.",
+    "lineTension": "How much a line curves between its points: 0 draws straight lines, about 0.35 a smooth curve. Applies to every line series.",
+    "fill": "Fills the area under the line.",
+    "backgroundColor": "The fill colour, such as rgba(75, 192, 192, 0.2).",
+    "showPoints": "Shows the data points on the line.",
+    "pointColor": "The colour of the points.",
+    "pointSize": "The radius of the points in pixels.",
+    "showHorizontalGrid": "Shows horizontal grid lines.",
+    "horizontalGridColor": "The colour of the horizontal grid lines.",
+    "horizontalGridWidth": "The width of the horizontal grid lines.",
+    "showVerticalGrid": "Shows vertical grid lines.",
+    "verticalGridColor": "The colour of the vertical grid lines.",
+    "verticalGridWidth": "The width of the vertical grid lines.",
+    "xAxisTitle": "The title of the X axis, such as Time or Date.",
+    "yAxisTitle": "The title of the Y axis, such as Temperature (°C) or Precipitation (mm).",
+    "xTicksHorizontal": "Keeps the labels of the x axis level; labels that do not fit are left out. Off, crowded labels are turned.",
+    "xTicksLimit": "At most this many labels on the x axis. 0 shows as many as fit.",
+    "dateDisplayFormat": "How dates and times on the X axis are written, such as dd.MM.yyyy, yyyy-MM-dd HH:mm or HH:mm:ss."
   },
   "Options": {
     "borderDash": {

@@ -1,9 +1,6 @@
 {
   "Settings": {
-    "connection": "Verbindung",
-    "polling": "Regelmäßig neu laden",
-    "intervalMs": "Abstand (ms)",
-    "cube": "Würfel"
+    "connection": "Verbindung"
   },
   "Xmla": {
     "build": "Abfrage bauen",
@@ -30,5 +27,9 @@
     "useVisualEditor": "Ob die Abfrage im Designer zusammengestellt statt als MDX geschrieben wird.",
     "mdx": "Die Abfrage in MDX, wenn du sie selbst schreibst.",
     "useMdx": "Ob das geschriebene MDX statt der im Designer gebauten Abfrage gesendet wird."
+  },
+  "Type": {
+    "name": "OLAP-Abfrage (XMLA)",
+    "summary": "Fragt einen Würfel über eine XMLA-Verbindung ab, im Designer gebaut oder als MDX geschrieben."
   }
 }
