@@ -131,4 +131,13 @@ describe('REST Connection Settings.vue', () => {
     await ttlInput.setValue('15000')
     expect(config.cacheTTL).toBe(15000)
   })
+
+  it('holds the address as typed at once, so a Save right after the last keystroke keeps it', async () => {
+    const config = { url: 'https://api.example.com/', cacheEnabled: false }
+    const wrapper = mount(Settings, { props: { config } })
+
+    await fieldNamed(wrapper, 'URL')!.setValue('https://api.example.com/v2/')
+
+    expect(config.url).toBe('https://api.example.com/v2/')
+  })
 })

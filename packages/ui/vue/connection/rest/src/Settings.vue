@@ -12,7 +12,6 @@ Contributors:
 -->
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
-import { debounce } from 'lodash'
 import { DCheckbox, DInput } from 'org.eclipse.daanse.board.app.ui.vue.controls'
 import { useTranslation } from 'org.eclipse.daanse.board.app.ui.vue.composables'
 import ReachabilityCheck from './ReachabilityCheck.vue'
@@ -34,14 +33,14 @@ const MIN_TTL = 1000
 const urlError = computed(() => (!url.value || isFetchable(url.value) ? undefined : t('Rest.invalidUrl')))
 const ttlError = computed(() => (cacheTTL.value >= MIN_TTL ? undefined : t('Rest.minTtl', { ms: MIN_TTL })))
 
-const updateUrl = debounce((newUrl: string) => {
-  config.url = newUrl
-}, 700)
-
+/*
+ * Written at once. It used to wait 700 ms, which was there to keep the
+ * reachability check from asking on every keystroke - and a Save within
+ * those 700 ms stored the address as it was before the last keystroke.
+ * The check waits for the address to settle on its own now.
+ */
 watch(url, (newUrl) => {
-  if (newUrl !== config.url) {
-    updateUrl(newUrl)
-  }
+  if (newUrl !== config.url) config.url = newUrl
 })
 
 watch(cacheEnabled, (newValue) => {
