@@ -8,7 +8,7 @@ auf dem vorigen auf.
 |---|----------|-------|
 | 01 | [Eine Verbindung anlegen](01-verbindung-anlegen/README.md) | fertig |
 | 02 | [Eine Datenquelle anlegen und ansehen](02-datenquelle-anlegen/README.md) | fertig |
-| 03 | Ein Widget aus einer Datenquelle anlegen | geplant |
+| 03 | [Ein Widget aus einer Datenquelle anlegen](03-widget-aus-datenquelle/README.md) | fertig |
 | 04 | Ein Diagramm einrichten: Daten, Reihen, Achsen | geplant |
 | 05 | Tabelle, Kennzahl, Rundanzeige und Fortschritt | geplant |
 | 06 | Seiten anlegen und einrichten: Layout, Hintergrund, Navigation | geplant |

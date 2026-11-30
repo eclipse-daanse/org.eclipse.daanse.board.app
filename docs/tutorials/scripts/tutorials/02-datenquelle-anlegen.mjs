@@ -13,15 +13,16 @@
 
 /**
  * Tutorial 02: a REST data source on the Open-Meteo connection of
- * tutorial 01, its preview, and the part of the answer it hands on. The
- * step numbers match README.md.
+ * tutorial 01, its preview, and how a source can narrow its answer - tried
+ * and discarded, because the board's widgets each pick their own part
+ * (tutorial 03). The step numbers match README.md.
  */
 import { CONNECTION } from './01-verbindung-anlegen.mjs'
 
 export const SOURCE = 'Temperatur Jena'
-/* Jena, hourly temperature, today and tomorrow, in local time. */
+/* Jena: the temperature now, and hourly for today and tomorrow, in local time. */
 export const RESOURCE =
-  'v1/forecast?latitude=50.93&longitude=11.59&hourly=temperature_2m&forecast_days=2&timezone=Europe%2FBerlin'
+  'v1/forecast?latitude=50.93&longitude=11.59&current=temperature_2m&hourly=temperature_2m&forecast_days=2&timezone=Europe%2FBerlin'
 
 export default async function ({ page, t, shot, beat, replay }) {
   await replay('01')
@@ -69,13 +70,13 @@ export default async function ({ page, t, shot, beat, replay }) {
   await beat()
   await shot('04-auswahl', { mark: [hourly.locator('.vjs-check-controller'), panes.nth(1), unsaved] })
 
-  // 5: keep the selection
-  await detail.getByRole('button', { name: t('common:Action.save'), exact: true }).first().click()
+  // 5: discard it - the source hands on the whole answer
+  await detail.getByRole('button', { name: t('Editor.discard'), exact: true }).click()
   await unsaved.waitFor({ state: 'detached' })
   await beat()
-  await shot('05-gespeichert', { mark: page.locator('.tree').getByText(SOURCE, { exact: true }) })
+  await shot('05-verworfen', { mark: panes.nth(1) })
 
-  // 6: the same in the settings
+  // 6: the settings: the path, and no selected value
   await detail.getByRole('tab', { name: t('WidgetSettings.settings'), exact: true }).click()
   const selected = detail.getByLabel(t('datasourceRest:Rest.selectedValue'))
   await selected.waitFor()

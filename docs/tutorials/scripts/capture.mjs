@@ -172,12 +172,13 @@ async function capture(browser, tutorial, options) {
      *
      * `mark` takes one locator or several: each gets a frame drawn around
      * it for this picture only, to show where the step acts. `clip` takes
-     * a locator and limits the picture to it.
+     * a locator and limits the picture to it. `hover` keeps the mouse where
+     * the step left it, for controls that only show while hovered.
      */
-    async shot(name, { mark = [], clip, fullPage = false } = {}) {
+    async shot(name, { mark = [], clip, fullPage = false, hover = false } = {}) {
       if (!shooting) return
       // Off every control, so no hover state ends up in the picture
-      await page.mouse.move(options.width - 1, options.height - 1)
+      if (!hover) await page.mouse.move(options.width - 1, options.height - 1)
       await settle(page)
       const marks = await frame(page, [mark].flat())
       const path = join(images, `${name}.png`)

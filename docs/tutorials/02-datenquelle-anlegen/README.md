@@ -3,9 +3,9 @@
 ## Ziel
 
 Du legst auf der Verbindung „Open-Meteo“ eine REST-Datenquelle an. Sie liest
-die stündliche Temperatur für Jena für heute und morgen. In der Vorschau
-siehst du die Antwort des Dienstes. Dann wählst du den Teil der Antwort, den
-die Widgets bekommen.
+für Jena die Temperatur von jetzt und die stündliche Temperatur für heute und
+morgen. In der Vorschau siehst du die Antwort des Dienstes. Du probierst aus,
+wie eine Datenquelle nur einen Teil der Antwort weitergibt.
 
 Eine **Datenquelle** liest Daten über eine Verbindung. Sie sagt, welchen
 Pfad sie abfragt und welchen Teil der Antwort sie weitergibt. Widgets lesen
@@ -30,11 +30,11 @@ immer aus einer Datenquelle, nie direkt aus einer Verbindung.
    - **Name**: `Temperatur Jena`
    - **Verbindung**: `Open-Meteo`
    - **Resource Url**:
-     `v1/forecast?latitude=50.93&longitude=11.59&hourly=temperature_2m&forecast_days=2&timezone=Europe%2FBerlin`
+     `v1/forecast?latitude=50.93&longitude=11.59&current=temperature_2m&hourly=temperature_2m&forecast_days=2&timezone=Europe%2FBerlin`
 
    Die Resource Url ist der Pfad unter der Adresse der Verbindung. Die
-   Parameter wählen den Ort (Jena), die Größe (Temperatur in 2 m Höhe), die
-   Zahl der Tage und die Zeitzone.
+   Parameter wählen den Ort (Jena), die Werte (Temperatur in 2 m Höhe, jetzt
+   und stündlich), die Zahl der Tage und die Zeitzone.
 
    ![Formular der REST-Datenquelle](images/02-rest-formular.png)
 
@@ -55,24 +55,26 @@ immer aus einer Datenquelle, nie direkt aus einer Verbindung.
 
    ![„hourly“ ist gewählt](images/04-auswahl.png)
 
-5. Klicke im Hinweis auf **Speichern**.
-   Der Hinweis verschwindet. Ab jetzt bekommen Widgets nur den Teil
-   `hourly`.
+5. Klicke im Hinweis auf **Verwerfen**.
+   Rechts steht wieder die ganze Antwort. Für dieses Board soll die
+   Datenquelle alles weitergeben: Jedes Widget wählt später selbst seinen
+   Teil. Die Rundanzeige in Tutorial 03 nimmt die Temperatur von jetzt, ein
+   Diagramm nimmt die stündlichen Werte.
 
-   ![Die Auswahl ist gespeichert](images/05-gespeichert.png)
+   ![Die Auswahl ist verworfen](images/05-verworfen.png)
 
 6. Klicke auf den Reiter **Einstellungen**.
-   Dort steht der Pfad aus Schritt 2. Das Feld **Ausgewählter Wert** zeigt
-   `root.hourly`: die Auswahl aus Schritt 4. Du kannst den Wert auch hier
-   eintippen.
+   Dort steht der Pfad aus Schritt 2. Das Feld **Ausgewählter Wert** ist
+   leer: Die Datenquelle gibt die ganze Antwort weiter. Hättest du in
+   Schritt 5 auf **Speichern** geklickt, stünde hier `root.hourly`.
 
    ![Einstellungen der Datenquelle](images/06-einstellungen.png)
 
 ## Ergebnis
 
-Die Datenquelle „Temperatur Jena“ liest die Vorhersage von Open-Meteo. Sie
-gibt nur den Teil `hourly` weiter: Stunden und Temperaturen. Die Werte
-ändern sich jeden Tag, weil der Dienst immer die aktuelle Vorhersage liefert.
+Die Datenquelle „Temperatur Jena“ liest die Temperatur von jetzt und die
+Vorhersage von Open-Meteo. Sie gibt die ganze Antwort weiter. Die Werte
+ändern sich laufend, weil der Dienst immer die aktuellen Daten liefert.
 
 > **Tipp:** Aktualisiert sich die Quelle nicht von selbst, schalte in den
 > Einstellungen **Regelmäßig neu laden** ein und gib einen Abstand in
@@ -98,4 +100,4 @@ Beim Schreiben aufgefallen. Jeder Punkt hat ein Ticket.
 
 ## Weiter
 
-03 · Ein Widget aus einer Datenquelle anlegen (folgt)
+[03 · Ein Widget aus einer Datenquelle anlegen](../03-widget-aus-datenquelle/README.md)
