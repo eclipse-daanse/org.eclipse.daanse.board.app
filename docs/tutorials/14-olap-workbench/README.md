@@ -87,4 +87,4 @@ Beim Schreiben aufgefallen. Jeder Punkt hat ein Ticket.
 
 ## Weiter
 
-15 · Texte, Bilder und Seiten in Seiten (folgt)
+[15 · Eine Startseite mit Text](../15-texte/README.md)

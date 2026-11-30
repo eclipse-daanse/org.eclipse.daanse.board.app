@@ -20,7 +20,7 @@ auf dem vorigen auf.
 | 12 | [Weitere Verbindungen: GraphQL und Endpunkte suchen](12-weitere-verbindungen/README.md) | fertig |
 | 13 | [Geodaten: eine WFS-Datenquelle](13-geodaten/README.md) | fertig |
 | 14 | [OLAP mit der MDX-Workbench](14-olap-workbench/README.md) | fertig |
-| 15 | Texte, Bilder und Seiten in Seiten: Markdown, Bild, Seite-Widget | geplant |
+| 15 | [Eine Startseite mit Text](15-texte/README.md) | fertig |
 
 Später, sobald es auf `main` ist: eine OData-Datenquelle (#1442) und das
 Importieren eines Boards aus einer Datei oder URL (#1424).
