@@ -30,7 +30,7 @@
   },
   "Preview": {
     "path": "Path",
-    "pathHint": "Relative to the address of the connection: {{base}}",
+    "pathHint": "Relative to the address of the connection:",
     "read": "Fetch",
     "createDatasource": "Create data source from it",
     "notLive": "The connection is not set up completely yet. Save its address in the settings first.",

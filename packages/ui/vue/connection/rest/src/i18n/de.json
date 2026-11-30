@@ -30,7 +30,7 @@
   },
   "Preview": {
     "path": "Pfad",
-    "pathHint": "Relativ zur Adresse der Verbindung: {{base}}",
+    "pathHint": "Relativ zur Adresse der Verbindung:",
     "read": "Abrufen",
     "createDatasource": "Datenquelle daraus anlegen",
     "notLive": "Die Verbindung ist noch nicht vollständig eingerichtet. Bitte zuerst die Adresse in den Einstellungen speichern.",

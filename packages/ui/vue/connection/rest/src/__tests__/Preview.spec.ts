@@ -15,6 +15,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { identifier as CONNECTION_REPOSITORY } from 'org.eclipse.daanse.board.app.lib.api.connection'
+import { ConnectionImpl } from 'org.eclipse.daanse.board.app.lib.model.workspace'
 import Preview from '../Preview.vue'
 
 /* The tree draws itself with virtual scrolling, which jsdom has no room
@@ -40,7 +41,12 @@ function answer(status: number, body: string) {
  * is shown.
  */
 function setUp(fetch: (config: { url: string }) => Promise<unknown>, live = true) {
-  const model = { uid: 'meteo', type: 'rest', config: { url: BASE } }
+  /* The modelled connection the workspace holds, not a stand-in: what is
+    under test includes that a saved address reaches the preview (#1093). */
+  const model = new ConnectionImpl()
+  model.uid = 'meteo'
+  model.type = 'rest'
+  model.config = { url: BASE }
   const connection = { fetch: vi.fn(fetch) }
   const repository = {
     getConnectionModel: () => model,
@@ -53,13 +59,14 @@ function setUp(fetch: (config: { url: string }) => Promise<unknown>, live = true
     props: { itemId: 'meteo' },
     global: { provide: { [CONNECTION_REPOSITORY]: repository } },
   })
-  return { wrapper, connection }
+  return { wrapper, connection, model }
 }
 
 const state = (wrapper: ReturnType<typeof mount>) => wrapper.find('[data-reach]').attributes('data-reach')
 
 afterEach(() => {
   vi.unstubAllGlobals()
+  vi.useRealTimers()
 })
 
 describe('REST connection preview', () => {
@@ -67,7 +74,7 @@ describe('REST connection preview', () => {
     const { wrapper, connection } = setUp(async () => answer(404, '{"error":true,"reason":"Not Found"}'))
     await flushPromises()
 
-    expect(connection.fetch).toHaveBeenCalledWith({ url: '' }, expect.anything())
+    expect(connection.fetch).toHaveBeenCalledWith({ url: '' })
     /* A 404 on the base is an answer, and the answer is shown. */
     expect(state(wrapper)).toBe('answers')
     expect(wrapper.text()).toContain('Reach.answersWhy')
@@ -84,7 +91,7 @@ describe('REST connection preview', () => {
     await wrapper.find('form').trigger('submit')
     await flushPromises()
 
-    expect(connection.fetch).toHaveBeenLastCalledWith({ url: PATH }, expect.anything())
+    expect(connection.fetch).toHaveBeenLastCalledWith({ url: PATH })
     expect(state(wrapper)).toBe('ok')
     expect(wrapper.text()).toContain('Reach.pathOk')
     expect(wrapper.find('.tree').text()).toContain('temperature_2m')
@@ -135,6 +142,55 @@ describe('REST connection preview', () => {
 
     expect(wrapper.emitted('createDatasource')).toEqual([
       [{ type: 'rest', name: 'forecast', config: { resourceUrl: PATH } }],
+    ])
+  })
+
+  it('shows the address saved in the settings, not the one it opened with', async () => {
+    const { wrapper, model } = setUp(async () => answer(200, '{}'))
+    await flushPromises()
+    expect(wrapper.text()).toContain(BASE)
+
+    /* What Save in the settings does: the configuration is replaced. */
+    model.config = { url: 'https://api.brightsky.dev/' }
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('https://api.brightsky.dev/')
+  })
+
+  it('stops waiting after its deadline, without ending a request others may share', async () => {
+    vi.useFakeTimers()
+    const { wrapper, connection } = setUp(() => new Promise(() => undefined))
+    await flushPromises()
+
+    /* No signal handed over: the connection shares a GET in flight between callers. */
+    expect(connection.fetch.mock.calls[0]).toHaveLength(1)
+
+    await vi.advanceTimersByTimeAsync(30000)
+    await flushPromises()
+    expect(state(wrapper)).toBe('timeout')
+  })
+
+  it('calls a text cut only where it was cut', async () => {
+    const exact = 'x'.repeat(50000)
+    const { wrapper } = setUp(async () => answer(200, exact))
+    await flushPromises()
+    expect(wrapper.text()).not.toContain('Preview.truncated')
+
+    const longer = setUp(async () => answer(200, exact + 'y')).wrapper
+    await flushPromises()
+    expect(longer.text()).toContain('Preview.truncated')
+  })
+
+  it('names the source after a path that holds a stray % as typed', async () => {
+    const { wrapper } = setUp(async () => answer(200, '{}'))
+    await flushPromises()
+    await wrapper.find('input').setValue('rates/rate%')
+
+    const make = wrapper.findAll('button').find((b) => b.text().includes('Preview.createDatasource'))!
+    await make.trigger('click')
+
+    expect(wrapper.emitted('createDatasource')).toEqual([
+      [{ type: 'rest', name: 'rate%', config: { resourceUrl: 'rates/rate%' } }],
     ])
   })
 })

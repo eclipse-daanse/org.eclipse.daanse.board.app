@@ -55,8 +55,11 @@ const connections = inject<ConnectionRepository>(CONNECTION_REPOSITORY)!
 
 /* Through the watched model, so an address saved in the settings is the
   one shown here (#1093). */
-const held = useEObject(() => connections.getConnectionModel(props.itemId) as any)
-const base = computed(() => ((held.value as any)?.config?.url as string | undefined) ?? '')
+/** What of the connection's model this reads: the address in its configuration. */
+type Addressed = { config?: { url?: string } }
+
+const held = useEObject(() => connections.getConnectionModel(props.itemId))
+const base = computed(() => (held.value as Addressed | undefined)?.config?.url ?? '')
 
 /** A preview waits longer than a reachability check: it reads the whole answer. */
 const READ_TIMEOUT_MS = 30000
@@ -69,6 +72,8 @@ const reach = ref<Reach | 'checking' | undefined>(undefined)
 /* Shallow: the answer is shown and thrown away, never written into. */
 const tree = shallowRef<unknown>(undefined)
 const text = ref<string | undefined>(undefined)
+/* Set where the text was cut, not guessed from its length afterwards. */
+const truncated = ref(false)
 const notLive = ref(false)
 /* The path the answer shown belongs to - not the one being typed. */
 const answered = ref('')
@@ -79,10 +84,24 @@ const answered = ref('')
  */
 let reading = 0
 
-function timeoutSignal(ms: number): AbortSignal | undefined {
-  return typeof AbortSignal !== 'undefined' && 'timeout' in AbortSignal
-    ? AbortSignal.timeout(ms)
-    : undefined
+/*
+ * Waits at most `ms` for `promise`, without aborting it.
+ *
+ * The connection answers a GET that is already on its way with the one in
+ * flight, to every caller that asks for it. An abort signal handed to it
+ * would end that shared request for a data source waiting on it too - and
+ * a signal of the data source's would end the preview's. So the preview
+ * stops waiting, and the request runs on for whoever else needs it.
+ */
+function withDeadline<T>(promise: Promise<T>, ms: number): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const deadline = new Promise<never>((_, reject) => {
+    timer = setTimeout(
+      () => reject(Object.assign(new Error('no answer in time'), { name: 'TimeoutError' })),
+      ms,
+    )
+  })
+  return Promise.race([promise, deadline]).finally(() => clearTimeout(timer))
 }
 
 async function read() {
@@ -92,6 +111,7 @@ async function read() {
   reach.value = 'checking'
   tree.value = undefined
   text.value = undefined
+  truncated.value = false
   notLive.value = false
 
   let connection: any
@@ -108,10 +128,7 @@ async function read() {
   }
 
   try {
-    const response: Response = await connection.fetch(
-      { url: asked },
-      { signal: timeoutSignal(READ_TIMEOUT_MS) },
-    )
+    const response: Response = await withDeadline(connection.fetch({ url: asked }), READ_TIMEOUT_MS)
     const body = await response.text()
     if (mine !== reading) return
     reach.value = classifyStatus(response.status)
@@ -128,11 +145,10 @@ function show(body: string) {
   try {
     tree.value = JSON.parse(body)
   } catch {
-    text.value = body.length > TEXT_LIMIT ? body.slice(0, TEXT_LIMIT) : body
+    truncated.value = body.length > TEXT_LIMIT
+    text.value = truncated.value ? body.slice(0, TEXT_LIMIT) : body
   }
 }
-
-const truncated = computed(() => (text.value?.length ?? 0) >= TEXT_LIMIT)
 
 const nothing = computed(
   () =>
@@ -146,7 +162,14 @@ const nothing = computed(
 /** "forecast?latitude=…" -> "forecast": what the new source is called. */
 function nameFrom(asked: string): string | undefined {
   const segments = asked.split(/[?#]/)[0].split('/').filter(Boolean)
-  return segments.length ? decodeURIComponent(segments[segments.length - 1]) : undefined
+  if (!segments.length) return undefined
+  const last = segments[segments.length - 1]
+  /* A path is typed by hand; `rate%` is not an escape, and stays as typed. */
+  try {
+    return decodeURIComponent(last)
+  } catch {
+    return last
+  }
 }
 
 function createSource() {
@@ -177,7 +200,7 @@ onMounted(() => {
       <DButton type="submit" :disabled="reach === 'checking'">{{ t('Preview.read') }}</DButton>
     </form>
     <!-- Below the row, not as the field's hint, so the button lines up with the field. -->
-    <p class="preview__base">{{ t('Preview.pathHint', { base }) }}</p>
+    <p class="preview__base">{{ t('Preview.pathHint') }} <code class="preview__address">{{ base }}</code></p>
 
     <div class="preview__state">
       <p v-if="notLive" class="preview__note" role="alert">{{ t('Preview.notLive') }}</p>
@@ -220,6 +243,11 @@ onMounted(() => {
   font-size: var(--text-xs);
   color: var(--color-dim);
   overflow-wrap: anywhere;
+}
+
+.preview__address {
+  font-family: var(--font-mono, monospace);
+  color: var(--color-fg);
 }
 
 .preview__path {
