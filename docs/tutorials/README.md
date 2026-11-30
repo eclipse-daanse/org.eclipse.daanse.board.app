@@ -14,7 +14,7 @@ auf dem vorigen auf.
 | 06 | [Seiten anlegen und einrichten](06-seiten/README.md) | fertig |
 | 07 | [Widgets anordnen](07-widgets-anordnen/README.md) | fertig |
 | 08 | [Variablen und Steuerelemente](08-variablen/README.md) | fertig |
-| 09 | Ereignisse: Wenn etwas geschieht, tue dies | geplant |
+| 09 | [Ereignisse: Wenn etwas geschieht, tue dies](09-ereignisse/README.md) | fertig |
 | 10 | Erscheinungsbild: Themes, Farben, hell und dunkel, Sprache | geplant |
 | 11 | Speichern, laden, herunterladen; Git-Repository als Speicherort | geplant |
 | 12 | Weitere Verbindungen: GraphQL, RSS, WebSocket, MQTT; Endpunkte suchen | geplant |

@@ -106,4 +106,4 @@ Beim Schreiben aufgefallen. Jeder Punkt hat ein Ticket.
 
 ## Weiter
 
-09 · Ereignisse (folgt)
+[09 · Ereignisse](../09-ereignisse/README.md)
