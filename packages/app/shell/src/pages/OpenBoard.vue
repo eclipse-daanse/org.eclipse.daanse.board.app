@@ -43,6 +43,15 @@ import { useRestoreLastOpened } from '@/composables/useRestoreLastOpened'
 import { useWorkspaceFile } from '@/composables/useWorkspaceFile'
 import { useNewConnection } from '@/composables/useNewConnection'
 import { registerNewPage } from '@/composables/newPage'
+import { addExampleData } from '@/exampleData'
+import {
+  identifier as CONNECTION_REPOSITORY,
+  type ConnectionRepository,
+} from 'org.eclipse.daanse.board.app.lib.api.connection'
+import {
+  identifier as DATASOURCE_REPOSITORY,
+  type DatasourceRepository,
+} from 'org.eclipse.daanse.board.app.lib.api.datasource'
 
 const route = useRoute()
 const router = useRouter()
@@ -220,6 +229,27 @@ function createPage() {
   router.push(pagePath(boardId.value, id, true))
 }
 
+/*
+ * An example to start from, made only when asked for (#1451).
+ *
+ * Offered beside making a connection, while there is nothing to read
+ * from; it is a connection and a source, named as an example. Where it
+ * lands is the source, on the data screen - its data is what shows the
+ * example works.
+ */
+const connectionRepository = inject<ConnectionRepository | undefined>(CONNECTION_REPOSITORY, undefined)
+const datasourceRepository = inject<DatasourceRepository | undefined>(DATASOURCE_REPOSITORY, undefined)
+const canAddExample = computed(() => !!connectionRepository && !!datasourceRepository)
+
+function startWithExample() {
+  if (!connectionRepository || !datasourceRepository) return
+  const uid = addExampleData(connectionRepository, datasourceRepository, {
+    connection: t('Board.example.connection'),
+    source: t('Board.example.source'),
+  })
+  router.push({ path: dataPath(boardId.value), query: { select: uid, kind: 'DataSource' } })
+}
+
 /* ------------------------------------------------------------ the name */
 
 /**
@@ -315,6 +345,14 @@ function cancelRenaming() {
           @click="createPage"
         >
           {{ t('Board.start.page') }}
+        </DButton>
+        <DButton
+          v-if="needsConnection && canAddExample"
+          intent="quiet"
+          size="sm"
+          @click="startWithExample"
+        >
+          {{ t('Board.start.example') }}
         </DButton>
       </div>
     </section>

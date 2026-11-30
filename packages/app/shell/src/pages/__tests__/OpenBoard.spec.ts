@@ -93,7 +93,14 @@ const STORED = {
   ],
 }
 
-function setUp({ open = 'b1', asked = 'b1', connections = 1, pages = 0, datasources = 0 } = {}) {
+function setUp({
+  open = 'b1',
+  asked = 'b1',
+  connections = 1,
+  pages = 0,
+  datasources = 0,
+  repositories = false,
+} = {}) {
   params = asked ? { boardid: asked } : {}
   const workspace = new WorkspaceImpl()
   if (open) {
@@ -132,10 +139,38 @@ function setUp({ open = 'b1', asked = 'b1', connections = 1, pages = 0, datasour
     },
   }
 
+  /* What the repositories do with a new connection or source: the
+    workspace holds it. The live objects are not under test here. */
+  const services = repositories
+    ? {
+        [Symbol.for('ConnectionRepository')]: {
+          createConnection: (type: string) => {
+            const made = new ConnectionImpl()
+            made.uid = `made-c${workspace.connections.size()}`
+            made.type = type
+            workspace.connections.add(made)
+            return made
+          },
+          saveConnection: () => {},
+        },
+        [Symbol.for('DatasourceRepository')]: {
+          createDatasource: (type: string) => {
+            const made = new DatasourceImpl()
+            made.uid = `made-d${workspace.datasources.size()}`
+            made.type = type
+            workspace.datasources.add(made)
+            return made
+          },
+          saveDatasource: () => {},
+        },
+      }
+    : {}
+
   const wrapper = mount(OpenBoard, {
     global: {
       provide: {
         ...withoutServices,
+        ...services,
         [WORKSPACE]: workspace,
         [PageIdentifier]: pageRepo,
         i18n: translator,
@@ -406,5 +441,44 @@ describe('the open board', () => {
     workspace.board!.pages.push(page)
     await flushPromises()
     expect(wrapper.find('.start').exists()).toBe(false)
+  })
+
+  /* ------------------------------------------------- the example (#1451) */
+
+  it('offers the example beside the first connection', async () => {
+    const { wrapper } = setUp({ connections: 0, repositories: true })
+    await flushPromises()
+
+    const labels = wrapper.findAll('.start button').map((each) => each.text())
+    expect(labels).toEqual([en.Tree.newConnection, en.Board.start.page, en.Board.start.example])
+  })
+
+  it('makes the example under its own names and shows its data', async () => {
+    const { wrapper, workspace } = setUp({ connections: 0, repositories: true })
+    await flushPromises()
+
+    const example = wrapper
+      .findAll('.start button')
+      .find((each) => each.text() === en.Board.start.example)
+    await example!.trigger('click')
+
+    const [connection] = workspace.connections.toArray()
+    const [source] = workspace.datasources.toArray()
+    expect(connection.name).toBe(en.Board.example.connection)
+    expect(source.name).toBe(en.Board.example.source)
+    expect(source.connection).toBe(connection)
+    expect(push).toHaveBeenCalledWith({
+      path: '/board/b1/data',
+      query: { select: source.uid, kind: 'DataSource' },
+    })
+  })
+
+  /* Something to read from is there; the example is not offered twice. */
+  it('does not offer the example once there is a connection', async () => {
+    const { wrapper } = setUp({ connections: 1, repositories: true })
+    await flushPromises()
+
+    const labels = wrapper.findAll('.start button').map((each) => each.text())
+    expect(labels).not.toContain(en.Board.start.example)
   })
 })
