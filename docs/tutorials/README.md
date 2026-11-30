@@ -10,7 +10,7 @@ auf dem vorigen auf.
 | 02 | [Eine Datenquelle anlegen und ansehen](02-datenquelle-anlegen/README.md) | fertig |
 | 03 | [Ein Widget aus einer Datenquelle anlegen](03-widget-aus-datenquelle/README.md) | fertig |
 | 04 | [Messwerte als Tabelle](04-tabelle/README.md) | fertig |
-| 05 | Ein Diagramm einrichten: Daten, Reihen, Achsen | geplant |
+| 05 | [Ein Diagramm einrichten](05-diagramm/README.md) | fertig |
 | 06 | Seiten anlegen und einrichten: Layout, Hintergrund, Navigation | geplant |
 | 07 | Widgets anordnen: Palette, Raster, Kopieren, Rückgängig, Rahmen | geplant |
 | 08 | Variablen: fest, berechnet, Zeitauswahl; an Widgets und Datenquellen binden | geplant |

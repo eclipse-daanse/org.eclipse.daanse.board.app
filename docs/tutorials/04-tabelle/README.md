@@ -124,4 +124,4 @@ Beim Schreiben aufgefallen. Jeder Punkt hat ein Ticket.
 
 ## Weiter
 
-05 · Ein Diagramm einrichten (folgt)
+[05 · Ein Diagramm einrichten](../05-diagramm/README.md)
