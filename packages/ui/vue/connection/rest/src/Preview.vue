@@ -39,7 +39,7 @@ import { DButton, DInput, DJsonTree } from 'org.eclipse.daanse.board.app.ui.vue.
 import { useEObject, useTranslation } from 'org.eclipse.daanse.board.app.ui.vue.composables'
 import ReachLine from './ReachLine.vue'
 import { classifyFailure, classifyStatus, type Reach } from './reachability'
-import { lastPaths } from './lastPaths'
+import { lastPathOf, rememberPath } from './lastPaths'
 
 const props = defineProps<{ itemId: string }>()
 
@@ -68,10 +68,40 @@ const READ_TIMEOUT_MS = 30000
 /** More than this many characters of a text answer are not drawn. */
 const TEXT_LIMIT = 50000
 
-/** A path to show what the field is for - deliberately no real service's. */
-const EXAMPLE_PATH = 'users?limit=10'
+/*
+ * Paths known to work on this connection: those its data sources read.
+ *
+ * The empty preview used to offer `users?limit=10` below every address,
+ * and on most APIs that path does not exist - the example led to a 404
+ * (#1161). A path one of this connection's own sources reads has worked
+ * before; where there is none, the example is a general one, on an
+ * address that is plainly not this connection's.
+ *
+ * Asked by symbol, not imported: lib.api.datasource's identifier is
+ * Symbol.for of this name, and Symbol.for is global.
+ */
+type SourceLike = { connection?: { uid?: string }; config?: { connection?: string; resourceUrl?: string } }
+const sources = inject<{ getDatasources(): unknown[] } | null>(Symbol.for('DatasourceRepository'), null)
 
-const path = ref(lastPaths.get(props.itemId) ?? '')
+/** At most this many known paths are offered. */
+const KNOWN_LIMIT = 3
+
+const knownPaths = computed(() => {
+  const found = new Set<string>()
+  for (const each of (sources?.getDatasources() ?? []) as SourceLike[]) {
+    const reads = each.connection?.uid ?? each.config?.connection
+    const resource = each.config?.resourceUrl?.trim()
+    if (reads === props.itemId && resource) found.add(resource)
+  }
+  return [...found].slice(0, KNOWN_LIMIT)
+})
+
+function readKnown(known: string) {
+  path.value = known
+  void readAsked()
+}
+
+const path = ref(lastPathOf(props.itemId) ?? '')
 const reach = ref<Reach | 'checking' | undefined>(undefined)
 /* Shallow: the answer is shown and thrown away, never written into. */
 const tree = shallowRef<unknown>(undefined)
@@ -114,8 +144,7 @@ async function read() {
   answered.value = asked
   /* Only a path is worth finding again; an empty one would read the bare
     base on the next visit, which is what the empty start avoids. */
-  if (asked) lastPaths.set(props.itemId, asked)
-  else lastPaths.delete(props.itemId)
+  rememberPath(props.itemId, asked)
   reach.value = 'checking'
   tree.value = undefined
   text.value = undefined
@@ -180,7 +209,22 @@ function nameFrom(asked: string): string | undefined {
   }
 }
 
+/*
+ * A data source is made of an answer seen, not of a path typed: only after
+ * the path in the field has been read and answered with data. Offered
+ * before the first read, the button made a source of whatever stood in the
+ * field - in the tutorial, a source reading a 404 (#1161).
+ */
+const answeredWithData = computed(
+  () =>
+    reach.value !== undefined &&
+    reach.value !== 'checking' &&
+    reach.value.kind === 'ok' &&
+    answered.value === path.value.trim(),
+)
+
 function createSource() {
+  if (!answeredWithData.value) return
   const asked = path.value.trim()
   emit('createDatasource', {
     type: 'rest',
@@ -197,7 +241,7 @@ function createSource() {
  * a connection that worked. Now it opens on what to do, and on the path
  * from the last visit where there was one.
  */
-const begun = ref(!!lastPaths.get(props.itemId))
+const begun = ref(!!lastPathOf(props.itemId))
 
 async function readAsked() {
   begun.value = true
@@ -218,7 +262,7 @@ watch(
   () => props.itemId,
   (uid) => {
     reading++
-    path.value = lastPaths.get(uid) ?? ''
+    path.value = lastPathOf(uid) ?? ''
     answered.value = ''
     reach.value = undefined
     tree.value = undefined
@@ -249,7 +293,14 @@ watch(
       <p v-if="notLive" class="preview__note" role="alert">{{ t('Preview.notLive') }}</p>
       <!-- The base itself answering 404 is normal; a path doing so is not. -->
       <ReachLine v-else-if="reach" :reach="reach" :subject="answered ? 'path' : 'address'" />
-      <DButton intent="primary" size="sm" class="preview__make" @click="createSource">
+      <DButton
+        :intent="answeredWithData ? 'primary' : 'default'"
+        size="sm"
+        class="preview__make"
+        :disabled="!answeredWithData"
+        :title="answeredWithData ? undefined : t('Preview.createAfterRead')"
+        @click="createSource"
+      >
         {{ t('Preview.createDatasource') }}
       </DButton>
     </div>
@@ -257,12 +308,19 @@ watch(
     <div class="preview__answer">
       <div v-if="!begun" class="preview__start" data-empty>
         <p class="preview__lead">{{ t('Preview.start', { action: t('Preview.read') }) }}</p>
-        <p class="preview__note">
-          {{ t('Preview.example') }}
-          <code class="preview__address">{{ EXAMPLE_PATH }}</code>
-          &rarr;
-          <code class="preview__address">{{ base }}{{ EXAMPLE_PATH }}</code>
-        </p>
+        <div v-if="knownPaths.length" class="preview__known" data-known>
+          <p class="preview__note">{{ t('Preview.knownPaths') }}</p>
+          <button
+            v-for="known in knownPaths"
+            :key="known"
+            type="button"
+            class="preview__known-path"
+            @click="readKnown(known)"
+          >
+            <code class="preview__address">{{ known }}</code>
+          </button>
+        </div>
+        <p v-else class="preview__note" data-example>{{ t('Preview.example') }}</p>
       </div>
       <DJsonTree v-if="tree !== undefined" :data="tree" />
       <template v-else-if="text !== undefined">
@@ -332,6 +390,27 @@ watch(
   display: flex;
   flex-direction: column;
   gap: 6px;
+}
+
+.preview__known {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.preview__known-path {
+  padding: 2px 6px;
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-sm, 4px);
+  background: none;
+  cursor: pointer;
+  text-align: left;
+}
+
+.preview__known-path:hover,
+.preview__known-path:focus-visible {
+  border-color: var(--color-primary);
 }
 
 .preview__lead {

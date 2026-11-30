@@ -17,7 +17,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { identifier as CONNECTION_REPOSITORY } from 'org.eclipse.daanse.board.app.lib.api.connection'
 import { ConnectionImpl } from 'org.eclipse.daanse.board.app.lib.model.workspace'
 import Preview from '../Preview.vue'
-import { lastPaths } from '../lastPaths'
+import { forgetPaths, lastPathOf, rememberPath } from '../lastPaths'
 
 /* The tree draws itself with virtual scrolling, which jsdom has no room
   for; what matters here is which answer it was handed. */
@@ -41,7 +41,11 @@ function answer(status: number, body: string) {
  * fetch directly: what a data source on this connection would get is what
  * is shown.
  */
-function setUp(fetch: (config: { url: string }) => Promise<unknown>, live = true) {
+function setUp(
+  fetch: (config: { url: string }) => Promise<unknown>,
+  live = true,
+  datasources: unknown[] = [],
+) {
   /* The modelled connection the workspace holds, not a stand-in: what is
     under test includes that a saved address reaches the preview (#1093). */
   const model = new ConnectionImpl()
@@ -58,7 +62,12 @@ function setUp(fetch: (config: { url: string }) => Promise<unknown>, live = true
   }
   const wrapper = mount(Preview, {
     props: { itemId: 'meteo' },
-    global: { provide: { [CONNECTION_REPOSITORY]: repository } },
+    global: {
+      provide: {
+        [CONNECTION_REPOSITORY]: repository,
+        [Symbol.for('DatasourceRepository')]: { getDatasources: () => datasources },
+      },
+    },
   })
   return { wrapper, connection, model }
 }
@@ -73,7 +82,7 @@ async function ask(wrapper: ReturnType<typeof mount>) {
 
 beforeEach(() => {
   /* A session's memory; every test starts a session of its own. */
-  lastPaths.clear()
+  forgetPaths()
 })
 
 afterEach(() => {
@@ -91,8 +100,32 @@ describe('REST connection preview', () => {
     expect(wrapper.find('[data-reach]').exists()).toBe(false)
     const start = wrapper.find('[data-empty]')
     expect(start.text()).toContain('Preview.start')
-    /* The example is a neutral path, put below this connection's own address. */
-    expect(start.text()).toContain(`${BASE}users?limit=10`)
+    /* No path on this connection that may not exist: the example is on an
+      address that is plainly not this one (#1161). */
+    expect(start.find('[data-example]').exists()).toBe(true)
+    expect(start.text()).not.toContain(BASE)
+    expect(start.text()).not.toContain('users?limit=10')
+  })
+
+  it('offers the paths this connection\'s data sources read, and reads one on a click', async () => {
+    const other = new ConnectionImpl()
+    other.uid = 'elsewhere'
+    const { wrapper, connection } = setUp(async () => answer(200, '{"ok":1}'), true, [
+      { connection: { uid: 'meteo' }, config: { resourceUrl: PATH } },
+      { connection: { uid: 'meteo' }, config: { resourceUrl: PATH } },
+      { connection: other, config: { resourceUrl: 'not-here' } },
+      { config: { connection: 'meteo', resourceUrl: 'archive' } },
+    ])
+    await flushPromises()
+
+    const known = wrapper.findAll('[data-known] button').map((b) => b.text())
+    expect(known).toEqual([PATH, 'archive'])
+    expect(wrapper.find('[data-example]').exists()).toBe(false)
+
+    await wrapper.findAll('[data-known] button')[1].trigger('click')
+    await flushPromises()
+    expect(connection.fetch).toHaveBeenCalledWith({ url: 'archive' })
+    expect((wrapper.find('input').element as HTMLInputElement).value).toBe('archive')
   })
 
   it('offers no example in the field, where it would look like a value', async () => {
@@ -162,7 +195,7 @@ describe('REST connection preview', () => {
   })
 
   it('follows a change of connection without carrying over what it showed', async () => {
-    lastPaths.set('other', 'items')
+    rememberPath('other', 'items')
     const { wrapper, connection } = setUp(async ({ url }) => answer(200, `{"asked":"${url}"}`))
     await flushPromises()
     await wrapper.find('input').setValue(PATH)
@@ -182,7 +215,7 @@ describe('REST connection preview', () => {
   })
 
   it('remembers the path by connection, not one for all of them', () => {
-    lastPaths.set('another', 'items')
+    rememberPath('another', 'items')
     const { wrapper } = setUp(async () => answer(200, '{}'))
 
     expect((wrapper.find('input').element as HTMLInputElement).value).toBe('')
@@ -231,6 +264,7 @@ describe('REST connection preview', () => {
     const { wrapper } = setUp(async () => answer(200, '{}'))
     await flushPromises()
     await wrapper.find('input').setValue(PATH)
+    await ask(wrapper)
 
     const make = wrapper.findAll('button').find((b) => b.text().includes('Preview.createDatasource'))!
     await make.trigger('click')
@@ -283,6 +317,7 @@ describe('REST connection preview', () => {
     const { wrapper } = setUp(async () => answer(200, '{}'))
     await flushPromises()
     await wrapper.find('input').setValue('rates/rate%')
+    await ask(wrapper)
 
     const make = wrapper.findAll('button').find((b) => b.text().includes('Preview.createDatasource'))!
     await make.trigger('click')
@@ -290,5 +325,80 @@ describe('REST connection preview', () => {
     expect(wrapper.emitted('createDatasource')).toEqual([
       [{ type: 'rest', name: 'rate%', config: { resourceUrl: 'rates/rate%' } }],
     ])
+  })
+
+  describe('"Datenquelle daraus anlegen"', () => {
+    const makeButton = (wrapper: ReturnType<typeof mount>) =>
+      wrapper.findAll('button').find((b) => b.text().includes('Preview.createDatasource'))!
+
+    it('is not offered before anything was read', async () => {
+      const { wrapper } = setUp(async () => answer(200, '{}'))
+      await flushPromises()
+      await wrapper.find('input').setValue(PATH)
+
+      expect(makeButton(wrapper).attributes('disabled')).toBeDefined()
+      await makeButton(wrapper).trigger('click')
+      expect(wrapper.emitted('createDatasource')).toBeUndefined()
+    })
+
+    it('is offered once the path in the field answered with data', async () => {
+      const { wrapper } = setUp(async () => answer(200, '{}'))
+      await flushPromises()
+      await wrapper.find('input').setValue(PATH)
+      await ask(wrapper)
+
+      expect(makeButton(wrapper).attributes('disabled')).toBeUndefined()
+    })
+
+    it('is not offered for a path that answered 404', async () => {
+      const { wrapper } = setUp(async () => answer(404, '{"error":true}'))
+      await flushPromises()
+      await wrapper.find('input').setValue('users?limit=10')
+      await ask(wrapper)
+
+      expect(makeButton(wrapper).attributes('disabled')).toBeDefined()
+    })
+
+    it('is withdrawn once the path is changed after the read', async () => {
+      const { wrapper } = setUp(async () => answer(200, '{}'))
+      await flushPromises()
+      await wrapper.find('input').setValue(PATH)
+      await ask(wrapper)
+      await wrapper.find('input').setValue(PATH + '&daily=temperature_2m_max')
+
+      expect(makeButton(wrapper).attributes('disabled')).toBeDefined()
+    })
+  })
+
+  describe('the path last read', () => {
+    it('is kept in this browser, so it is there after a reload', async () => {
+      const { wrapper } = setUp(async () => answer(200, '{}'))
+      await flushPromises()
+      await wrapper.find('input').setValue(PATH)
+      await ask(wrapper)
+
+      expect(JSON.parse(localStorage.getItem('daanse.board.restPreviewPaths')!)).toEqual({ meteo: PATH })
+    })
+
+    it('is read back from what an earlier page left', async () => {
+      /* What a reload leaves: storage, and no module state. */
+      localStorage.setItem('daanse.board.restPreviewPaths', JSON.stringify({ meteo: PATH }))
+      const { wrapper, connection } = setUp(async () => answer(200, '{}'))
+      await flushPromises()
+
+      expect((wrapper.find('input').element as HTMLInputElement).value).toBe(PATH)
+      expect(connection.fetch).toHaveBeenCalledWith({ url: PATH })
+    })
+
+    it('starts empty where storage holds nothing usable or refuses', () => {
+      localStorage.setItem('daanse.board.restPreviewPaths', 'not json')
+      expect(lastPathOf('meteo')).toBeUndefined()
+
+      const refusing = vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+        throw new Error('blocked')
+      })
+      expect(lastPathOf('meteo')).toBeUndefined()
+      refusing.mockRestore()
+    })
   })
 })

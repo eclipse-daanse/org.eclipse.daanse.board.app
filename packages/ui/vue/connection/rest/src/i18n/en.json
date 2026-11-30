@@ -37,7 +37,9 @@
     "empty": "The answer is empty.",
     "truncated": "Only the first {{count}} characters are shown.",
     "start": "Enter a path below the base address and click “{{action}}”. The answer appears here.",
-    "example": "Example:"
+    "example": "Example: with the base address https://api.example.com/v1/, the path items requests https://api.example.com/v1/items. The documentation of the API lists which paths exist.",
+    "knownPaths": "Paths that data sources of this connection already request:",
+    "createAfterRead": "First fetch a path that returns data."
   },
   "Placeholders": {
     "url": "https://api.example.com/v1/"

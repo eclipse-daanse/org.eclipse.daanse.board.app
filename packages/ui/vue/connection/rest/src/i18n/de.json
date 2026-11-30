@@ -37,7 +37,9 @@
     "empty": "Die Antwort ist leer.",
     "truncated": "Nur die ersten {{count}} Zeichen werden angezeigt.",
     "start": "Gib einen Pfad unter der Basisadresse ein und klicke „{{action}}“. Die Antwort erscheint hier.",
-    "example": "Beispiel:"
+    "example": "Beispiel: Bei der Basisadresse https://api.example.com/v1/ fragt der Pfad items die Adresse https://api.example.com/v1/items ab. Welche Pfade es gibt, steht in der Dokumentation der API.",
+    "knownPaths": "Pfade, die Datenquellen dieser Verbindung schon abfragen:",
+    "createAfterRead": "Zuerst einen Pfad abrufen, der Daten liefert."
   },
   "Placeholders": {
     "url": "https://api.example.com/v1/"
