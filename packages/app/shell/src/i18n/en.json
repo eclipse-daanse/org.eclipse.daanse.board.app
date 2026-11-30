@@ -250,7 +250,13 @@
     "tags": "Tags",
     "notLive": "Saved, but this source cannot run yet: its settings are incomplete. The marked fields above say what is missing.",
     "unsaved": "Changed here and not saved yet — the widgets still read the saved version.",
-    "discard": "Discard"
+    "discard": "Discard",
+    "technical": "Technical",
+    "uid": "Technical ID",
+    "uidHint": "Widgets and boards find this entry by its ID. It cannot be changed.",
+    "copy": "Copy",
+    "copyUid": "Copy the technical ID",
+    "copied": "Copied"
   },
   "Connection": {
     "tagsHint": "What this connection is for — you can search by it.",

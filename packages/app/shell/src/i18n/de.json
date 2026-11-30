@@ -250,7 +250,13 @@
     "tags": "Schlagworte",
     "notLive": "Gespeichert, aber diese Quelle kann noch nicht laufen: ihre Einstellungen sind unvollständig. Die markierten Felder oben zeigen, was fehlt.",
     "unsaved": "Hier geändert und noch nicht gespeichert — die Widgets lesen noch die gespeicherte Fassung.",
-    "discard": "Verwerfen"
+    "discard": "Verwerfen",
+    "technical": "Technisch",
+    "uid": "Technische ID",
+    "uidHint": "Widgets und Boards finden diesen Eintrag über die ID. Sie lässt sich nicht ändern.",
+    "copy": "Kopieren",
+    "copyUid": "Technische ID kopieren",
+    "copied": "Kopiert"
   },
   "Connection": {
     "tagsHint": "Wofür diese Verbindung da ist — danach lässt sich suchen.",
