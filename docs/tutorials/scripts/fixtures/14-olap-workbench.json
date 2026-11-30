@@ -1,0 +1,6 @@
+{
+  "daanse.workbench.active": "\"preset.emondrian.foodmart\"",
+  "daanse.workbench.structureTab": "\"builder\"",
+  "daanse.workbench.history": "[{\"mdx\":\"SELECT\\n  {[Measures].[Customer Count], [Measures].[Profit]} ON COLUMNS,\\n  NON EMPTY [Customers].Children ON ROWS\\nFROM [Sales]\",\"time\":1796033405184,\"connection\":\"demo.emondrian.com · FoodMart\",\"catalog\":\"FoodMart\",\"cube\":\"Sales\",\"durationMs\":140,\"outcome\":\"ok\",\"size\":2}]",
+  "daanse.workbench.resultView": "\"chart\""
+}

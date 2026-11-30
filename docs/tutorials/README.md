@@ -19,7 +19,7 @@ auf dem vorigen auf.
 | 11 | [Speichern, ablegen, herunterladen](11-speichern/README.md) | fertig |
 | 12 | [Weitere Verbindungen: GraphQL und Endpunkte suchen](12-weitere-verbindungen/README.md) | fertig |
 | 13 | [Geodaten: eine WFS-Datenquelle](13-geodaten/README.md) | fertig |
-| 14 | OLAP: XMLA-Verbindung, Pivot-Tabelle, MDX-Workbench | geplant |
+| 14 | [OLAP mit der MDX-Workbench](14-olap-workbench/README.md) | fertig |
 | 15 | Texte, Bilder und Seiten in Seiten: Markdown, Bild, Seite-Widget | geplant |
 
 Später, sobald es auf `main` ist: eine OData-Datenquelle (#1442) und das
@@ -85,6 +85,9 @@ Repositorys. Ohne `CHROME_PATH` startet es Playwrights eigenes Chromium
 ```bash
 CHROME_PATH=/usr/bin/google-chrome node docs/tutorials/scripts/capture.mjs
 ```
+
+Der Browser muss `AbortSignal.any` kennen (Chrome/Edge ab 116), sonst
+scheitert Tutorial 14 an jeder XMLA-Anfrage (#1487).
 
 Für `--video` braucht Playwright sein ffmpeg: `npx playwright install ffmpeg`.
 

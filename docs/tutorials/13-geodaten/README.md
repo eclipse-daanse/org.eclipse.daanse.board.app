@@ -81,4 +81,4 @@ Beim Schreiben aufgefallen. Jeder Punkt hat ein Ticket.
 
 ## Weiter
 
-14 · OLAP mit XMLA (folgt)
+[14 · OLAP mit der MDX-Workbench](../14-olap-workbench/README.md)
