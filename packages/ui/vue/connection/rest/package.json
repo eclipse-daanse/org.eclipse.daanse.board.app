@@ -27,7 +27,6 @@
     "org.eclipse.daanse.board.app.lib.repository.connection": "^0.0.1-next.1",
     "org.eclipse.daanse.board.app.lib.connection.rest": "^0.0.1-next.1",
     "lodash": "^4.17.16",
-    "vue-json-pretty": "^2.4.0",
     "@eclipse-daanse/tsm": "0.1.0-next.1",
     "org.eclipse.daanse.board.app.ui.vue.controls": "^0.0.1-next.1",
     "org.eclipse.daanse.board.app.lib.core": "^0.0.1-next.1",
@@ -35,6 +34,7 @@
     "org.eclipse.daanse.board.app.ui.vue.composables": "^0.0.1-next.1"
   },
   "devDependencies": {
+    "org.eclipse.daanse.board.app.lib.model.workspace": "^0.0.1-next.1",
     "@types/lodash": "^4.17.16",
     "@vitejs/plugin-vue": "^5.2.3",
     "typescript": "^5.8.2",

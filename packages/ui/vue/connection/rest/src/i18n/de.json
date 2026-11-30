@@ -2,10 +2,6 @@
   "Rest": {
     "invalidUrl": "Keine gültige http-, https- oder data-Adresse",
     "minTtl": "Mindestens {{ms}} ms",
-    "unchecked": "Noch nicht geprüft",
-    "reachable": "Erreichbar ({{status}})",
-    "unreachable": "Nicht erreichbar ({{status}})",
-    "error": "Fehler",
     "cache": "Antworten zwischenspeichern",
     "ttl": "Haltbarkeit",
     "ttlHint": "Wie lange eine Antwort wiederverwendet wird, bevor neu gefragt wird."
@@ -15,5 +11,33 @@
   },
   "Hints": {
     "url": "Die Basisadresse der API; eine Datenquelle fragt einen Pfad darunter ab."
+  },
+  "Reach": {
+    "unchecked": "Noch nicht geprüft",
+    "checking": "Wird geprüft …",
+    "check": "Verbindung prüfen",
+    "ok": "Erreichbar ({{status}})",
+    "answers": "Server antwortet ({{status}})",
+    "answersWhy": "Die Basisadresse selbst liefert keine Daten. Das ist bei vielen APIs normal: Eine Datenquelle fragt einen Pfad darunter ab.",
+    "cors": "Server antwortet, erlaubt diesem Board aber keinen Zugriff (CORS)",
+    "corsWhy": "Der Server erlaubt Browserseiten anderer Adressen nicht, seine Antworten zu lesen. Abhilfe schafft eine Freigabe auf dem Server (Access-Control-Allow-Origin) oder ein Proxy.",
+    "timeout": "Keine Antwort nach {{seconds}} s",
+    "unreachable": "Nicht erreichbar",
+    "unreachableWhy": "Keine Antwort vom Server. Bitte Adresse und Netzwerk prüfen.",
+    "pathOk": "Antwort erhalten ({{status}})",
+    "pathAnswers": "Server antwortet mit {{status}}",
+    "pathAnswersWhy": "Unter diesem Pfad liefert der Server keine Daten. Was er stattdessen sagt, steht unten."
+  },
+  "Preview": {
+    "path": "Pfad",
+    "pathHint": "Relativ zur Adresse der Verbindung:",
+    "read": "Abrufen",
+    "createDatasource": "Datenquelle daraus anlegen",
+    "notLive": "Die Verbindung ist noch nicht vollständig eingerichtet. Bitte zuerst die Adresse in den Einstellungen speichern.",
+    "empty": "Die Antwort ist leer.",
+    "truncated": "Nur die ersten {{count}} Zeichen werden angezeigt."
+  },
+  "Placeholders": {
+    "url": "https://api.example.com/v1/"
   }
 }

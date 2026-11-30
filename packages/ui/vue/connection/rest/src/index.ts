@@ -27,15 +27,23 @@ import type { ActivationContext } from 'org.eclipse.daanse.board.app.lib.core'
 // denotes the same symbol the factory package exports.
 const RestConnectionIdentifier = Symbol.for(REST_CONNECTION_FACTORY)
 import Settings from './Settings.vue'
+import Create from './Create.vue'
+import Preview from './Preview.vue'
 import { NAMESPACE } from './i18n'
 
 /* Looked up by the create form by field name.
   i18n-keys: connectionRest:Fields.*, i18n-keys: connectionRest:Hints.* */
 
 const settingsSymbol = Symbol.for('RestConnectionSettings')
+const createSymbol = Symbol.for('RestConnectionCreate')
+const previewSymbol = Symbol.for('RestConnectionPreview')
 
 export function activate({ services }: ActivationContext) {
   services.register('RestConnectionSettings', Settings)
+  /* The address, and whether anything answers there, before "Create" (#1447). */
+  services.register('RestConnectionCreate', Create)
+  /* What the address answers, and a data source made of it (#1161). */
+  services.register('RestConnectionPreview', Preview)
 
   services
     .getRequired<ConnectionRepository>(CONNECTION_REPOSITORY)
@@ -45,6 +53,8 @@ export function activate({ services }: ActivationContext) {
       Model: MODEL_ECORE,
       Connection: RestConnectionIdentifier,
       Settings: settingsSymbol,
+      Create: createSymbol,
+      Preview: previewSymbol,
     })
 }
 
@@ -53,6 +63,8 @@ export function deactivate({ services }: ActivationContext) {
     .getRequired<ConnectionRepository>(CONNECTION_REPOSITORY)
     .unregisterConnectionType('rest')
   services.unregister('RestConnectionSettings')
+  services.unregister('RestConnectionCreate')
+  services.unregister('RestConnectionPreview')
 }
 
 /* Its texts - collected by lib.i18next, see src/i18n. */

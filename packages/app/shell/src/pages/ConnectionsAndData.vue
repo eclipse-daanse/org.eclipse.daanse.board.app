@@ -351,6 +351,7 @@ onBeforeRouteLeave(() => mayLeave())
             :key="selected.itemId"
             :item-id="selected.itemId"
             :view="tab === 'preview' ? 'preview' : 'settings'"
+            @create-datasource="showNewDatasource"
             @close="selected = undefined"
           />
           <!-- One editor for both tabs: the query built in the preview

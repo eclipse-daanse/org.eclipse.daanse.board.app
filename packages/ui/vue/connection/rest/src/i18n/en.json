@@ -2,10 +2,6 @@
   "Rest": {
     "invalidUrl": "Not a valid http, https or data address",
     "minTtl": "At least {{ms}} ms",
-    "unchecked": "Not checked yet",
-    "reachable": "Reachable ({{status}})",
-    "unreachable": "Not reachable ({{status}})",
-    "error": "Error",
     "cache": "Cache responses",
     "ttl": "Lifetime",
     "ttlHint": "How long a response is reused before asking again."
@@ -15,5 +11,33 @@
   },
   "Hints": {
     "url": "The base address of the API; a data source requests a path below it."
+  },
+  "Reach": {
+    "unchecked": "Not checked yet",
+    "checking": "Checking …",
+    "check": "Check connection",
+    "ok": "Reachable ({{status}})",
+    "answers": "Server answers ({{status}})",
+    "answersWhy": "The base address itself returns no data. This is normal for many APIs: a data source requests a path below it.",
+    "cors": "Server answers, but does not allow this board to read it (CORS)",
+    "corsWhy": "The server does not let pages from other addresses read its responses. A permission on the server (Access-Control-Allow-Origin) or a proxy helps.",
+    "timeout": "No answer after {{seconds}} s",
+    "unreachable": "Not reachable",
+    "unreachableWhy": "The server does not answer. Check the address and the network.",
+    "pathOk": "Answer received ({{status}})",
+    "pathAnswers": "Server answers with {{status}}",
+    "pathAnswersWhy": "The server has no data at this path. What it says instead is shown below."
+  },
+  "Preview": {
+    "path": "Path",
+    "pathHint": "Relative to the address of the connection:",
+    "read": "Fetch",
+    "createDatasource": "Create data source from it",
+    "notLive": "The connection is not set up completely yet. Save its address in the settings first.",
+    "empty": "The answer is empty.",
+    "truncated": "Only the first {{count}} characters are shown."
+  },
+  "Placeholders": {
+    "url": "https://api.example.com/v1/"
   }
 }
