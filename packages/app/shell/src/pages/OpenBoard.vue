@@ -239,7 +239,7 @@ function createPage() {
  */
 const connectionRepository = inject<ConnectionRepository | undefined>(CONNECTION_REPOSITORY, undefined)
 const datasourceRepository = inject<DatasourceRepository | undefined>(DATASOURCE_REPOSITORY, undefined)
-const canAddExample = computed(() => !!connectionRepository && !!datasourceRepository)
+const canAddExample = !!connectionRepository && !!datasourceRepository
 
 function startWithExample() {
   if (!connectionRepository || !datasourceRepository) return

@@ -24,6 +24,8 @@ import {
   PageImpl,
 } from 'org.eclipse.daanse.board.app.lib.model.workspace'
 import { identifier as PageIdentifier } from 'org.eclipse.daanse.board.app.lib.api.page'
+import { identifier as ConnectionRepositoryId } from 'org.eclipse.daanse.board.app.lib.api.connection'
+import { identifier as DatasourceRepositoryId } from 'org.eclipse.daanse.board.app.lib.api.datasource'
 import OpenBoard from '../OpenBoard.vue'
 import { useStorageDialog } from '../../composables/useStorageDialog'
 import { useNewConnection } from '../../composables/useNewConnection'
@@ -143,7 +145,7 @@ function setUp({
     workspace holds it. The live objects are not under test here. */
   const services = repositories
     ? {
-        [Symbol.for('ConnectionRepository')]: {
+        [ConnectionRepositoryId]: {
           createConnection: (type: string) => {
             const made = new ConnectionImpl()
             made.uid = `made-c${workspace.connections.size()}`
@@ -153,7 +155,7 @@ function setUp({
           },
           saveConnection: () => {},
         },
-        [Symbol.for('DatasourceRepository')]: {
+        [DatasourceRepositoryId]: {
           createDatasource: (type: string) => {
             const made = new DatasourceImpl()
             made.uid = `made-d${workspace.datasources.size()}`
@@ -471,6 +473,12 @@ describe('the open board', () => {
       path: '/board/b1/data',
       query: { select: source.uid, kind: 'DataSource' },
     })
+
+    /* Something to read from is there now: the example is not offered twice. */
+    await flushPromises()
+    const labels = wrapper.findAll('.start button').map((each) => each.text())
+    expect(labels).not.toContain(en.Board.start.example)
+    expect(wrapper.find('.start').exists()).toBe(true)
   })
 
   /* Something to read from is there; the example is not offered twice. */
