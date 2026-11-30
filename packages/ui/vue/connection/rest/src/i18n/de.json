@@ -17,8 +17,8 @@
     "checking": "Wird geprüft …",
     "check": "Verbindung prüfen",
     "ok": "Erreichbar ({{status}})",
-    "answers": "Server antwortet ({{status}})",
-    "answersWhy": "Die Basisadresse selbst liefert keine Daten. Das ist bei vielen APIs normal: Eine Datenquelle fragt einen Pfad darunter ab.",
+    "answers": "Server erreichbar",
+    "answersWhy": "Die Basisadresse selbst liefert keine Daten (HTTP {{status}}) – das ist bei vielen APIs normal. Eine Datenquelle fragt einen Pfad darunter ab.",
     "cors": "Server antwortet, erlaubt diesem Board aber keinen Zugriff (CORS)",
     "corsWhy": "Der Server erlaubt Browserseiten anderer Adressen nicht, seine Antworten zu lesen. Abhilfe schafft eine Freigabe auf dem Server (Access-Control-Allow-Origin) oder ein Proxy.",
     "timeout": "Keine Antwort nach {{seconds}} s",
@@ -35,7 +35,9 @@
     "createDatasource": "Datenquelle daraus anlegen",
     "notLive": "Die Verbindung ist noch nicht vollständig eingerichtet. Bitte zuerst die Adresse in den Einstellungen speichern.",
     "empty": "Die Antwort ist leer.",
-    "truncated": "Nur die ersten {{count}} Zeichen werden angezeigt."
+    "truncated": "Nur die ersten {{count}} Zeichen werden angezeigt.",
+    "start": "Gib einen Pfad unter der Basisadresse ein und klicke „{{action}}“. Die Antwort erscheint hier.",
+    "example": "Beispiel:"
   },
   "Placeholders": {
     "url": "https://api.example.com/v1/"

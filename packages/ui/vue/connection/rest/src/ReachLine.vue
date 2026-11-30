@@ -56,8 +56,15 @@ const shown = computed(() => {
       return {
         kind: reach.kind,
         tone: 'color-info',
-        text: t(path.value ? 'Reach.pathAnswers' : 'Reach.answers', { status: reach.status }),
-        why: t(path.value ? 'Reach.pathAnswersWhy' : 'Reach.answersWhy'),
+        /* On the base, the server being there leads and the status explains:
+          a 404 in front read as a failure (#1447). On a path, the status is
+          what the path answered, and leads. */
+        text: path.value
+          ? t('Reach.pathAnswers', { status: reach.status })
+          : t('Reach.answers'),
+        why: path.value
+          ? t('Reach.pathAnswersWhy')
+          : t('Reach.answersWhy', { status: reach.status }),
       }
     case 'cors':
       return { kind: reach.kind, tone: 'color-warn', text: t('Reach.cors'), why: t('Reach.corsWhy') }

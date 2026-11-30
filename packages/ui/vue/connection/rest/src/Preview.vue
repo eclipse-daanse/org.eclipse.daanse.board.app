@@ -30,7 +30,7 @@ Contributors:
  * connection does with a request - its cache among it - happens here too,
  * and what is shown is what a data source on it would get.
  */
-import { computed, inject, onMounted, ref, shallowRef } from 'vue'
+import { computed, inject, onMounted, ref, shallowRef, watch } from 'vue'
 import {
   type ConnectionRepository,
   identifier as CONNECTION_REPOSITORY,
@@ -39,6 +39,7 @@ import { DButton, DInput, DJsonTree } from 'org.eclipse.daanse.board.app.ui.vue.
 import { useEObject, useTranslation } from 'org.eclipse.daanse.board.app.ui.vue.composables'
 import ReachLine from './ReachLine.vue'
 import { classifyFailure, classifyStatus, type Reach } from './reachability'
+import { lastPaths } from './lastPaths'
 
 const props = defineProps<{ itemId: string }>()
 
@@ -67,7 +68,10 @@ const READ_TIMEOUT_MS = 30000
 /** More than this many characters of a text answer are not drawn. */
 const TEXT_LIMIT = 50000
 
-const path = ref('')
+/** A path to show what the field is for - deliberately no real service's. */
+const EXAMPLE_PATH = 'users?limit=10'
+
+const path = ref(lastPaths.get(props.itemId) ?? '')
 const reach = ref<Reach | 'checking' | undefined>(undefined)
 /* Shallow: the answer is shown and thrown away, never written into. */
 const tree = shallowRef<unknown>(undefined)
@@ -108,6 +112,10 @@ async function read() {
   const mine = ++reading
   const asked = path.value.trim()
   answered.value = asked
+  /* Only a path is worth finding again; an empty one would read the bare
+    base on the next visit, which is what the empty start avoids. */
+  if (asked) lastPaths.set(props.itemId, asked)
+  else lastPaths.delete(props.itemId)
   reach.value = 'checking'
   tree.value = undefined
   text.value = undefined
@@ -181,21 +189,56 @@ function createSource() {
   })
 }
 
-/* Opening on the preview is asking what the address answers. */
+/*
+ * Nothing is read on opening, except a path read here before.
+ *
+ * It used to read the bare base address, and many APIs answer that with
+ * 404 - so the first thing a new connection showed was an error code, for
+ * a connection that worked. Now it opens on what to do, and on the path
+ * from the last visit where there was one.
+ */
+const begun = ref(!!lastPaths.get(props.itemId))
+
+async function readAsked() {
+  begun.value = true
+  await read()
+}
+
 onMounted(() => {
-  void read()
+  if (begun.value) void read()
 })
+
+/*
+ * Another connection in the same component. The page keys the editor by
+ * uid, so today this mounts afresh for each one; should that change, what
+ * was shown and typed for the last connection must not be taken for this
+ * one's.
+ */
+watch(
+  () => props.itemId,
+  (uid) => {
+    reading++
+    path.value = lastPaths.get(uid) ?? ''
+    answered.value = ''
+    reach.value = undefined
+    tree.value = undefined
+    text.value = undefined
+    truncated.value = false
+    notLive.value = false
+    begun.value = !!path.value
+    if (begun.value) void read()
+  },
+)
 </script>
 
 <template>
   <div class="preview">
-    <form class="preview__ask" @submit.prevent="read">
+    <form class="preview__ask" @submit.prevent="readAsked">
       <DInput
         v-model="path"
         class="preview__path"
         :label="t('Preview.path')"
         stacked
-        placeholder="forecast?latitude=50.93&longitude=11.59"
       />
       <DButton type="submit" :disabled="reach === 'checking'">{{ t('Preview.read') }}</DButton>
     </form>
@@ -212,6 +255,15 @@ onMounted(() => {
     </div>
 
     <div class="preview__answer">
+      <div v-if="!begun" class="preview__start" data-empty>
+        <p class="preview__lead">{{ t('Preview.start', { action: t('Preview.read') }) }}</p>
+        <p class="preview__note">
+          {{ t('Preview.example') }}
+          <code class="preview__address">{{ EXAMPLE_PATH }}</code>
+          &rarr;
+          <code class="preview__address">{{ base }}{{ EXAMPLE_PATH }}</code>
+        </p>
+      </div>
       <DJsonTree v-if="tree !== undefined" :data="tree" />
       <template v-else-if="text !== undefined">
         <p v-if="truncated" class="preview__note">{{ t('Preview.truncated', { count: TEXT_LIMIT }) }}</p>
@@ -274,6 +326,19 @@ onMounted(() => {
   border: 1px solid var(--color-divider);
   border-radius: var(--radius-md, 6px);
   padding: 12px;
+}
+
+.preview__start {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.preview__lead {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  color: var(--color-fg);
 }
 
 .preview__text {

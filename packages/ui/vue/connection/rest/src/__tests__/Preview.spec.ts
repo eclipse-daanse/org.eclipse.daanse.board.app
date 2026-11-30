@@ -12,11 +12,12 @@
  **********************************************************************/
 
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { identifier as CONNECTION_REPOSITORY } from 'org.eclipse.daanse.board.app.lib.api.connection'
 import { ConnectionImpl } from 'org.eclipse.daanse.board.app.lib.model.workspace'
 import Preview from '../Preview.vue'
+import { lastPaths } from '../lastPaths'
 
 /* The tree draws itself with virtual scrolling, which jsdom has no room
   for; what matters here is which answer it was handed. */
@@ -64,15 +65,48 @@ function setUp(fetch: (config: { url: string }) => Promise<unknown>, live = true
 
 const state = (wrapper: ReturnType<typeof mount>) => wrapper.find('[data-reach]').attributes('data-reach')
 
+/** What "Abrufen" does. */
+async function ask(wrapper: ReturnType<typeof mount>) {
+  await wrapper.find('form').trigger('submit')
+  await flushPromises()
+}
+
+beforeEach(() => {
+  /* A session's memory; every test starts a session of its own. */
+  lastPaths.clear()
+})
+
 afterEach(() => {
   vi.unstubAllGlobals()
   vi.useRealTimers()
 })
 
 describe('REST connection preview', () => {
-  it('opens by asking what the address itself answers', async () => {
+  it('opens on what to do, without reading the bare base address', async () => {
+    const { wrapper, connection } = setUp(async () => answer(404, '{"error":true}'))
+    await flushPromises()
+
+    /* A base answering 404 was the first thing a working connection showed. */
+    expect(connection.fetch).not.toHaveBeenCalled()
+    expect(wrapper.find('[data-reach]').exists()).toBe(false)
+    const start = wrapper.find('[data-empty]')
+    expect(start.text()).toContain('Preview.start')
+    /* The example is a neutral path, put below this connection's own address. */
+    expect(start.text()).toContain(`${BASE}users?limit=10`)
+  })
+
+  it('offers no example in the field, where it would look like a value', async () => {
+    const { wrapper } = setUp(async () => answer(200, '{}'))
+    await flushPromises()
+
+    expect(wrapper.find('input').attributes('placeholder') ?? '').toBe('')
+    expect(wrapper.html()).not.toContain('latitude')
+  })
+
+  it('reads the base address when asked with an empty path, and says that is normal', async () => {
     const { wrapper, connection } = setUp(async () => answer(404, '{"error":true,"reason":"Not Found"}'))
     await flushPromises()
+    await ask(wrapper)
 
     expect(connection.fetch).toHaveBeenCalledWith({ url: '' })
     /* A 404 on the base is an answer, and the answer is shown. */
@@ -97,9 +131,67 @@ describe('REST connection preview', () => {
     expect(wrapper.find('.tree').text()).toContain('temperature_2m')
   })
 
+  it('shows the path last read again when it is opened again, and reads it', async () => {
+    const reader = async ({ url }: { url: string }) => answer(200, `{"asked":"${url}"}`)
+    const first = setUp(reader)
+    await flushPromises()
+    await first.wrapper.find('input').setValue(PATH)
+    await ask(first.wrapper)
+    first.wrapper.unmount()
+
+    const again = setUp(reader)
+    await flushPromises()
+
+    expect((again.wrapper.find('input').element as HTMLInputElement).value).toBe(PATH)
+    expect(again.connection.fetch).toHaveBeenCalledWith({ url: PATH })
+    expect(again.wrapper.find('[data-empty]').exists()).toBe(false)
+  })
+
+  it('does not remember an empty path, so reopening does not read the bare base', async () => {
+    const reader = async () => answer(404, '{}')
+    const first = setUp(reader)
+    await flushPromises()
+    await ask(first.wrapper)
+    first.wrapper.unmount()
+
+    const again = setUp(reader)
+    await flushPromises()
+
+    expect(again.connection.fetch).not.toHaveBeenCalled()
+    expect(again.wrapper.find('[data-empty]').exists()).toBe(true)
+  })
+
+  it('follows a change of connection without carrying over what it showed', async () => {
+    lastPaths.set('other', 'items')
+    const { wrapper, connection } = setUp(async ({ url }) => answer(200, `{"asked":"${url}"}`))
+    await flushPromises()
+    await wrapper.find('input').setValue(PATH)
+    await ask(wrapper)
+    expect(wrapper.find('.tree').exists()).toBe(true)
+
+    await wrapper.setProps({ itemId: 'other' })
+    await flushPromises()
+    expect((wrapper.find('input').element as HTMLInputElement).value).toBe('items')
+    expect(connection.fetch).toHaveBeenLastCalledWith({ url: 'items' })
+
+    await wrapper.setProps({ itemId: 'fresh' })
+    await flushPromises()
+    expect((wrapper.find('input').element as HTMLInputElement).value).toBe('')
+    expect(wrapper.find('[data-empty]').exists()).toBe(true)
+    expect(wrapper.find('.tree').exists()).toBe(false)
+  })
+
+  it('remembers the path by connection, not one for all of them', () => {
+    lastPaths.set('another', 'items')
+    const { wrapper } = setUp(async () => answer(200, '{}'))
+
+    expect((wrapper.find('input').element as HTMLInputElement).value).toBe('')
+  })
+
   it('shows an answer that is not JSON as the text it is', async () => {
     const { wrapper } = setUp(async () => answer(200, 'a;b\n1;2'))
     await flushPromises()
+    await ask(wrapper)
 
     expect(wrapper.find('.tree').exists()).toBe(false)
     expect(wrapper.find('pre').text()).toBe('a;b\n1;2')
@@ -109,6 +201,7 @@ describe('REST connection preview', () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')))
     const { wrapper } = setUp(() => Promise.reject(new TypeError('Failed to fetch')))
     await flushPromises()
+    await ask(wrapper)
 
     expect(state(wrapper)).toBe('unreachable')
     expect(wrapper.find('.tree').exists()).toBe(false)
@@ -119,6 +212,7 @@ describe('REST connection preview', () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ type: 'opaque', status: 0 }))
     const { wrapper } = setUp(() => Promise.reject(new TypeError('Failed to fetch')))
     await flushPromises()
+    await ask(wrapper)
 
     expect(state(wrapper)).toBe('cors')
     expect(wrapper.text()).toContain('Reach.corsWhy')
@@ -127,6 +221,7 @@ describe('REST connection preview', () => {
   it('says so where the connection is not live yet, instead of asking', async () => {
     const { wrapper, connection } = setUp(async () => answer(200, '{}'), false)
     await flushPromises()
+    await ask(wrapper)
 
     expect(connection.fetch).not.toHaveBeenCalled()
     expect(wrapper.text()).toContain('Preview.notLive')
@@ -161,6 +256,7 @@ describe('REST connection preview', () => {
     vi.useFakeTimers()
     const { wrapper, connection } = setUp(() => new Promise(() => undefined))
     await flushPromises()
+    await wrapper.find('form').trigger('submit')
 
     /* No signal handed over: the connection shares a GET in flight between callers. */
     expect(connection.fetch.mock.calls[0]).toHaveLength(1)
@@ -174,10 +270,12 @@ describe('REST connection preview', () => {
     const exact = 'x'.repeat(50000)
     const { wrapper } = setUp(async () => answer(200, exact))
     await flushPromises()
+    await ask(wrapper)
     expect(wrapper.text()).not.toContain('Preview.truncated')
 
     const longer = setUp(async () => answer(200, exact + 'y')).wrapper
     await flushPromises()
+    await ask(longer)
     expect(longer.text()).toContain('Preview.truncated')
   })
 
