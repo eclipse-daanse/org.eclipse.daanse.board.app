@@ -91,5 +91,12 @@ scheitert Tutorial 14 an jeder XMLA-Anfrage (#1487).
 
 Für `--video` braucht Playwright sein ffmpeg: `npx playwright install ffmpeg`.
 
+Ab Tutorial 04 beginnt ein Tutorial mit dem Arbeitsstand, den das vorige
+hinterlassen hat. Das Skript legt ihn nach jedem vollständigen Lauf in
+`scripts/fixtures/<tutorial>.json` ab und lädt ihn beim nächsten Mal von
+dort. Mit `--replay` spielt es stattdessen alle früheren Tutorials ab; ein
+Lauf aller Tutorials der Reihe nach erneuert alle Fixtures. Die Tutorials
+01 bis 03 beginnen immer mit einem leeren Arbeitsstand.
+
 Die Knöpfe findet das Skript über die Texte der App selbst (`src/i18n/*.json`
 der Pakete). Darum läuft es in jeder Sprache, die die App kennt.
