@@ -16,44 +16,55 @@ Antwort es nimmt, stellst du am Widget ein.
 - [Tutorial 02](../02-datenquelle-anlegen/README.md) ist erledigt: Das Board
   „Wetter Jena“ hat die Datenquelle „Temperatur Jena“. Die Datenquelle gibt
   die ganze Antwort weiter.
-- Der Bereich **Verbindungen & Daten** ist geöffnet.
 
 ## Schritte
 
-1. Klicke im Baum auf **Temperatur Jena**.
-   Klicke oben rechts auf **Widget daraus anlegen**.
-   Der Dialog zeigt die Widgets, die diese Daten lesen können.
+<!-- steps:start -->
 
-   ![Widget wählen](images/01-widget-waehlen.png)
+1. Öffne die Startseite der App und klicke beim Board „Wetter Jena“ auf
+   **Öffnen**.
 
-2. Klicke auf **Rundanzeige**.
-   Unter **Auf welche Seite** steht „Neue Seite“. Das ist die erste Seite
-   des Boards; Tutorial 01 hat sie mit dem Board angelegt.
+   ![Die Startseite mit dem Board](images/01-board-oeffnen.png)
 
-   ![Rundanzeige und Seite gewählt](images/02-seite-waehlen.png)
+2. Ein Widget braucht eine Seite, auf der es steht. Das Board hat noch
+   keine: Die **Übersicht** zeigt „0 Seiten“ und bietet **Seite anlegen** an.
+   Klicke darauf.
 
-3. Klicke auf **Anlegen**.
-   Die App öffnet die Seite im Modus **Bearbeiten**. Die Rundanzeige steht
-   oben links und zeigt noch „–“: Sie weiß noch nicht, welchen Wert sie
-   zeigen soll. Fahre mit der Maus über das Widget. Eine Leiste mit
-   Symbolen erscheint. Das erste Symbol (Zahnrad) heißt **Einstellungen**.
+   ![Die Übersicht: das Board hat noch keine Seite](images/02-seite-anlegen.png)
 
-   ![Das Widget auf der Seite](images/03-widget-auf-der-seite.png)
+3. Die neue, leere Seite „Neue Seite“ öffnet sich im Modus **Bearbeiten**.
+   Klicke links in der Leiste auf **Verbindungen & Daten** und im Baum auf
+   **Temperatur Jena**. Klicke oben rechts auf **Widget daraus anlegen**.
 
-4. Klicke auf **Einstellungen**. Klicke dann rechts auf den Reiter **Daten**.
-   Unter **Datenquelle** steht schon „Temperatur Jena“. Darunter steht die
-   Antwort der Datenquelle als Baum.
+   ![Die Datenquelle „Temperatur Jena“ mit „Widget daraus anlegen“](images/03-widget-daraus-anlegen.png)
 
-   ![Reiter „Daten“](images/04-daten.png)
+4. Der Dialog zeigt die Widgets, die diese Daten lesen können. Klicke auf
+   **Rundanzeige**. Unter **Auf welche Seite** steht „Neue Seite“.
 
-5. Klicke im Baum auf **current**.
+   ![Rundanzeige und Seite gewählt](images/04-rundanzeige-waehlen.png)
+
+5. Klicke auf **Anlegen**.
+   Die App öffnet die Seite im Modus **Bearbeiten**. Die Rundanzeige steht oben
+   links und zeigt noch „–“: Sie weiß noch nicht, welchen Wert sie zeigen soll.
+   Fahre mit der Maus über das Widget. Das erste Symbol der Leiste (Zahnrad)
+   heißt **Einstellungen**.
+
+   ![Die Rundanzeige auf der Seite, noch ohne Wert](images/05-widget-auf-der-seite.png)
+
+6. Klicke auf **Einstellungen** und rechts auf den Reiter **Daten**.
+   Unter **Datenquelle** steht schon „Temperatur Jena“. Darunter steht die Antwort
+   der Datenquelle als Baum.
+
+   ![Der Reiter „Daten“ mit der Antwort der Datenquelle](images/06-daten.png)
+
+7. Klicke im Baum auf **current**.
    Unter **Das erhält das Widget** stehen jetzt nur noch die Werte von
    jetzt: die Uhrzeit (`time`), der Abstand der Messung (`interval`) und
    die Temperatur (`temperature_2m`).
 
-   ![„current“ ist gewählt](images/05-auswahl.png)
+   ![„current“ ist gewählt](images/07-auswahl.png)
 
-6. Klicke auf den Reiter **Darstellung**. Fülle aus:
+8. Klicke auf den Reiter **Darstellung**. Fülle aus:
    - **Wert**: `$value.temperature_2m`
    - **Untere Grenze**: `-20`
    - **Obere Grenze**: `40`
@@ -62,29 +73,31 @@ Antwort es nimmt, stellst du am Widget ein.
    daraus das Feld mit der Temperatur. Links zeigt die Vorschau sofort die
    Zahl.
 
-   ![Wert und Grenzen](images/06-wert.png)
+   ![Wert und Grenzen](images/08-wert.png)
 
-7. Scrolle nach unten zu **Beschriftung**. Fülle aus:
+9. Scrolle nach unten zu **Beschriftung**. Fülle aus:
    - **Nachkommastellen**: `1`
    - **Einheit**: `°C`
    - **Bildunterschrift**: `Jena, jetzt`
 
-   ![Beschriftung](images/07-beschriftung.png)
+   ![Nachkommastellen, Einheit, Bildunterschrift](images/09-beschriftung.png)
 
-8. Klicke unten auf **Fertig**.
-   Die Einstellungen schließen sich. Die Rundanzeige auf der Seite zeigt
-   jetzt die Temperatur.
+10. Klicke unten auf **Fertig**.
+    Die Einstellungen schließen sich. Die Rundanzeige auf der Seite zeigt
+    jetzt die Temperatur.
 
-   ![Die Rundanzeige auf der Seite](images/08-fertig.png)
+    ![Die Rundanzeige auf der Seite](images/10-fertig.png)
 
-9. Klicke oben rechts auf **Ansicht**.
-   So sieht die Seite für alle aus, die das Board nur ansehen.
+11. Klicke oben rechts auf **Ansicht**.
+    So sieht die Seite für alle aus, die das Board nur ansehen.
 
-   ![Die fertige Seite in der Ansicht](images/09-ansicht.png)
+    ![Die fertige Seite in der Ansicht](images/11-ansicht.png)
+
+<!-- steps:end -->
 
 ## Ergebnis
 
-Die Seite „Neue Seite“ zeigt eine Rundanzeige mit der Temperatur in Jena.
+Das Board hat eine Seite, „Neue Seite“. Sie zeigt eine Rundanzeige mit der Temperatur in Jena.
 Die Rundanzeige liest aus „Temperatur Jena“ nur den Teil `current` und zeigt
 daraus das Feld `temperature_2m`. Nach dem Neuladen ist die Rundanzeige noch
 da.
@@ -97,30 +110,29 @@ da.
 
 Beim Schreiben aufgefallen. Jeder Punkt hat ein Ticket.
 
-- Schritt 1: Der Dialog bietet 19 Widgets an, darunter Video, Lichtquelle
-  und Routing. Das Diagramm fehlt. Die Datentabelle wird angeboten, bleibt
-  mit diesen Daten aber leer und sagt nicht, warum.
+- Schritte 2 und 3: Ohne Seite führt **Widget daraus anlegen** in eine
+  Sackgasse. Der Dialog sagt nur, dass das Board keine Seite hat, und bietet
+  keinen Weg zu einer an. Darum legt dieses Tutorial die Seite zuerst über
+  die Übersicht an.
+  [#1498](https://github.com/eclipse-daanse/org.eclipse.daanse.board.app/issues/1498)
+- Schritt 4: Der Dialog bietet 19 Widgets an, darunter Video, Lichtquelle
+  und Routing. Das Diagramm fehlt.
   [#1460](https://github.com/eclipse-daanse/org.eclipse.daanse.board.app/issues/1460)
-- Schritt 3: Die Symbolleiste des Widgets liegt über dem Widget und
+- Schritt 5: Die Symbolleiste des Widgets liegt über dem Widget und
   verdeckt es fast ganz. Fünf von sieben Symbolen ordnen nur die Ebenen.
   [#1464](https://github.com/eclipse-daanse/org.eclipse.daanse.board.app/issues/1464)
-- Schritte 3 bis 6: Die Rundanzeige zeigt „–“ ohne Hinweis. Die
-  Einstellungen öffnen auf „Darstellung“, nicht auf „Daten“. Eine einzelne
-  Zahl im Baum lässt sich nicht anklicken. Der Wert braucht die Schreibweise
-  `$value.feld`, und das Feld „Wert“ ist leer.
+- Schritte 5 bis 8: Die Rundanzeige zeigt „–“ ohne Hinweis. Die
+  Einstellungen öffnen auf „Darstellung“, nicht auf „Daten“. Der Wert
+  braucht die Schreibweise `$value.feld`, und das Feld „Wert“ ist leer.
   [#1461](https://github.com/eclipse-daanse/org.eclipse.daanse.board.app/issues/1461)
-- Schritte 4 bis 7: Der Titel der Einstellungen zeigt die technische
-  Kennung des Widgets (`li_…`).
-  [#1457](https://github.com/eclipse-daanse/org.eclipse.daanse.board.app/issues/1457)
-- Schritte 6 und 7: Die Hinweise unter den Feldern sind englisch.
-  [#1448](https://github.com/eclipse-daanse/org.eclipse.daanse.board.app/issues/1448)
-- Schritt 9: Die Farben der Rundanzeige folgen nicht dem Theme. Die Spur
+- Schritt 11: Die Farben der Rundanzeige folgen nicht dem Theme. Die Spur
   ist im dunklen Theme fast weiß.
   [#1462](https://github.com/eclipse-daanse/org.eclipse.daanse.board.app/issues/1462)
-- Nebenbei: **Speichern** in den Einstellungen einer Datenquelle schließt
-  die Ansicht. Danach fehlt **Widget daraus anlegen**, bis du die
-  Datenquelle wieder wählst.
-  [#1463](https://github.com/eclipse-daanse/org.eclipse.daanse.board.app/issues/1463)
+
+Erledigt seit der ersten Fassung: Der Titel der Einstellungen zeigt den
+Namen des Widgets statt der Kennung `li_…`
+([#1457](https://github.com/eclipse-daanse/org.eclipse.daanse.board.app/issues/1457)). Die Hinweise unter den Feldern sind deutsch
+([#1448](https://github.com/eclipse-daanse/org.eclipse.daanse.board.app/issues/1448)).
 
 ## Weiter
 
