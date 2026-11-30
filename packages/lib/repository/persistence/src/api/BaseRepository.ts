@@ -19,10 +19,19 @@ export class BaseRepository{
      */
     name?:string;
     uri?:URL;
+    /*
+     * What a person calls this place, when whoever set it up named it -
+     * `label` beside `name` and `url` in the deployment's config.json.
+     * `name` stays the id code finds the place by; it is never shown.
+     */
+    label?:string;
     static readonly type:string;
-    init(url:URL,name:string){
+    init(url:URL,name:string,options?:object){
         this.uri = url;
         this.name = name;
+        const given = (options as {label?:unknown}|undefined)?.label;
+        const label = typeof given === 'string' ? given.trim() : '';
+        this.label = label || undefined;
     }
     getUri(){
       return this.uri;

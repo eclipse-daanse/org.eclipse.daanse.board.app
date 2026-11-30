@@ -64,6 +64,7 @@ import {
   type RepositoryRegistryI,
   type WritableRepository,
   identifier as RepoManagerId,
+  entryPathOf,
 } from 'org.eclipse.daanse.board.app.lib.api.persistence'
 import { decodeStored, isResource, readLegacyWorkspace } from './legacyWorkspace'
 import { useUnsavedChanges } from './unsavedChanges'
@@ -95,7 +96,7 @@ export function useWorkspaceOrigin() {
  */
 export function entryUriFor(place: { uri: unknown }, name: string): URL {
   const uri = new URL(String(place.uri))
-  uri.pathname = `/${name}.json`
+  uri.pathname = entryPathOf(name)
   return uri
 }
 

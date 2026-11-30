@@ -240,6 +240,26 @@
       "title": "States",
       "emptyWritable": "Store the workspace you have open below, to come back to it later.",
       "emptyReadOnly": "This place holds no state that can be opened."
+    },
+    "label": {
+      "local": "This browser",
+      "git": "Git repository",
+      "folder": "Folder “{{name}}”",
+      "rest": "Server"
+    },
+    "hint": {
+      "local": "only on this device, in this browser",
+      "folder": "on this computer"
+    },
+    "rename": {
+      "action": "Rename",
+      "field": "Name of the place",
+      "hint": "Leave empty for “{{default}}”. Applies to this browser only.",
+      "done": "Apply"
+    },
+    "unsavedLoad": {
+      "text": "The open board has unsaved changes. Loading replaces it, and the changes are lost.",
+      "load": "Load anyway"
     }
   },
   "Editor": {
@@ -598,7 +618,9 @@
     "example": {
       "connection": "Example: JSONPlaceholder",
       "source": "Example: posts"
-    }
+    },
+    "keepInPlace": "Save into \"{{name}}\" — {{place}}",
+    "unsavedTitle": "Unsaved changes — {{action}}"
   },
   "NewWidget": {
     "title": "A widget on \"{{source}}\"",

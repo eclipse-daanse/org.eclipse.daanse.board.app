@@ -158,6 +158,7 @@ describe('the storage view', () => {
     expect(left.findAll('.row--entry')).toHaveLength(0)
 
     const right = wrapper.find('.detail')
+    /* A kind nobody gave a label to is shown by its name - nothing else is there (#1452). */
     expect(right.find('.head__name').text()).toBe('Github-Repository')
     /* "dash" is a closed folder; c.json is the one entry at the top. */
     expect(right.findAll('.row--folder').map((r) => r.text())).toEqual([expect.stringContaining('dash')])
@@ -222,7 +223,7 @@ describe('a git place', () => {
     expect(wrapper.find('.head--place').exists()).toBe(false)
 
     await wrapper.find('.head__back').trigger('click')
-    expect(wrapper.find('.head__name').text()).toBe('Github-Repository')
+    expect(wrapper.find('.head__name').text()).toBe('Storage.label.git')
     wrapper.unmount()
   })
 })

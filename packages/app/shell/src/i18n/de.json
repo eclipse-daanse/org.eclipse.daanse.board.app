@@ -240,6 +240,26 @@
       "title": "Stände",
       "emptyWritable": "Lege unten den offenen Arbeitsstand ab, um später zu ihm zurückzukehren.",
       "emptyReadOnly": "An diesem Ort liegt kein Stand, der sich öffnen lässt."
+    },
+    "label": {
+      "local": "Dieser Browser",
+      "git": "Git-Repository",
+      "folder": "Ordner „{{name}}“",
+      "rest": "Server"
+    },
+    "hint": {
+      "local": "nur auf diesem Gerät, in diesem Browser",
+      "folder": "auf diesem Rechner"
+    },
+    "rename": {
+      "action": "Umbenennen",
+      "field": "Name des Orts",
+      "hint": "Leer lassen für „{{default}}“. Gilt nur in diesem Browser.",
+      "done": "Übernehmen"
+    },
+    "unsavedLoad": {
+      "text": "Das offene Board hat ungespeicherte Änderungen. Laden ersetzt es, die Änderungen gehen verloren.",
+      "load": "Trotzdem laden"
     }
   },
   "Editor": {
@@ -598,7 +618,9 @@
     "example": {
       "connection": "Beispiel: JSONPlaceholder",
       "source": "Beispiel: Beiträge"
-    }
+    },
+    "keepInPlace": "In „{{name}}“ speichern — {{place}}",
+    "unsavedTitle": "Ungespeicherte Änderungen — {{action}}"
   },
   "NewWidget": {
     "title": "Widget auf „{{source}}“",

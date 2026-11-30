@@ -31,6 +31,7 @@ import NewBoardDialog from './NewBoardDialog.vue'
 import { reportStoreFailure } from '@/composables/useStoreBoard'
 import { useWorkspaceFile, useWorkspaceOrigin } from '@/composables/useWorkspaceFile'
 import { useLastOpenedState } from '@/composables/useLastOpenedState'
+import { useUnsavedChanges } from '@/composables/unsavedChanges'
 import { summarizePage, type PageSummary } from '@/composables/pageSummary'
 import { useBoardUsage } from '@/composables/useBoardUsage'
 import {
@@ -201,7 +202,9 @@ async function createBoard(name: string, place?: Repository) {
     - a board one just made is the one board one is least willing to
     lose. See useLastOpenedState. */
   const boardId = workspace.board?.id as string | undefined
-  if (boardId) rememberOpened({ boardId, name, data: save(), origin: origin.value })
+  if (boardId) {
+    rememberOpened({ boardId, name, data: save(), origin: origin.value, unsaved: useUnsavedChanges()?.dirty ?? false })
+  }
 
   router.push(boardPath(boardId))
 }

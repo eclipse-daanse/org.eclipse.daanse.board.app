@@ -21,7 +21,7 @@ Contributors:
 
 <script lang="ts" setup>
 import { DIcon } from 'org.eclipse.daanse.board.app.ui.vue.controls'
-import { computed, inject, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, inject, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import {
   type PageRegistryI,
@@ -48,6 +48,13 @@ import { useBoardClipboard } from '@/composables/useBoardClipboard'
 import { useStorageDialog } from '@/composables/useStorageDialog'
 import { useStoreBoard } from '@/composables/useStoreBoard'
 import { useWorkspaceOrigin } from '@/composables/useWorkspaceFile'
+import { usePlaceLabel } from '@/composables/placeLabel'
+import { useUnsavedState } from '@/composables/unsavedChanges'
+import {
+  identifier as RepoManagerId,
+  type Repository,
+  type RepositoryRegistryI,
+} from 'org.eclipse.daanse.board.app.lib.api.persistence'
 
 const { show: showStorage } = useStorageDialog()
 
@@ -58,6 +65,41 @@ const kept = useWorkspaceOrigin()
 const route = useRoute()
 const router = useRouter()
 const { t } = useTranslation('shell')
+
+/*
+ * The place the board is kept in, so the save button can say where it
+ * writes - by the place's label, never its id (#1452). The origin names
+ * the place by uri; the place itself is looked up when that changes.
+ */
+const { labelOf } = usePlaceLabel(t)
+const repoManager = inject<RepositoryRegistryI | undefined>(RepoManagerId, undefined)
+const keptPlace = ref<Repository | undefined>()
+watch(
+  () => kept.value?.placeUri,
+  async (placeUri) => {
+    keptPlace.value = undefined
+    if (!placeUri || !repoManager) return
+    try {
+      const found = await repoManager.findRepositoryByUri(new URL(placeUri))
+      if (kept.value?.placeUri === placeUri) keptPlace.value = found
+    } catch {
+      /* An origin whose uri does not parse names no place to show. */
+    }
+  },
+  { immediate: true },
+)
+
+/* Whether there is work the place does not hold yet - said on the button, not only on leaving (#1468). */
+const unsaved = useUnsavedState()
+
+const keepTitle = computed(() => {
+  const action = !kept.value
+    ? t('Board.keepSomewhere')
+    : !keptPlace.value
+      ? t('Board.keepIn', { name: kept.value.name })
+      : t('Board.keepInPlace', { name: kept.value.name, place: labelOf(keptPlace.value) })
+  return unsaved.value ? t('Board.unsavedTitle', { action }) : action
+})
 
 /** The page currently open, if any - drives both crumb and mode switch. */
 const pageId = computed(() => (route.params.pageid as string | undefined) ?? '')
@@ -424,9 +466,9 @@ const openAppearance = () => router.push('/appearance')
         v-if="boardOpen"
         type="button"
         class="icon-action"
-        :class="{ 'icon-action--said': stored }"
+        :class="{ 'icon-action--said': stored, 'icon-action--unsaved': unsaved && !stored }"
         :disabled="storing"
-        :title="kept ? t('Board.keepIn', { name: kept.name }) : t('Board.keepSomewhere')"
+        :title="keepTitle"
         :aria-label="t('common:Action.save')"
         @click="store"
       >
@@ -985,6 +1027,23 @@ const openAppearance = () => router.push('/appearance')
 
 /* What it says when it has written: the tick that replaces the glyph,
   held for a moment by useStoreBoard. */
+/* Work the place does not hold yet: a dot on the glyph, as editors do. */
+.icon-action--unsaved {
+  position: relative;
+  color: var(--color-fg);
+}
+
+.icon-action--unsaved::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-warn);
+}
+
 .icon-action--said {
   color: var(--color-ok);
 }

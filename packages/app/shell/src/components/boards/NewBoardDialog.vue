@@ -30,7 +30,7 @@ Contributors:
 -->
 
 <script setup lang="ts">
-import { nextTick, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { DButton, DInput, DModal, DSelect } from 'org.eclipse.daanse.board.app.ui.vue.controls'
 import { useTranslation } from 'org.eclipse.daanse.board.app.ui.vue.composables'
 import type { Repository } from 'org.eclipse.daanse.board.app.lib.api.persistence'
@@ -39,12 +39,14 @@ import {
   filesystemAvailable,
 } from 'org.eclipse.daanse.board.app.lib.persistence.filesystem'
 import { useWorkspaceFile } from '@/composables/useWorkspaceFile'
+import { usePlaceLabel } from '@/composables/placeLabel'
 
 const open = defineModel<boolean>('open', { default: false })
 const emit = defineEmits<{ create: [name: string, place: Repository | undefined] }>()
 
 const { t } = useTranslation('shell')
 const { writablePlaces } = useWorkspaceFile()
+const { labelOf, hintOf } = usePlaceLabel(t)
 
 const name = ref('')
 const places = ref<Repository[]>([])
@@ -55,9 +57,8 @@ const field = ref<{ focus?: () => void } | undefined>()
 /* Asked once: whether this browser can hand out a folder at all. */
 const canUseFolders = filesystemAvailable()
 
-/** A place reads by its own name; the uri is what identifies it. */
-const labelOf = (place: Repository) =>
-  String((place as unknown as { name?: string }).name ?? place.uri)
+/** The place picked, for the line that says where it is. */
+const chosen = computed(() => places.value.find((each) => String(each.uri) === placeUri.value))
 
 async function readPlaces(prefer?: string) {
   places.value = await writablePlaces()
@@ -113,16 +114,19 @@ function confirm() {
       />
 
       <!-- The places are objects of this view's making, so they are read
-        by plain value/label rather than the uid/name a repository has. -->
-      <DSelect
-        v-if="places.length"
-        v-model="placeUri"
-        value-key="value"
-        label-key="label"
-        :label="t('Boards.new.place')"
-        :hint="t('Boards.new.placeNote')"
-        :options="places.map((place) => ({ value: String(place.uri), label: labelOf(place) }))"
-      />
+        by plain value/label rather than the uid/name a repository has.
+        The label is what the place is called, never its id (#1452). -->
+      <template v-if="places.length">
+        <DSelect
+          v-model="placeUri"
+          value-key="value"
+          label-key="label"
+          :label="t('Boards.new.place')"
+          :hint="hintOf(chosen)"
+          :options="places.map((place) => ({ value: String(place.uri), label: labelOf(place) }))"
+        />
+        <p class="new-board__note">{{ t('Boards.new.placeNote') }}</p>
+      </template>
 
       <p v-else class="new-board__note">{{ t('Boards.new.noPlace') }}</p>
 
