@@ -29,6 +29,9 @@
  *                       for a video one can follow)
  *   TUTORIAL_SLOWMO     ms between browser actions (default 0)
  *   TUTORIAL_SHOTS      1: write the README screenshots of the run
+ *   TUTORIAL_FIXTURES   1: store the workspace each tutorial leaves in
+ *                       docs/tutorials/scripts/fixtures/<tutorial>.json, the
+ *                       start of the tutorial after it
  *   CHROME_PATH         a browser to use instead of Playwright's Chromium
  */
 import process from 'node:process'

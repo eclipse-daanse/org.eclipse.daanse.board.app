@@ -21,7 +21,7 @@
  * run is offline and the same every time (TUTORIAL_NET=live|record to
  * change that).
  */
-import { existsSync, mkdirSync, readFileSync, readdirSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { expect, test } from '@playwright/test'
@@ -34,6 +34,8 @@ const lang = process.env.TUTORIAL_LANG ?? 'de'
 const net = process.env.TUTORIAL_NET ?? 'replay'
 const pace = Number(process.env.TUTORIAL_PACE ?? 0)
 const shots = process.env.TUTORIAL_SHOTS === '1'
+/* 1: store the workspace a tutorial leaves as the fixture the next one starts from */
+const fixtures = process.env.TUTORIAL_FIXTURES === '1'
 
 const ids = readdirSync(TUTORIALS)
   .filter((id) => existsSync(join(TUTORIALS, id, 'tutorial.mjs')))
@@ -86,5 +88,11 @@ for (const id of ids) {
         annotate: (issue: string) => testInfo.annotations.push({ type: 'known defect', description: issue }),
       },
     )
+
+    if (fixtures) {
+      await page.waitForTimeout(1000)
+      mkdirSync(lib.FIXTURES, { recursive: true })
+      writeFileSync(join(lib.FIXTURES, `${id}.json`), `${JSON.stringify(await lib.snapshot(page), null, 2)}\n`)
+    }
   })
 }
