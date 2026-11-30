@@ -1,0 +1,20 @@
+{
+  "$Version": "4.01",
+  "$EntityContainer": "Trippin.Container",
+  "Trippin": {
+    "Person": {
+      "$Kind": "EntityType",
+      "$Key": ["UserName"],
+      "UserName": {},
+      "Age": { "$Type": "Edm.Int64", "$Nullable": true },
+      "Emails": { "$Type": "Edm.String", "$Collection": true },
+      "Friends": { "$Kind": "NavigationProperty", "$Type": "Trippin.Person", "$Collection": true },
+      "BestFriend": { "$Kind": "NavigationProperty", "$Type": "Trippin.Person", "$Nullable": true }
+    },
+    "Container": {
+      "$Kind": "EntityContainer",
+      "People": { "$Collection": true, "$Type": "Trippin.Person" },
+      "Me": { "$Type": "Trippin.Person" }
+    }
+  }
+}
