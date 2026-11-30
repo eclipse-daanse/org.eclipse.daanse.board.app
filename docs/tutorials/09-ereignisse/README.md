@@ -82,4 +82,4 @@ Beim Schreiben aufgefallen. Jeder Punkt hat ein Ticket.
 
 ## Weiter
 
-10 · Erscheinungsbild (folgt)
+[10 · Erscheinungsbild und Sprache](../10-erscheinungsbild/README.md)
