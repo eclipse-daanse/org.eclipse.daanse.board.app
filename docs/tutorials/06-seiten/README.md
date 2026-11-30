@@ -105,4 +105,4 @@ Beim Schreiben aufgefallen. Jeder Punkt hat ein Ticket.
 
 ## Weiter
 
-07 · Widgets anordnen (folgt)
+[07 · Widgets anordnen](../07-widgets-anordnen/README.md)
