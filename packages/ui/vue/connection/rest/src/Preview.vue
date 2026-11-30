@@ -36,7 +36,12 @@ import {
   identifier as CONNECTION_REPOSITORY,
 } from 'org.eclipse.daanse.board.app.lib.api.connection'
 import { DButton, DInput, DJsonTree } from 'org.eclipse.daanse.board.app.ui.vue.controls'
-import { useEObject, useTranslation } from 'org.eclipse.daanse.board.app.ui.vue.composables'
+import {
+  type Datasource,
+  identifier as WORKSPACE,
+  type Workspace,
+} from 'org.eclipse.daanse.board.app.lib.model.workspace'
+import { useEList, useEObject, useTranslation } from 'org.eclipse.daanse.board.app.ui.vue.composables'
 import ReachLine from './ReachLine.vue'
 import { classifyFailure, classifyStatus, type Reach } from './reachability'
 import { lastPathOf, rememberPath } from './lastPaths'
@@ -77,20 +82,21 @@ const TEXT_LIMIT = 50000
  * before; where there is none, the example is a general one, on an
  * address that is plainly not this connection's.
  *
- * Asked by symbol, not imported: lib.api.datasource's identifier is
- * Symbol.for of this name, and Symbol.for is global.
+ * Read through the workspace's list, watched: a source made from this
+ * preview, or changed elsewhere, is offered without opening it again.
  */
-type SourceLike = { connection?: { uid?: string }; config?: { connection?: string; resourceUrl?: string } }
-const sources = inject<{ getDatasources(): unknown[] } | null>(Symbol.for('DatasourceRepository'), null)
+const workspace = inject<Workspace | null>(WORKSPACE, null)
+const datasources = useEList(workspace ?? undefined, (w: Workspace) => w.datasources)
 
 /** At most this many known paths are offered. */
 const KNOWN_LIMIT = 3
 
 const knownPaths = computed(() => {
   const found = new Set<string>()
-  for (const each of (sources?.getDatasources() ?? []) as SourceLike[]) {
-    const reads = each.connection?.uid ?? each.config?.connection
-    const resource = each.config?.resourceUrl?.trim()
+  for (const each of datasources.value as Datasource[]) {
+    const config = each.config as { connection?: string; resourceUrl?: string } | undefined
+    const reads = each.connection?.uid ?? config?.connection
+    const resource = config?.resourceUrl?.trim()
     if (reads === props.itemId && resource) found.add(resource)
   }
   return [...found].slice(0, KNOWN_LIMIT)
@@ -142,9 +148,6 @@ async function read() {
   const mine = ++reading
   const asked = path.value.trim()
   answered.value = asked
-  /* Only a path is worth finding again; an empty one would read the bare
-    base on the next visit, which is what the empty start avoids. */
-  rememberPath(props.itemId, asked)
   reach.value = 'checking'
   tree.value = undefined
   text.value = undefined
@@ -170,6 +173,13 @@ async function read() {
     if (mine !== reading) return
     reach.value = classifyStatus(response.status)
     show(body)
+    /*
+     * Kept only once it answered with data. Kept before the answer, a path
+     * that answered 404 was read again on the next visit, after a reload
+     * too - the failure greeting the user again (#1161). A failing read
+     * leaves the path that worked last in place.
+     */
+    if (answeredWithData.value) rememberPath(props.itemId, asked)
   } catch (error) {
     const found = await classifyFailure(error, base.value + asked, READ_TIMEOUT_MS)
     if (mine === reading) reach.value = found
@@ -215,13 +225,16 @@ function nameFrom(asked: string): string | undefined {
  * before the first read, the button made a source of whatever stood in the
  * field - in the tutorial, a source reading a 404 (#1161).
  */
-const answeredWithData = computed(
-  () =>
-    reach.value !== undefined &&
-    reach.value !== 'checking' &&
-    reach.value.kind === 'ok' &&
-    answered.value === path.value.trim(),
-)
+const answeredWithData = computed(() => {
+  const found = reach.value
+  if (!found || found === 'checking' || found.kind !== 'ok') return false
+  /* 2xx, not every 'ok': a redirect answered the address, not with data. */
+  if (found.status >= 300) return false
+  /* The bare base is a connection's, not a source's - a source needs a path. */
+  if (!answered.value || answered.value !== path.value.trim()) return false
+  /* An empty body is nothing to make a source of. */
+  return tree.value !== undefined || text.value !== undefined
+})
 
 function createSource() {
   if (!answeredWithData.value) return
@@ -229,7 +242,7 @@ function createSource() {
   emit('createDatasource', {
     type: 'rest',
     name: nameFrom(asked),
-    config: asked ? { resourceUrl: asked } : undefined,
+    config: { resourceUrl: asked },
   })
 }
 

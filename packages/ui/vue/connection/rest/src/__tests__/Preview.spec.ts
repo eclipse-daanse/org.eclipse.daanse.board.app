@@ -15,7 +15,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { identifier as CONNECTION_REPOSITORY } from 'org.eclipse.daanse.board.app.lib.api.connection'
-import { ConnectionImpl } from 'org.eclipse.daanse.board.app.lib.model.workspace'
+import {
+  ConnectionImpl,
+  DatasourceImpl,
+  identifier as WORKSPACE,
+  WorkspaceImpl,
+} from 'org.eclipse.daanse.board.app.lib.model.workspace'
 import Preview from '../Preview.vue'
 import { forgetPaths, lastPathOf, rememberPath } from '../lastPaths'
 
@@ -44,7 +49,8 @@ function answer(status: number, body: string) {
 function setUp(
   fetch: (config: { url: string }) => Promise<unknown>,
   live = true,
-  datasources: unknown[] = [],
+  /* The data sources of the workspace, given the connection under test. */
+  datasources: (model: ConnectionImpl) => DatasourceImpl[] = () => [],
 ) {
   /* The modelled connection the workspace holds, not a stand-in: what is
     under test includes that a saved address reaches the preview (#1093). */
@@ -60,16 +66,29 @@ function setUp(
       return connection
     },
   }
+  const workspace = new WorkspaceImpl()
+  workspace.connections.add(model)
+  for (const each of datasources(model)) workspace.datasources.add(each)
   const wrapper = mount(Preview, {
     props: { itemId: 'meteo' },
     global: {
       provide: {
         [CONNECTION_REPOSITORY]: repository,
-        [Symbol.for('DatasourceRepository')]: { getDatasources: () => datasources },
+        [WORKSPACE]: workspace,
       },
     },
   })
-  return { wrapper, connection, model }
+  return { wrapper, connection, model, workspace }
+}
+
+/** A data source as the workspace holds it. */
+function source(connection: ConnectionImpl | undefined, config: Record<string, unknown>) {
+  const made = new DatasourceImpl()
+  made.uid = `ds-${Math.random().toString(36).slice(2)}`
+  made.type = 'rest'
+  if (connection) made.connection = connection
+  made.config = config
+  return made
 }
 
 const state = (wrapper: ReturnType<typeof mount>) => wrapper.find('[data-reach]').attributes('data-reach')
@@ -110,11 +129,12 @@ describe('REST connection preview', () => {
   it('offers the paths this connection\'s data sources read, and reads one on a click', async () => {
     const other = new ConnectionImpl()
     other.uid = 'elsewhere'
-    const { wrapper, connection } = setUp(async () => answer(200, '{"ok":1}'), true, [
-      { connection: { uid: 'meteo' }, config: { resourceUrl: PATH } },
-      { connection: { uid: 'meteo' }, config: { resourceUrl: PATH } },
-      { connection: other, config: { resourceUrl: 'not-here' } },
-      { config: { connection: 'meteo', resourceUrl: 'archive' } },
+    const { wrapper, connection } = setUp(async () => answer(200, '{"ok":1}'), true, (model) => [
+      source(model, { resourceUrl: PATH }),
+      source(model, { resourceUrl: PATH }),
+      source(other, { resourceUrl: 'not-here' }),
+      /* Read through the id in its configuration, before a reference was set. */
+      source(undefined, { connection: 'meteo', resourceUrl: 'archive' }),
     ])
     await flushPromises()
 
@@ -399,6 +419,63 @@ describe('REST connection preview', () => {
       })
       expect(lastPathOf('meteo')).toBeUndefined()
       refusing.mockRestore()
+    })
+  })
+
+  it('offers a path as soon as a data source on this connection reads it', async () => {
+    const { wrapper, model, workspace } = setUp(async () => answer(200, '{}'))
+    await flushPromises()
+    expect(wrapper.find('[data-known]').exists()).toBe(false)
+
+    workspace.datasources.add(source(model, { resourceUrl: 'archive' }))
+    await flushPromises()
+
+    expect(wrapper.findAll('[data-known] button').map((b) => b.text())).toEqual(['archive'])
+  })
+
+  describe('what is offered and kept, after a read', () => {
+    const makeButton = (wrapper: ReturnType<typeof mount>) =>
+      wrapper.findAll('button').find((b) => b.text().includes('Preview.createDatasource'))!
+
+    it('does not keep a path that answered 404, so a reload does not read it again', async () => {
+      const { wrapper } = setUp(async () => answer(404, '{"error":true}'))
+      await flushPromises()
+      await wrapper.find('input').setValue('users?limit=10')
+      await ask(wrapper)
+
+      expect(lastPathOf('meteo')).toBeUndefined()
+    })
+
+    it('keeps the path that worked last when a later one fails', async () => {
+      const { wrapper } = setUp(async ({ url }) => (url === PATH ? answer(200, '{}') : answer(404, '')))
+      await flushPromises()
+      await wrapper.find('input').setValue(PATH)
+      await ask(wrapper)
+      await wrapper.find('input').setValue('nothing-here')
+      await ask(wrapper)
+
+      expect(lastPathOf('meteo')).toBe(PATH)
+    })
+
+    it('offers no data source for a 2xx answer with an empty body', async () => {
+      const { wrapper } = setUp(async () => answer(204, ''))
+      await flushPromises()
+      await wrapper.find('input').setValue(PATH)
+      await ask(wrapper)
+
+      expect(makeButton(wrapper).attributes('disabled')).toBeDefined()
+      expect(lastPathOf('meteo')).toBeUndefined()
+    })
+
+    it('offers no data source for the bare base address, even where it answers with data', async () => {
+      const { wrapper } = setUp(async () => answer(200, '{"api":"v1"}'))
+      await flushPromises()
+      await ask(wrapper)
+
+      expect(wrapper.find('.tree').exists()).toBe(true)
+      expect(makeButton(wrapper).attributes('disabled')).toBeDefined()
+      await makeButton(wrapper).trigger('click')
+      expect(wrapper.emitted('createDatasource')).toBeUndefined()
     })
   })
 })
