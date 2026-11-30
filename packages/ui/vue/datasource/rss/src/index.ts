@@ -27,10 +27,17 @@ import type { ActivationContext } from 'org.eclipse.daanse.board.app.lib.core'
 const RssDatasourceIdentifier = Symbol.for('RssStoreFactory')
 import Preview from './Preview.vue'
 import Settings from './Settings.vue'
+import { NAMESPACE } from './i18n'
 
 const previewSymbol = Symbol.for('RssPreview')
 const settingsSymbol = Symbol.for('RssSettings')
 
+/*
+ * What the type is called, what it is for, and what each field the
+ * create wizard asks for means - read by the shell under the namespace the
+ * type registers with (#1448).
+ * i18n-keys: datasourceRss:Type.*, i18n-keys: datasourceRss:Fields.*, i18n-keys: datasourceRss:Hints.*
+ */
 export function activate({ services }: ActivationContext) {
   services.register('RssPreview', Preview)
   services.register('RssSettings', Settings)
@@ -38,6 +45,7 @@ export function activate({ services }: ActivationContext) {
   services
     .getRequired<DatasourceRepository>(DATASOURCE_REPOSITORY)
     .registerDatasourceType('rss', {
+      namespace: NAMESPACE,
       answers: ['DataTable', 'object', 'string'],
       icon: 'rss_feed',
       connections: ['rss'],

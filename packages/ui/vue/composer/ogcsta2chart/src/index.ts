@@ -20,12 +20,19 @@ import { symbol as OGCSTAToChartComposerIdentifier } from 'org.eclipse.daanse.bo
 
 import Preview from './Preview.vue'
 import Settings from './Settings.vue'
+import { NAMESPACE } from './i18n'
 
 const previewSymbol = Symbol.for('OGCSTAToChartComposerPreview')
 const settingsSymbol = Symbol.for('OGCSTAToChartComposerSettings')
 
 // Create factory function for OGCSTAToChartComposer
 
+/*
+ * What the type is called, what it is for, and what each field the
+ * create wizard asks for means - read by the shell under the namespace the
+ * type registers with (#1448).
+ * i18n-keys: composerOgcsta2chart:Type.*, i18n-keys: composerOgcsta2chart:Fields.*, i18n-keys: composerOgcsta2chart:Hints.*
+ */
 export function activate({ services }: ActivationContext) {
   services.register('OGCSTAToChartComposerPreview', Preview)
   services.register('OGCSTAToChartComposerSettings', Settings)
@@ -33,6 +40,7 @@ export function activate({ services }: ActivationContext) {
   services
     .getRequired<DatasourceRepository>(DATASOURCE_REPOSITORY)
     .registerDatasourceType('ogcsta2chart', {
+      namespace: NAMESPACE,
       answers: ['ChartData', 'DataTable', 'TimeCoverage'],
       icon: 'insights',
       kind: 'composer',

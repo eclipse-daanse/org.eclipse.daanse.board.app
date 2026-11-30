@@ -15,5 +15,9 @@
   },
   "Hints": {
     "url": "Die Basisadresse der API; eine Datenquelle fragt einen Pfad darunter ab."
+  },
+  "Type": {
+    "name": "REST",
+    "summary": "Ein Webdienst über HTTP. Datenquellen darauf lesen einen Pfad unter seiner Adresse."
   }
 }

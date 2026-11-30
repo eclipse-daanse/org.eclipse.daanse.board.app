@@ -1,5 +1,15 @@
 {
   "Settings": {
     "connection": "Connection"
+  },
+  "Type": {
+    "name": "Feed entries",
+    "summary": "Reads the entries of an RSS or Atom feed as a table."
+  },
+  "Fields": {
+    "resourceUrl": "Path"
+  },
+  "Hints": {
+    "resourceUrl": "The path of the feed below the address of the connection."
   }
 }

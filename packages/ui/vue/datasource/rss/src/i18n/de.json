@@ -1,5 +1,15 @@
 {
   "Settings": {
     "connection": "Verbindung"
+  },
+  "Type": {
+    "name": "Feed-Einträge",
+    "summary": "Liest die Einträge eines RSS- oder Atom-Feeds als Tabelle."
+  },
+  "Fields": {
+    "resourceUrl": "Pfad"
+  },
+  "Hints": {
+    "resourceUrl": "Der Pfad des Feeds unter der Adresse der Verbindung."
   }
 }

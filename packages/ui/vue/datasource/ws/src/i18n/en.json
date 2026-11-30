@@ -5,5 +5,17 @@
   "Ws": {
     "accumulate": "Collect messages",
     "topic": "Topic"
+  },
+  "Type": {
+    "name": "WebSocket messages",
+    "summary": "Reads the messages of a WebSocket connection as they arrive."
+  },
+  "Fields": {
+    "topic": "Topic",
+    "accumulate": "Collect all messages"
+  },
+  "Hints": {
+    "topic": "The topic this source subscribes to. Empty: every message of the connection.",
+    "accumulate": "On: every message is kept. Off: only the last one counts."
   }
 }

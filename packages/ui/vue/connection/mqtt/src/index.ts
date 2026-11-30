@@ -26,15 +26,23 @@ import {
 // denotes the same symbol the factory package exports.
 const MqttConnectionIdentifier = Symbol.for('MQTTConnectionFactory')
 import Settings from './Settings.vue'
+import { NAMESPACE } from './i18n'
 
 const settingsSymbol = Symbol.for('MqttConnectionSettings')
 
+/*
+ * What the type is called, what it is for, and what each field the
+ * create wizard asks for means - read by the shell under the namespace the
+ * type registers with (#1448).
+ * i18n-keys: connectionMqtt:Type.*, i18n-keys: connectionMqtt:Fields.*, i18n-keys: connectionMqtt:Hints.*
+ */
 export function activate({ services }: ActivationContext) {
   services.register('MqttConnectionSettings', Settings)
 
   services
     .getRequired<ConnectionRepository>(CONNECTION_REPOSITORY)
     .registerConnectionType('mqtt', {
+      namespace: NAMESPACE,
       icon: 'sensors',
       Model: MODEL_ECORE,
       Connection: MqttConnectionIdentifier,
@@ -48,3 +56,6 @@ export function deactivate({ services }: ActivationContext) {
     .unregisterConnectionType('mqtt')
   services.unregister('MqttConnectionSettings')
 }
+
+/* Its texts - collected by lib.i18next, see src/i18n. */
+export { ConnectionMqttTranslations } from './i18n'

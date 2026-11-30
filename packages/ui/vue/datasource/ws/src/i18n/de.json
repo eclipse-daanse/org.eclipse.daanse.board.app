@@ -5,5 +5,17 @@
   "Ws": {
     "accumulate": "Nachrichten sammeln",
     "topic": "Thema"
+  },
+  "Type": {
+    "name": "WebSocket-Nachrichten",
+    "summary": "Liest die Nachrichten einer WebSocket-Verbindung, sobald sie ankommen."
+  },
+  "Fields": {
+    "topic": "Thema (Topic)",
+    "accumulate": "Alle Nachrichten sammeln"
+  },
+  "Hints": {
+    "topic": "Das Thema, das diese Quelle abonniert. Leer: alle Nachrichten der Verbindung.",
+    "accumulate": "An: jede Nachricht bleibt erhalten. Aus: nur die letzte zählt."
   }
 }

@@ -51,6 +51,7 @@ import { useDatasourceUsage } from '@/composables/useDatasourceUsage'
 import { leavingADraft, type Draft } from '@/composables/leavingADraft'
 import { useNewDatasource } from '@/composables/useNewDatasource'
 import { useNewWidget } from '@/composables/useNewWidget'
+import { useTypeTexts } from '@/composables/useTypeTexts'
 import {
   identifier as DATASOURCE_REPOSITORY,
   type DatasourceRepository,
@@ -200,13 +201,17 @@ const held = useEObject(() => {
     : dataSources.value.find((d) => d.uid === at.itemId)
 })
 
-/** "xmla · ssas-demo" - what it is, and what it reads through. */
+/* What a type is called, rather than the id it registers under (#1448). */
+const connectionTypes = useTypeTexts('connection')
+const sourceTypes = useTypeTexts('datasource')
+
+/** "XMLA · ssas-demo" - what it is, and what it reads through. */
 const subtitle = computed(() => {
   const item: any = held.value
   if (!item) return ''
-  if (selected.value?.type === 'Connection') return item.type ?? ''
+  if (selected.value?.type === 'Connection') return connectionTypes.nameOf(item.type)
   /* The reference, not an id in the configuration. */
-  return [item.type, item.connection?.name].filter(Boolean).join(' · ')
+  return [sourceTypes.nameOf(item.type), item.connection?.name].filter(Boolean).join(' · ')
 })
 
 const usage = computed(() => {

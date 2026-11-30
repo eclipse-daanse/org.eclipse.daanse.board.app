@@ -43,6 +43,12 @@ const settingsSymbol = Symbol.for('XmlaSettings')
  * i18n-keys: datasourceXmla:Fields.*, i18n-keys: datasourceXmla:Hints.*
  */
 
+/*
+ * What the type is called, what it is for, and what each field the
+ * create wizard asks for means - read by the shell under the namespace the
+ * type registers with (#1448).
+ * i18n-keys: datasourceXmla:Type.*
+ */
 export function activate({ services }: ActivationContext) {
   services.register('XmlaPreview', Preview)
   services.register('XmlaSettings', Settings)

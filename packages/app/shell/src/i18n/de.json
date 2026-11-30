@@ -256,7 +256,7 @@
     "tagsHint": "Wofür diese Verbindung da ist — danach lässt sich suchen.",
     "types": "Verbindungstypen",
     "create": "Verbindung anlegen",
-    "createLead": "Womit soll gesprochen werden? Die Beschreibungen stammen aus den Modellen der Typen.",
+    "createLead": "Womit soll gesprochen werden?",
     "namePlaceholder": "Wofür diese Verbindung steht",
     "nameHint": "Unter diesem Namen wählst du die Verbindung später aus."
   },
@@ -308,7 +308,7 @@
       "suited": "Passend zum Typ",
       "other": "Weitere"
     },
-    "createLead": "Was für Daten sollen gelesen werden? Die Beschreibungen stammen aus den Modellen der Typen.",
+    "createLead": "Was für Daten sollen gelesen werden?",
     "namePlaceholder": "Wofür diese Datenquelle steht",
     "nameHint": "Unter diesem Namen wählst du die Datenquelle im Widget aus.",
     "noConnection": "Es gibt noch keine Verbindung. Lege zuerst eine an — ohne sie hat die Datenquelle nichts, woraus sie lesen kann.",

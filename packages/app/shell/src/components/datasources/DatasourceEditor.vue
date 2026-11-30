@@ -23,6 +23,7 @@ import {
 import { useEList, useRegistrations, useTranslation } from 'org.eclipse.daanse.board.app.ui.vue.composables'
 import { cloneDeep } from 'lodash'
 import { DButton, DIconPicker, DInput, DSelect } from 'org.eclipse.daanse.board.app.ui.vue.controls'
+import { useTypeTexts } from '../../composables/useTypeTexts'
 import TagInput from './TagInput.vue'
 
 const props = withDefaults(
@@ -68,6 +69,12 @@ const knownTags = computed(() => {
 const availableDatasources = useRegistrations(
   datasourceRepository,
   () => datasourceRepository.registeredDatasources,
+)
+
+/* The types by name, the id kept as the value a board stores (#1448). */
+const { nameOf } = useTypeTexts('datasource')
+const typeOptions = computed(() =>
+  availableDatasources.value.map((each: string) => ({ value: each, label: nameOf(each) })),
 )
 
 /*
@@ -210,7 +217,7 @@ defineExpose({ unsaved, commit })
       <div class="editor__fields">
         <DInput v-model="datasourceProxy.uid" label="UID" readonly />
         <DInput v-model="datasourceProxy.name" :label="t('Editor.name')" />
-        <DSelect v-model="datasourceProxy.type" :label="t('Editor.type')" :options="availableDatasources" />
+        <DSelect v-model="datasourceProxy.type" :label="t('Editor.type')" :options="typeOptions" value-key="value" label-key="label" />
         <DIconPicker
           v-model="datasourceProxy.icon"
           :label="t('Editor.icon')"

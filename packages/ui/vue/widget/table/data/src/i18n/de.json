@@ -14,6 +14,14 @@
     "sortable": "Spalten sortierbar",
     "showHeader": "Kopfzeile zeigen"
   },
+  "FormHelp": {
+    "pageSize": "Wie viele Zeilen eine Seite zeigt. 0 zeigt alle Zeilen auf einmal.",
+    "sortable": "Ein Klick auf einen Spaltennamen sortiert die Zeilen nach dieser Spalte. Lass es aus, wenn ein Klick auf die Kopfzeile auf dem Board schon etwas anderes auslöst.",
+    "showHeader": "Zeigt die Zeile mit den Spaltennamen. Schalte sie aus, wenn die Spalten für sich sprechen.",
+    "markedRowColor": "Der Hintergrund einer Zeile, die eine Regel markiert hat.",
+    "markedColumnColor": "Der Hintergrund der Zellen einer Spalte, die eine Regel markiert hat.",
+    "markedCellColor": "Der Hintergrund einer markierten Zelle. Auch die Zelle, in der sich eine markierte Zeile und eine markierte Spalte kreuzen, bekommt diese Farbe. Wähle sie kräftiger, damit sie hervorsticht."
+  },
   "Settings": {
     "columns": "Spalten",
     "columnsHint": "Abgewählte Spalten werden nicht gezeigt.",

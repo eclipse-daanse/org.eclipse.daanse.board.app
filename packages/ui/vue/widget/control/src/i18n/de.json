@@ -58,6 +58,34 @@
     "placeholder": "Platzhalter",
     "fieldGroup": "Beim Übernehmen"
   },
+  "FormHelp": {
+    "options": "Die Optionen in der Reihenfolge, in der sie erscheinen. Liefert die Datenquelle auch Optionen, stehen diese zuerst.",
+    "optionsPath": "Wo die Liste der Optionen in der Antwort der Datenquelle steht, als Pfad wie rows oder data.items. Bleibt das Feld leer, gilt die Antwort selbst, wenn sie eine Liste ist.",
+    "optionLabel": "Das Feld jedes Listeneintrags, das als Beschriftung erscheint. Bleibt das Feld leer, erscheint der Wert.",
+    "optionValue": "Das Feld jedes Listeneintrags, das bei der Wahl geschrieben wird. Bleibt das Feld leer, wird der Eintrag selbst geschrieben, wenn er ein einfacher Wert ist.",
+    "multiple": "Mehrere Optionen sind gleichzeitig wählbar. Jeder Druck fügt eine hinzu oder nimmt sie weg. Geschrieben wird die Liste der gewählten Werte.",
+    "target": "Die Variable, in die das Steuerelement schreibt und deren Wert es zeigt. Ohne Variable behält das Steuerelement den Wert für sich.",
+    "placeholder": "Was das Feld oder die Liste zeigt, solange kein Wert gesetzt ist.",
+    "states": "Die Zustände in der Reihenfolge, in der ein Druck sie durchläuft. Gezeigt wird der erste Zustand, dessen Wert die Variable hat. Hat sie keinen davon, erscheinen die gemeinsame Beschriftung und Farbe, und ein Druck springt zum ersten Zustand.",
+    "min": "Der kleinste Wert. Eine kleinere Zahl wird auf ihn angehoben.",
+    "max": "Der größte Wert. Eine größere Zahl wird auf ihn gesenkt.",
+    "step": "Die Schrittweite, in der sich der Wert ändert, auch mit den Pfeiltasten.",
+    "unit": "Steht hinter dem Wert, etwa %, °C oder km/h.",
+    "detents": "Benannte Rasterstufen, gleichmäßig entlang der Spur in der angegebenen Reihenfolge. Gibt es welche, hält der Regler nur auf ihnen, zeigt ihre Beschriftung und schreibt ihren Wert. Untere und obere Grenze, Schrittweite und Markierungen gelten dann nicht.",
+    "marks": "Markierte Werte auf der Skala, jeweils mit Beschriftung.",
+    "markEvery": "Setzt alle so viele Schritte eine Markierung, gezählt ab der unteren Grenze. Bleibt das Feld leer, erscheinen nur die eingetragenen Markierungen.",
+    "snap": "Der Regler springt zur nächsten Markierung, statt in Schritten zu gleiten.",
+    "range": "Zwei Regler statt einem. Der untere schreibt in die erste Variable, der obere in die Variable für die obere Grenze.",
+    "upperTarget": "Die Variable, in die der obere Regler eines Bereichs schreibt und deren Wert er zeigt.",
+    "showValue": "Zeigt den Wert mit Einheit neben der Beschriftung.",
+    "orientation": "Waagerecht mit dem kleinsten Wert links oder senkrecht mit dem kleinsten Wert unten.",
+    "onLabel": "Die Beschriftung im Zustand an. Bleibt das Feld leer, gilt die gemeinsame Beschriftung für beide Zustände.",
+    "labelSide": "Ob die Beschriftung rechts oder links vom Schalter steht.",
+    "onValue": "Was der Umschalter beim Einschalten schreibt. true und false werden als Wahrheitswerte geschrieben, alles andere so, wie es eingegeben ist.",
+    "offValue": "Was der Umschalter beim Ausschalten schreibt.",
+    "onColor": "Die Farbe der Spur im Zustand an. Im Zustand aus gilt die gemeinsame Farbe. Bleibt das Feld leer, gilt die Akzentfarbe der App.",
+    "value": "Was ein Druck in die Variable schreibt."
+  },
   "Action": {
     "value": "Wert",
     "label": "Beschriftung",
@@ -70,9 +98,18 @@
     "value": "Wert",
     "color": "Farbe"
   },
+  "FormOptionHelp": {
+    "label": "Was das Steuerelement für diesen Wert zeigt. Bleibt das Feld leer, erscheint der Wert selbst.",
+    "value": "Was das Steuerelement schreibt, wenn dieser Eintrag gewählt ist.",
+    "color": "Die Farbe, solange dieser Eintrag gewählt ist. Bleibt das Feld leer, gilt die Farbe des Steuerelements."
+  },
   "FormMark": {
     "at": "Bei Wert",
     "label": "Beschriftung"
+  },
+  "FormMarkHelp": {
+    "at": "Der Wert auf der Skala des Reglers, an dem die Markierung steht.",
+    "label": "Was an der Markierung steht. Bleibt das Feld leer, steht dort der Wert."
   },
   "Options": {
     "orientation": {

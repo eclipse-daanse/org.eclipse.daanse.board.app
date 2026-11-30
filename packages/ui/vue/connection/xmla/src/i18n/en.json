@@ -23,5 +23,9 @@
     "url": "The address the XMLA service answers on.",
     "cubeName": "The OLAP cube to connect to.",
     "catalogName": "The catalogue that holds the cube."
+  },
+  "Type": {
+    "name": "XMLA (OLAP)",
+    "summary": "An OLAP server that speaks XMLA. Data sources on it query a cube of its catalogue."
   }
 }

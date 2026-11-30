@@ -17,6 +17,7 @@ import {
   identifier,
 } from 'org.eclipse.daanse.board.app.lib.api.connection'
 import { DButton, DIconPicker, DInput, DSelect } from 'org.eclipse.daanse.board.app.ui.vue.controls'
+import { useTypeTexts } from '../../composables/useTypeTexts'
 import TagInput from '../datasources/TagInput.vue'
 import { useRegistrations, useTranslation } from 'org.eclipse.daanse.board.app.ui.vue.composables'
 
@@ -44,6 +45,12 @@ const connectionRepository = inject<ConnectionRepository>(identifier)!
 const availableConnections = useRegistrations(
   connectionRepository,
   () => connectionRepository.registeredConnections,
+)
+
+/* The types by name, the id kept as the value a board stores (#1448). */
+const { nameOf } = useTypeTexts('connection')
+const typeOptions = computed(() =>
+  availableConnections.value.map((each: string) => ({ value: each, label: nameOf(each) })),
 )
 
 /*
@@ -120,7 +127,7 @@ const saveConnection = () => {
       <div class="editor__fields">
         <DInput v-model="connectionProxy.uid" label="UID" readonly />
         <DInput v-model="connectionProxy.name" :label="t('Editor.name')" />
-        <DSelect v-model="connectionProxy.type" :label="t('Editor.type')" :options="availableConnections" />
+        <DSelect v-model="connectionProxy.type" :label="t('Editor.type')" :options="typeOptions" value-key="value" label-key="label" />
         <DIconPicker
           v-model="connectionProxy.icon"
           :label="t('Editor.icon')"

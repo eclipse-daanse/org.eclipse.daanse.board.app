@@ -16,5 +16,17 @@
     "loading": "Reading …",
     "failed": "Nothing came back from this address. Are the connection and the path right?",
     "empty": "Something came back, and it was empty. Look in the connection at what the endpoint serves."
+  },
+  "Type": {
+    "name": "REST (JSON)",
+    "summary": "Reads JSON from a path below the connection."
+  },
+  "Fields": {
+    "resourceUrl": "Path",
+    "selectedJSONValue": "Selected value"
+  },
+  "Hints": {
+    "resourceUrl": "The path below the address of the connection, e.g. /api/data.",
+    "selectedJSONValue": "Takes only this part of the answer, e.g. data.items. Empty: the whole answer."
   }
 }

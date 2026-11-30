@@ -11,5 +11,9 @@
     "yField": "Field for the Y coordinate",
     "geometryType": "Geometry type",
     "preview": "OGC feature collection preview"
+  },
+  "Type": {
+    "name": "Features from sources",
+    "summary": "Turns the data of several sources into geo features for a map."
   }
 }

@@ -9,9 +9,19 @@
     "stroke": "Linienfarbe",
     "strokeWidth": "Linienstärke"
   },
+  "FormRuleHelp": {
+    "className": "Die CSS-Klasse in der Grafik, für deren Elemente diese Regel gilt.",
+    "fill": "Die Füllfarbe der Elemente, z. B. als Hex-Code (#ff0000) oder Farbname (red).",
+    "stroke": "Die Farbe der Linien und Umrisse der Elemente.",
+    "strokeWidth": "Wie dick die Linien sind, z. B. 2px oder 1."
+  },
   "Form": {
     "src": "Adresse der Grafik",
     "classesConfig": "Klassenregeln"
+  },
+  "FormHelp": {
+    "src": "Pfad oder URL der SVG-Datei, die das Widget zeigt.",
+    "classesConfig": "Regeln je CSS-Klasse: Sie legen Füllfarbe, Linienfarbe und Linienstärke der Elemente mit dieser Klasse fest."
   },
   "Action": {
     "level": "Zoomstufe"

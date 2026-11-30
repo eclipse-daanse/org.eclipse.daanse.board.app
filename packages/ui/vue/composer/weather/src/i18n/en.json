@@ -21,5 +21,9 @@
       "visibility": "Visibility",
       "cloudCover": "Cloud cover"
     }
+  },
+  "Type": {
+    "name": "Weather data",
+    "summary": "Reads weather values such as temperature and wind from SensorThings sources."
   }
 }

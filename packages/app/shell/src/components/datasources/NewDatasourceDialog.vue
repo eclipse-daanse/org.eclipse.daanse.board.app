@@ -35,6 +35,7 @@ import {
   useTranslation,
 } from 'org.eclipse.daanse.board.app.ui.vue.composables'
 import { DIconPicker, DInput, DSelect } from 'org.eclipse.daanse.board.app.ui.vue.controls'
+import { useTypeTexts } from '../../composables/useTypeTexts'
 import CreateWizard from './CreateWizard.vue'
 import ModelFields, { type Choice } from './ModelFields.vue'
 import TagInput from './TagInput.vue'
@@ -90,8 +91,8 @@ const groups = computed(() => [
   },
 ])
 
-const summaryOf = (each: string) =>
-  describeModel(datasources.getDatasourceIdentifiers(each)?.Model)?.documentation
+/* Named and described by the type's language pack, the model as fallback (#1448). */
+const { nameOf, summaryOf } = useTypeTexts('datasource')
 
 const iconOf = (each: string) => datasources.getDatasourceIdentifiers(each)?.icon ?? 'database'
 
@@ -257,6 +258,7 @@ function create() {
     :title="t('Tree.newSource')"
     :lead="t('Datasource.createLead')"
     :groups="groups"
+    :name-of="nameOf"
     :summary-of="summaryOf"
     :icon-of="iconOf"
     :ready="ready"

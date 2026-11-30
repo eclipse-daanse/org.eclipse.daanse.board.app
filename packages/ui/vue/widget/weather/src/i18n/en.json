@@ -54,6 +54,9 @@
     "gridColor": "Grid line colour",
     "temperatureUnit": "Temperature without unit is in"
   },
+  "FormHelp": {
+    "temperatureUnit": "The unit of a temperature the source sends without a unit. K and °F are shown converted to °C, °C as it is. Empty: as sent. A temperature that names its unit keeps it."
+  },
   "Options": {
     "refresh": {
       "m1": "Every minute",

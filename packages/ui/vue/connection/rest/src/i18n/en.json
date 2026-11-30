@@ -15,5 +15,9 @@
   },
   "Hints": {
     "url": "The base address of the API; a data source requests a path below it."
+  },
+  "Type": {
+    "name": "REST",
+    "summary": "A web service over HTTP. Data sources on it read a path below its address."
   }
 }

@@ -23,5 +23,9 @@
     "url": "Die Adresse, unter der der XMLA-Dienst antwortet.",
     "cubeName": "Der OLAP-Würfel, mit dem verbunden wird.",
     "catalogName": "Der Katalog, der den Würfel enthält."
+  },
+  "Type": {
+    "name": "XMLA (OLAP)",
+    "summary": "Ein OLAP-Server, der XMLA spricht. Datenquellen darauf fragen einen Würfel seines Katalogs ab."
   }
 }

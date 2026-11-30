@@ -37,5 +37,9 @@
     "failed": "Von dieser Adresse kam nichts zurück. Stimmen Verbindung und Pfad?",
     "empty": "Es kam etwas zurück, aber keine Zeilen. Vielleicht ist es kein CSV — sieh in den Verbindungen nach, was der Endpunkt liefert.",
     "loading": "Wird gelesen …"
+  },
+  "Type": {
+    "name": "CSV-Datei",
+    "summary": "Liest eine CSV-Datei von einem Pfad unter der Verbindung und liefert sie als Tabelle."
   }
 }

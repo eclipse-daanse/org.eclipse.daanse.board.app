@@ -24,10 +24,17 @@ import {
 import type { ActivationContext } from 'org.eclipse.daanse.board.app.lib.core'
 import MapPreview from './MapPreview.vue'
 import OGCSTAStoreSettings from './OGCSTAStoreSettings.vue'
+import { NAMESPACE } from './i18n'
 
 const symbolForOgcStaPreview = Symbol.for('OgcStaPreview')
 const symbolForOgcStaSettings = Symbol.for('OgcStaSettings')
 
+/*
+ * What the type is called, what it is for, and what each field the
+ * create wizard asks for means - read by the shell under the namespace the
+ * type registers with (#1448).
+ * i18n-keys: datasourceOgcsta:Type.*, i18n-keys: datasourceOgcsta:Fields.*, i18n-keys: datasourceOgcsta:Hints.*
+ */
 export function activate({ services }: ActivationContext) {
   services.register('OgcStaPreview', MapPreview)
   services.register('OgcStaSettings', OGCSTAStoreSettings)
@@ -35,6 +42,7 @@ export function activate({ services }: ActivationContext) {
   services
     .getRequired<DatasourceRepository>(DATASOURCE_REPOSITORY)
     .registerDatasourceType('ogcsta', {
+      namespace: NAMESPACE,
       /* A table reads the latest values view (#1264); a source without
         one answers it with an empty table. */
       answers: ['OGCSTAData', 'DataTable'],

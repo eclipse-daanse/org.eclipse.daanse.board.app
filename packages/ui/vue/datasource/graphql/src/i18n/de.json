@@ -3,5 +3,16 @@
     "connection": "Verbindung",
     "polling": "Regelmäßig neu laden",
     "intervalMs": "Abstand (ms)"
+  },
+  "Type": {
+    "name": "GraphQL-Abfrage",
+    "summary": "Schickt eine GraphQL-Abfrage an die Verbindung und liest die Antwort."
+  },
+  "Fields": {
+    "query": "Abfrage"
+  },
+  "Hints": {
+    "query": "Die GraphQL-Abfrage, die gesendet wird.",
+    "pollingInterval": "Wie lange zwischen zwei Abfragen gewartet wird, in Millisekunden."
   }
 }

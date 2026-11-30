@@ -32,5 +32,8 @@
   },
   "Form": {
     "defaultCosting": "Mode of travel"
+  },
+  "FormHelp": {
+    "defaultCosting": "The mode of transport selected when the widget opens."
   }
 }

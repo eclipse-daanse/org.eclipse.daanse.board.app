@@ -25,10 +25,17 @@ const symbol = Symbol.for('SparqlStore')
 import Settings from './Settings.vue'
 import Catalogue from './Catalogue.vue'
 import Query from './Query.vue'
+import { NAMESPACE } from './i18n'
 const catalogueSymbol = Symbol.for('SparqlCatalogue')
 const querySymbol = Symbol.for('SparqlQuery')
 const settingsSymbol = Symbol.for('SparqlSettings')
 
+/*
+ * What the type is called, what it is for, and what each field the
+ * create wizard asks for means - read by the shell under the namespace the
+ * type registers with (#1448).
+ * i18n-keys: datasourceSparql:Type.*, i18n-keys: datasourceSparql:Fields.*, i18n-keys: datasourceSparql:Hints.*
+ */
 export function activate({ services }: ActivationContext) {
   services.register('SparqlCatalogue', Catalogue)
   services.register('SparqlQuery', Query)
@@ -37,6 +44,7 @@ export function activate({ services }: ActivationContext) {
   services
     .getRequired<DatasourceRepository>(DATASOURCE_REPOSITORY)
     .registerDatasourceType('sparql', {
+      namespace: NAMESPACE,
       answers: ['DataTable', 'string'],
       icon: 'share',
       connections: ['rest'],

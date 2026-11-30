@@ -74,5 +74,9 @@
       "addMapping": "Zuordnung hinzufügen",
       "addColumn": "Spalte hinzufügen"
     }
+  },
+  "Type": {
+    "name": "SensorThings (OGC)",
+    "summary": "Liest Sensoren, Datenströme und Messwerte aus einem OGC-SensorThings-Dienst."
   }
 }

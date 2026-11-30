@@ -11,5 +11,9 @@
     "yField": "Feld für die Y-Koordinate",
     "geometryType": "Art der Geometrie",
     "preview": "Vorschau der OGC Feature Collection"
+  },
+  "Type": {
+    "name": "Geoobjekte aus Quellen",
+    "summary": "Macht aus den Daten mehrerer Quellen Geoobjekte für eine Karte."
   }
 }

@@ -256,7 +256,7 @@
     "tagsHint": "What this connection is for — you can search by it.",
     "types": "Connection types",
     "create": "Create connection",
-    "createLead": "What should be talked to? The descriptions come from the types' models.",
+    "createLead": "What should be talked to?",
     "namePlaceholder": "What this connection stands for",
     "nameHint": "You pick the connection by this name later."
   },
@@ -308,7 +308,7 @@
       "suited": "Suited to the type",
       "other": "Other"
     },
-    "createLead": "What kind of data should be read? The descriptions come from the types' models.",
+    "createLead": "What kind of data should be read?",
     "namePlaceholder": "What this data source stands for",
     "nameHint": "You pick the data source in the widget by this name.",
     "noConnection": "There is no connection yet. Create one first — without it the data source has nothing to read from.",

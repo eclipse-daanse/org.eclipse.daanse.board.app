@@ -33,5 +33,9 @@
       "miles": "Meilen"
     },
     "language": "Sprache der Wegbeschreibung (z. B. de-DE)"
+  },
+  "Type": {
+    "name": "Routing (Valhalla)",
+    "summary": "Berechnet Routen mit einem Valhalla-Dienst und liefert sie als Geodaten."
   }
 }

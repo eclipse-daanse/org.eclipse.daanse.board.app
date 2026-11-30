@@ -21,5 +21,9 @@
       "visibility": "Sichtweite",
       "cloudCover": "Bewölkung"
     }
+  },
+  "Type": {
+    "name": "Wetterdaten",
+    "summary": "Liest Wetterwerte wie Temperatur und Wind aus SensorThings-Quellen."
   }
 }

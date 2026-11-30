@@ -66,6 +66,13 @@
     "coverageLanePerSeries": "Eine Spur je Reihe",
     "coverageTimeField": "Zeitspalte (nur Tabellen)"
   },
+  "FormHelp": {
+    "rangeStripColor": "Die Farbe des gewählten Ausschnitts und der Ringe an den Griffen. Leer: die Akzentfarbe des Themas.",
+    "coverageColor": "Die Farbe, in der die Leiste zeigt, wo Daten vorhanden sind. Leer: eine zurückhaltende Farbe des Themas.",
+    "coverageStyle": "Zeiträume mit Daten markiert die Abschnitte, in denen Daten vorhanden sind. Dichte zeigt, wie viele Daten in jedem Abschnitt liegen, und macht so Lücken sichtbar.",
+    "coverageLanePerSeries": "Zeigt für jede Reihe eine eigene Spur statt einer gemeinsamen.",
+    "coverageTimeField": "Für Quellen, die eine Tabelle liefern: die Spalte mit der Zeit jeder Zeile. Andere Quellen brauchen sie nicht."
+  },
   "Options": {
     "step": {
       "minute": "Eine Minute",

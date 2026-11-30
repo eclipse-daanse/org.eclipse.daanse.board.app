@@ -1,5 +1,9 @@
 {
   "Kpi": {
     "sources": "KPI sources"
+  },
+  "Type": {
+    "name": "Key figure collection",
+    "summary": "Gathers the key figures of several KPI sources in one folder."
   }
 }

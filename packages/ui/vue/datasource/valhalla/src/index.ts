@@ -20,10 +20,17 @@ import type { ActivationContext } from 'org.eclipse.daanse.board.app.lib.core'
 const ValhallaDatasourceIdentifier = Symbol.for('ValhallaStoreFactory')
 import Preview from './Preview.vue'
 import Settings from './Settings.vue'
+import { NAMESPACE } from './i18n'
 
 const previewSymbol = Symbol.for('ValhallaPreview')
 const settingsSymbol = Symbol.for('ValhallaSettings')
 
+/*
+ * What the type is called, what it is for, and what each field the
+ * create wizard asks for means - read by the shell under the namespace the
+ * type registers with (#1448).
+ * i18n-keys: datasourceValhalla:Type.*, i18n-keys: datasourceValhalla:Fields.*, i18n-keys: datasourceValhalla:Hints.*
+ */
 export function activate({ services }: ActivationContext) {
   services.register('ValhallaPreview', Preview)
   services.register('ValhallaSettings', Settings)
@@ -31,6 +38,7 @@ export function activate({ services }: ActivationContext) {
   services
     .getRequired<DatasourceRepository>(DATASOURCE_REPOSITORY)
     .registerDatasourceType('valhalla', {
+      namespace: NAMESPACE,
       answers: ['geojson', 'object', 'string'],
       icon: 'route',
       connections: ['rest'],

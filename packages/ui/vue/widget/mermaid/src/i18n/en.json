@@ -6,6 +6,10 @@
     "value": "Diagram",
     "theme": "Colour scheme"
   },
+  "FormHelp": {
+    "value": "The Mermaid code of the diagram.",
+    "theme": "The colour scheme of the diagram."
+  },
   "Action": {
     "level": "Zoom level"
   }

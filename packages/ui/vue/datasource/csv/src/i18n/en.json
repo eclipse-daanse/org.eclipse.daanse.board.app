@@ -37,5 +37,9 @@
     "failed": "Nothing came back from this address. Are the connection and the path right?",
     "empty": "Something came back, but no rows. It may not be CSV — look in the connection at what the endpoint serves.",
     "loading": "Reading …"
+  },
+  "Type": {
+    "name": "CSV file",
+    "summary": "Reads a CSV file from a path below the connection and answers it as a table."
   }
 }

@@ -9,5 +9,13 @@
   },
   "History": {
     "change": "Änderung"
+  },
+  "Fields": {
+    "pollingEnabled": "Regelmäßig neu laden",
+    "pollingInterval": "Abstand (ms)"
+  },
+  "Hints": {
+    "pollingEnabled": "Liest die Quelle in festen Abständen neu, damit die Widgets aktuelle Daten zeigen.",
+    "pollingInterval": "Wie lange zwischen zwei Abrufen gewartet wird, in Millisekunden."
   }
 }
