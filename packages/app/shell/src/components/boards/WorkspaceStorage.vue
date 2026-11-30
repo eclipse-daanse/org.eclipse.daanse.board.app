@@ -34,7 +34,7 @@ import {
   useWorkspaceOrigin,
 } from '../../composables/useWorkspaceFile'
 import { summarizePage, type PageSummary } from '../../composables/pageSummary'
-import { useUnsavedChanges } from '../../composables/unsavedChanges'
+import { useUnsavedChanges, useUnsavedState } from '../../composables/unsavedChanges'
 import { useLastOpenedState } from '../../composables/useLastOpenedState'
 import { placeTypeOf as typeOf, usePlaceLabel } from '../../composables/placeLabel'
 import {
@@ -437,7 +437,25 @@ const pending = computed(() => {
 
 /* --------------------------------------------------------------- actions */
 
+/*
+ * Loading replaces the open board. With work in it that is stored nowhere,
+ * that is asked first, on the screen, instead of happening (#1468).
+ */
+const unsaved = useUnsavedState()
+const confirmingLoad = ref(false)
+watch(selectedEntry, () => (confirmingLoad.value = false))
+
+function askToOpen(entry: Entity) {
+  /* Also the entry the board came from: loading it drops the work done since. */
+  if (unsaved.value) {
+    confirmingLoad.value = true
+    return
+  }
+  void open(entry)
+}
+
 async function open(entry: Entity) {
+  confirmingLoad.value = false
   failure.value = ''
   try {
     const stored = await selectedPlace.value?.getEntityByUri(entry.uri as unknown as URL)
@@ -446,7 +464,7 @@ async function open(entry: Entity) {
     remember(entry, label(entry))
     /* So a reload finds this board again; see useLastOpenedState. */
     const boardId = workspace.board?.id as string | undefined
-    if (boardId) rememberOpened({ boardId, name: label(entry), data, origin: origin.value })
+    if (boardId) rememberOpened({ boardId, name: label(entry), data, origin: origin.value, unsaved: false })
     emit('restored', ids)
   } catch (error) {
     failure.value = t('Storage.failure.load', { reason: reason(error) })
@@ -574,7 +592,7 @@ watch(() => repoManager, loadPlaces)
               </h1>
             </div>
             <div class="actions" role="group" :aria-label="label(selectedEntry)">
-              <DButton intent="primary" size="sm" :disabled="!isRead(selectedEntry)" @click="open(selectedEntry)">
+              <DButton intent="primary" size="sm" :disabled="!isRead(selectedEntry)" @click="askToOpen(selectedEntry)">
                 <DIcon name="open_in_browser" size="sm" />{{ t('Storage.load') }}
               </DButton>
               <DButton
@@ -596,6 +614,14 @@ watch(() => repoManager, loadPlaces)
               </DButton>
             </div>
           </header>
+
+          <div v-if="confirmingLoad" class="confirm" role="alert">
+            <span>{{ t('Storage.unsavedLoad.text') }}</span>
+            <div class="confirm__actions">
+              <DButton size="sm" intent="danger" @click="open(selectedEntry)">{{ t('Storage.unsavedLoad.load') }}</DButton>
+              <DButton size="sm" @click="confirmingLoad = false">{{ t('common:Action.cancel') }}</DButton>
+            </div>
+          </div>
 
           <!-- Read on selection; until then a sketch of what is coming -->
           <template v-if="reading && !isRead(selectedEntry)">
@@ -1352,6 +1378,27 @@ watch(() => repoManager, loadPlaces)
 }
 
 /* ---------------------------------------------------------------- failure */
+
+.confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  color: var(--color-fg);
+  background-color: color-mix(in srgb, var(--color-warn) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-warn) 40%, transparent);
+  border-radius: var(--radius-sm);
+}
+
+.confirm__actions {
+  display: flex;
+  gap: 8px;
+}
 
 .failure {
   display: flex;

@@ -256,6 +256,10 @@
       "field": "Name des Orts",
       "hint": "Leer lassen für „{{default}}“. Gilt nur in diesem Browser.",
       "done": "Übernehmen"
+    },
+    "unsavedLoad": {
+      "text": "Das offene Board hat ungespeicherte Änderungen. Laden ersetzt es, die Änderungen gehen verloren.",
+      "load": "Trotzdem laden"
     }
   },
   "Editor": {
@@ -605,7 +609,8 @@
     "rename": "Namen ändern",
     "keepIn": "In „{{name}}“ speichern",
     "keepSomewhere": "Noch nirgends gespeichert — Speicherort wählen",
-    "keepInPlace": "In „{{name}}“ speichern — {{place}}"
+    "keepInPlace": "In „{{name}}“ speichern — {{place}}",
+    "unsavedTitle": "Ungespeicherte Änderungen — {{action}}"
   },
   "NewWidget": {
     "title": "Widget auf „{{source}}“",

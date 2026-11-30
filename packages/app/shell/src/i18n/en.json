@@ -256,6 +256,10 @@
       "field": "Name of the place",
       "hint": "Leave empty for “{{default}}”. Applies to this browser only.",
       "done": "Apply"
+    },
+    "unsavedLoad": {
+      "text": "The open board has unsaved changes. Loading replaces it, and the changes are lost.",
+      "load": "Load anyway"
     }
   },
   "Editor": {
@@ -605,7 +609,8 @@
     "rename": "Change the name",
     "keepIn": "Save into \"{{name}}\"",
     "keepSomewhere": "Not stored anywhere yet — pick a place",
-    "keepInPlace": "Save into \"{{name}}\" — {{place}}"
+    "keepInPlace": "Save into \"{{name}}\" — {{place}}",
+    "unsavedTitle": "Unsaved changes — {{action}}"
   },
   "NewWidget": {
     "title": "A widget on \"{{source}}\"",

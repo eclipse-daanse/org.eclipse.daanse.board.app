@@ -26,6 +26,7 @@ import { identifier as REPOSITORY_REGISTRY, type Repository } from 'org.eclipse.
 import Header from '../Header.vue'
 import { useWorkspaceOrigin } from '../../../composables/useWorkspaceFile'
 import { reloadPlaceLabels, usePlaceLabel } from '../../../composables/placeLabel'
+import { startTracking, stopTracking, useUnsavedChanges } from '../../../composables/unsavedChanges'
 
 /*
  * The save button says where it writes - by the place's label, never its
@@ -83,6 +84,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  stopTracking()
   wrapper?.unmount()
   wrapper = undefined
   useWorkspaceOrigin().value = undefined
@@ -116,5 +118,28 @@ describe('the save button', () => {
     await flushPromises()
 
     expect(saveTitle()).toBe('shell:Board.keepSomewhere')
+  })
+
+  it('says there is unsaved work, and stops saying it once saved (#1468)', async () => {
+    useWorkspaceOrigin().value = {
+      placeUri: String(place.uri),
+      entryUri: `${String(place.uri)}Mein%20Board.json`,
+      name: 'Mein Board',
+    }
+    mountHeader()
+    startTracking(new WorkspaceImpl() as never)
+    await flushPromises()
+    const button = () => wrapper!.find('button[aria-label="common:Action.save"]')
+    expect(button().classes()).not.toContain('icon-action--unsaved')
+
+    useUnsavedChanges()!.markUnsaved()
+    await nextTick()
+    expect(button().classes()).toContain('icon-action--unsaved')
+    expect(saveTitle()).toMatch(/^shell:Board\.unsavedTitle \{"action":"shell:Board\.keepInPlace /)
+
+    useUnsavedChanges()!.markSaved()
+    await nextTick()
+    expect(button().classes()).not.toContain('icon-action--unsaved')
+    expect(saveTitle()).toMatch(/^shell:Board\.keepInPlace /)
   })
 })

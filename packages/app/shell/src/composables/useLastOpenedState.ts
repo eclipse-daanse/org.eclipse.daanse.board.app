@@ -31,6 +31,15 @@ export interface LastOpened {
    * been answering it since the day it was made.
    */
   origin?: WorkspaceOrigin
+  /**
+   * Whether `data` holds work its origin does not (#1468).
+   *
+   * A reload restores `data`, which is the work as it was - not what was
+   * stored. Without this the restored board counted as stored, Save looked
+   * like it had nothing to do, and opening the stored entry brought back an
+   * older board. Absent in states remembered before; those count as unsaved.
+   */
+  unsaved?: boolean
 }
 
 /**

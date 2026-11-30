@@ -49,6 +49,7 @@ import { useStorageDialog } from '@/composables/useStorageDialog'
 import { useStoreBoard } from '@/composables/useStoreBoard'
 import { useWorkspaceOrigin } from '@/composables/useWorkspaceFile'
 import { usePlaceLabel } from '@/composables/placeLabel'
+import { useUnsavedState } from '@/composables/unsavedChanges'
 import {
   identifier as RepoManagerId,
   type Repository,
@@ -88,10 +89,16 @@ watch(
   { immediate: true },
 )
 
+/* Whether there is work the place does not hold yet - said on the button, not only on leaving (#1468). */
+const unsaved = useUnsavedState()
+
 const keepTitle = computed(() => {
-  if (!kept.value) return t('Board.keepSomewhere')
-  if (!keptPlace.value) return t('Board.keepIn', { name: kept.value.name })
-  return t('Board.keepInPlace', { name: kept.value.name, place: labelOf(keptPlace.value) })
+  const action = !kept.value
+    ? t('Board.keepSomewhere')
+    : !keptPlace.value
+      ? t('Board.keepIn', { name: kept.value.name })
+      : t('Board.keepInPlace', { name: kept.value.name, place: labelOf(keptPlace.value) })
+  return unsaved.value ? t('Board.unsavedTitle', { action }) : action
 })
 
 /** The page currently open, if any - drives both crumb and mode switch. */
@@ -467,7 +474,7 @@ const openAppearance = () => router.push('/appearance')
         v-if="boardOpen"
         type="button"
         class="icon-action"
-        :class="{ 'icon-action--said': stored }"
+        :class="{ 'icon-action--said': stored, 'icon-action--unsaved': unsaved && !stored }"
         :disabled="storing"
         :title="keepTitle"
         :aria-label="t('common:Action.save')"
@@ -1028,6 +1035,23 @@ const openAppearance = () => router.push('/appearance')
 
 /* What it says when it has written: the tick that replaces the glyph,
   held for a moment by useStoreBoard. */
+/* Work the place does not hold yet: a dot on the glyph, as editors do. */
+.icon-action--unsaved {
+  position: relative;
+  color: var(--color-fg);
+}
+
+.icon-action--unsaved::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-warn);
+}
+
 .icon-action--said {
   color: var(--color-ok);
 }
