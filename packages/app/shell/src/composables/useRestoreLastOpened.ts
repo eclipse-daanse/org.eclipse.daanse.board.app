@@ -11,6 +11,7 @@
  *   Smart City Jena
  **********************************************************************/
 
+import { shownEntryName } from 'org.eclipse.daanse.board.app.lib.api.persistence'
 import { useLastOpenedState } from './useLastOpenedState'
 import { useWorkspaceFile, useWorkspaceOrigin } from './useWorkspaceFile'
 
@@ -49,10 +50,11 @@ export function useRestoreLastOpened() {
     if (wanted && last.boardId !== wanted) return false
 
     try {
-      load(last.data, last.name)
+      /* A name remembered before #1450 may still be encoded - "Wetter%20Jena". */
+      load(last.data, last.name === undefined ? undefined : shownEntryName(last.name))
       /* And where it was written to, so saving stays a write rather
         than a question about where. */
-      origin.value = last.origin
+      origin.value = last.origin ? { ...last.origin, name: shownEntryName(last.origin.name) } : undefined
       return true
     } catch {
       /*

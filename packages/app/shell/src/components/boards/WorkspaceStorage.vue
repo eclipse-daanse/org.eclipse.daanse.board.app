@@ -47,6 +47,7 @@ import {
   type RepositoryRegistryI,
   type Entity,
   identifier as RepoManagerId,
+  entryNameOf,
 } from 'org.eclipse.daanse.board.app.lib.api.persistence'
 import {
   chooseDirectory,
@@ -96,8 +97,21 @@ function reason(error: unknown): string {
   return (error as Error)?.message ?? String(error)
 }
 
+/* What the entry is called: its name, or the name its uri carries - decoded, never "Wetter%20Jena" (#1450). */
 function label(entry: Entity): string {
-  return entry.name ?? String(entry.uri).split('/').pop() ?? String(entry.uri)
+  return entry.name ?? entryNameOf(new URL(String(entry.uri)))
+}
+
+/**
+ * The name a download is saved under: the entry's own, without its folder,
+ * and without the characters a file system refuses (#1450).
+ */
+function fileNameFor(entry: Entity): string {
+  /* A git place names its entries with the extension; it is not added twice. */
+  const last = (label(entry).split('/').pop() ?? '').replace(/\.json$/i, '')
+  // eslint-disable-next-line no-control-regex
+  const safe = last.replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').trim()
+  return `${safe || t('Boards.open.fallbackName')}.json`
 }
 
 function key(place: Repository): string {
@@ -492,7 +506,7 @@ function download(entry: Entity) {
   const url = URL.createObjectURL(new Blob([payload], { type: 'application/json' }))
   const anchor = document.createElement('a')
   anchor.href = url
-  anchor.download = `${label(entry)}.json`
+  anchor.download = fileNameFor(entry)
   anchor.click()
   URL.revokeObjectURL(url)
 }
