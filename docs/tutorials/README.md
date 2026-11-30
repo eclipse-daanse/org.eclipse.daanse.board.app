@@ -13,14 +13,14 @@ auf dem vorigen auf.
 | 05 | [Ein Diagramm einrichten](05-diagramm/README.md) | fertig |
 | 06 | [Seiten anlegen und einrichten](06-seiten/README.md) | fertig |
 | 07 | [Widgets anordnen](07-widgets-anordnen/README.md) | fertig |
-| 08 | Variablen: fest, berechnet, Zeitauswahl; an Widgets und Datenquellen binden | geplant |
-| 09 | Steuerelemente: Schaltfläche, Auswahlliste, Schieberegler, Umschalter | geplant |
-| 10 | Ereignisse: Wenn etwas geschieht, tue dies | geplant |
-| 11 | Erscheinungsbild: Themes, Farben, hell und dunkel, Sprache | geplant |
-| 12 | Speichern, laden, herunterladen; Git-Repository als Speicherort | geplant |
-| 13 | Weitere Verbindungen: GraphQL, RSS, WebSocket, MQTT; Endpunkte suchen | geplant |
-| 14 | Geodaten: WFS und OGC SensorThings, Karte und 3D-Karte | geplant |
-| 15 | OLAP: XMLA-Verbindung, Pivot-Tabelle, MDX-Workbench | geplant |
+| 08 | [Variablen und Steuerelemente](08-variablen/README.md) | fertig |
+| 09 | Ereignisse: Wenn etwas geschieht, tue dies | geplant |
+| 10 | Erscheinungsbild: Themes, Farben, hell und dunkel, Sprache | geplant |
+| 11 | Speichern, laden, herunterladen; Git-Repository als Speicherort | geplant |
+| 12 | Weitere Verbindungen: GraphQL, RSS, WebSocket, MQTT; Endpunkte suchen | geplant |
+| 13 | Geodaten: WFS und OGC SensorThings, Karte und 3D-Karte | geplant |
+| 14 | OLAP: XMLA-Verbindung, Pivot-Tabelle, MDX-Workbench | geplant |
+| 15 | Texte, Bilder und Seiten in Seiten: Markdown, Bild, Seite-Widget | geplant |
 
 Später, sobald es auf `main` ist: eine OData-Datenquelle (#1442) und das
 Importieren eines Boards aus einer Datei oder URL (#1424).

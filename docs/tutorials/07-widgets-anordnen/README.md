@@ -119,4 +119,4 @@ Beim Schreiben aufgefallen. Jeder Punkt hat ein Ticket.
 
 ## Weiter
 
-08 · Variablen (folgt)
+[08 · Variablen und Steuerelemente](../08-variablen/README.md)
