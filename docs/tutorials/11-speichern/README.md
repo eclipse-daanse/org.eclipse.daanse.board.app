@@ -106,4 +106,4 @@ Beim Schreiben aufgefallen. Jeder Punkt hat ein Ticket.
 
 ## Weiter
 
-12 · Weitere Verbindungen (folgt)
+[12 · Weitere Verbindungen](../12-weitere-verbindungen/README.md)

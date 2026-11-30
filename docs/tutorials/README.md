@@ -17,7 +17,7 @@ auf dem vorigen auf.
 | 09 | [Ereignisse: Wenn etwas geschieht, tue dies](09-ereignisse/README.md) | fertig |
 | 10 | [Erscheinungsbild und Sprache](10-erscheinungsbild/README.md) | fertig |
 | 11 | [Speichern, ablegen, herunterladen](11-speichern/README.md) | fertig |
-| 12 | Weitere Verbindungen: GraphQL, RSS, WebSocket, MQTT; Endpunkte suchen | geplant |
+| 12 | [Weitere Verbindungen: GraphQL und Endpunkte suchen](12-weitere-verbindungen/README.md) | fertig |
 | 13 | Geodaten: WFS und OGC SensorThings, Karte und 3D-Karte | geplant |
 | 14 | OLAP: XMLA-Verbindung, Pivot-Tabelle, MDX-Workbench | geplant |
 | 15 | Texte, Bilder und Seiten in Seiten: Markdown, Bild, Seite-Widget | geplant |
