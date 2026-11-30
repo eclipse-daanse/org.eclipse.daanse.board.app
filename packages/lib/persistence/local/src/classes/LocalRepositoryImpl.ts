@@ -25,8 +25,8 @@ export default class LocalRepositoryImpl extends BaseRepository implements Writa
   @inject(VALIDITY_CHECK, { optional: true })
   private readonly ValidityCheck!: ValidityCheckI
 
-  init(url: URL, name: string) {
-    super.init(url, name)
+  init(url: URL, name: string, options?: object) {
+    super.init(url, name, options)
   }
 
   sync(): Promise<Entity[]> {

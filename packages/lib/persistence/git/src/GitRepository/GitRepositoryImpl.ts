@@ -52,7 +52,7 @@ export default class GitRepositoryImpl extends BaseRepository implements Writabl
       provider: 'github',
       owner: ''
   }) {
-    super.init(url, name)
+    super.init(url, name, settings)
 
     switch (url.hostname) {
       case 'github.com':

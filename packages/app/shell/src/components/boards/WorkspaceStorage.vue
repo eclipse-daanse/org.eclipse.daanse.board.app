@@ -36,6 +36,7 @@ import {
 import { summarizePage, type PageSummary } from '../../composables/pageSummary'
 import { useUnsavedChanges } from '../../composables/unsavedChanges'
 import { useLastOpenedState } from '../../composables/useLastOpenedState'
+import { placeTypeOf as typeOf, usePlaceLabel } from '../../composables/placeLabel'
 import {
   identifier as WORKSPACE,
   type Workspace,
@@ -70,6 +71,7 @@ const workspace = inject<Workspace>(WORKSPACE)!
 const repoManager = inject<RepositoryRegistryI>(RepoManagerId)
 const { save, load, storeAs } = useWorkspaceFile()
 const { t } = useTranslation('shell')
+const { labelOf, defaultLabelOf, hintOf, rename } = usePlaceLabel(t)
 
 const places = ref<Repository[]>([])
 const entriesByPlace = ref<Record<string, Entity[]>>({})
@@ -106,12 +108,6 @@ function key(place: Repository): string {
  * The repository keeps one file per entry and insists on the .json suffix, so
  * the name has to go into the path rather than be appended to the uri.
  */
-/** The type is a static on the implementation class, so it is read off the prototype. */
-function typeOf(place: Repository | undefined): string {
-  const ctor = place ? (Object.getPrototypeOf(place)?.constructor as { type?: string }) : undefined
-  return ctor && 'type' in ctor ? String(ctor.type) : ''
-}
-
 function isWritable(place: Repository | undefined): boolean {
   return typeof (place as WritableRepository)?.create === 'function'
 }
@@ -128,20 +124,7 @@ function viewFor(place: Repository | undefined) {
 
 const placeView = computed(() => viewFor(selectedPlace.value))
 
-/*
- * What kind of place it is, in words. A kind not named here is shown by
- * its type, which is better than nothing and tells a developer what to add.
- *
- * i18n-keys: shell:Storage.kind.*
- */
-const KIND: Record<string, string> = {
-  gitRepositories: 'Storage.kind.git',
-  localRepositories: 'Storage.kind.local',
-  fileSystemRepositories: 'Storage.kind.folder',
-  restRepositories: 'Storage.kind.rest',
-}
-
-/* And as a sign in the list of places. */
+/* What kind of place it is, as a sign in the list of places. */
 const ICON: Record<string, string> = {
   gitRepositories: 'commit',
   localRepositories: 'web',
@@ -153,10 +136,29 @@ function iconOf(place: Repository | undefined): string {
   return ICON[typeOf(place)] ?? 'inventory_2'
 }
 
-function kindOf(place: Repository | undefined): string {
-  const type = typeOf(place)
-  return KIND[type] ? t(KIND[type]) : type
+/*
+ * Naming the selected place (#1452). Its label is the person's to choose,
+ * in this browser; emptying the field gives the place its default back.
+ */
+const renaming = ref(false)
+const newLabel = ref('')
+
+function startRename() {
+  if (!selectedPlace.value) return
+  newLabel.value = labelOf(selectedPlace.value)
+  renaming.value = true
 }
+
+function applyRename() {
+  if (selectedPlace.value && renaming.value) rename(selectedPlace.value, newLabel.value)
+  renaming.value = false
+}
+
+function cancelRename() {
+  renaming.value = false
+}
+
+watch(selectedPlace, cancelRename)
 
 /* ---------------------------------------------------------------- places */
 
@@ -518,8 +520,8 @@ watch(() => repoManager, loadPlaces)
         >
           <DIcon class="place__icon" :name="iconOf(place)" size="sm" />
           <span class="place__text">
-            <span class="place__name">{{ place.name }}</span>
-            <span class="place__kind">{{ kindOf(place) }}</span>
+            <span class="place__name">{{ labelOf(place) }}</span>
+            <span class="place__kind">{{ hintOf(place) }}</span>
           </span>
           <span v-if="entriesByPlace[key(place)]" class="place__count">
             {{ entriesByPlace[key(place)]!.length }}
@@ -549,8 +551,8 @@ watch(() => repoManager, loadPlaces)
         <template v-if="selectedEntry">
           <header class="head">
             <div class="head__what">
-              <DButton class="head__back" intent="quiet" size="sm" :title="t('Storage.backTo', { place: selectedPlace?.name })" @click="backToPlace">
-                <DIcon name="arrow_back" size="sm" />{{ selectedPlace?.name }}
+              <DButton class="head__back" intent="quiet" size="sm" :title="t('Storage.backTo', { place: labelOf(selectedPlace) })" @click="backToPlace">
+                <DIcon name="arrow_back" size="sm" />{{ labelOf(selectedPlace) }}
               </DButton>
               <h1 class="head__name">
                 {{ label(selectedEntry) }}
@@ -643,10 +645,33 @@ watch(() => repoManager, loadPlaces)
         <template v-else-if="selectedPlace">
           <header class="head head--place">
             <div class="head__what">
-              <h1 class="head__name">{{ selectedPlace.name }}</h1>
+              <form v-if="renaming" class="head__rename" @submit.prevent="applyRename">
+                <DInput
+                  v-model="newLabel"
+                  size="sm"
+                  :label="t('Storage.rename.field')"
+                  :hint="t('Storage.rename.hint', { default: defaultLabelOf(selectedPlace) })"
+                  @keydown.esc.prevent="cancelRename"
+                />
+                <DButton type="submit" intent="primary" size="sm">{{ t('Storage.rename.done') }}</DButton>
+                <DButton size="sm" @click="cancelRename">{{ t('common:Action.cancel') }}</DButton>
+              </form>
+              <div v-else class="head__title">
+                <h1 class="head__name">{{ labelOf(selectedPlace) }}</h1>
+                <DButton
+                  class="head__renameButton"
+                  intent="quiet"
+                  size="sm"
+                  :title="t('Storage.rename.action')"
+                  :aria-label="t('Storage.rename.action')"
+                  @click="startRename"
+                >
+                  <DIcon name="edit" size="sm" />
+                </DButton>
+              </div>
               <p class="head__desc">
                 <DIcon :name="iconOf(selectedPlace)" size="xs" />
-                {{ kindOf(selectedPlace) }}
+                {{ hintOf(selectedPlace) }}
                 <template v-if="!busy">
                   · {{ t('Storage.entries', { count: (entriesByPlace[key(selectedPlace)] ?? []).length }) }}
                 </template>
@@ -937,6 +962,19 @@ watch(() => repoManager, loadPlaces)
 
 .head__back {
   margin-left: -8px;
+}
+
+.head__title {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.head__rename {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
 }
 
 .head__name {

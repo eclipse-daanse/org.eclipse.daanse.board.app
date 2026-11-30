@@ -45,8 +45,11 @@ export interface RepositoryRegistryI {
     isViewForRepoType(type:string):boolean;
 }
 export interface Repository{
+    /** Identifies the place in code and configuration. Not for showing. */
     readonly name:string;
     readonly uri:URL;
+    /** What the deployment calls the place, if it named it. */
+    readonly label?:string;
     init(uri: URL, name: string, options?: any): unknown
     getEntityByUri(uri: URL): Promise<Entity | null>;
     findAll(): Promise<Entity[]>;

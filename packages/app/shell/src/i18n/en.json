@@ -240,6 +240,22 @@
       "title": "States",
       "emptyWritable": "Store the workspace you have open below, to come back to it later.",
       "emptyReadOnly": "This place holds no state that can be opened."
+    },
+    "label": {
+      "local": "This browser",
+      "git": "Git repository",
+      "folder": "Folder “{{name}}”",
+      "rest": "Server"
+    },
+    "hint": {
+      "local": "only on this device, in this browser",
+      "folder": "on this computer"
+    },
+    "rename": {
+      "action": "Rename",
+      "field": "Name of the place",
+      "hint": "Leave empty for “{{default}}”. Applies to this browser only.",
+      "done": "Apply"
     }
   },
   "Editor": {
@@ -588,7 +604,8 @@
     },
     "rename": "Change the name",
     "keepIn": "Save into \"{{name}}\"",
-    "keepSomewhere": "Not stored anywhere yet — pick a place"
+    "keepSomewhere": "Not stored anywhere yet — pick a place",
+    "keepInPlace": "Save into \"{{name}}\" — {{place}}"
   },
   "NewWidget": {
     "title": "A widget on \"{{source}}\"",

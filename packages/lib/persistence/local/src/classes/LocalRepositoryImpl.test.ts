@@ -56,4 +56,38 @@ describe('LocalRepositoryImpl', () => {
 
     await expect(repository().findByName('theme')).resolves.toEqual([])
   })
+
+  it('findAll passes over the labels people gave places (#1452)', async () => {
+    localStorage.setItem('daanse.board.placeLabels', JSON.stringify({ 'file:///': 'Mein Laptop' }))
+
+    await expect(repository().findAll()).resolves.toEqual([])
+  })
+})
+
+/*
+ * A place's label comes with its entry in config.json, beside name and url
+ * (#1452). Configurations written before there were labels have none; the
+ * place then has no label of its own and the app shows a default for its kind.
+ */
+describe('the label of a place', () => {
+  it('is taken from the configuration entry, trimmed', () => {
+    const repo = new LocalRepositoryImpl()
+    repo.init(new URL('file://localhost'), 'BrowserFileRepo', { name: 'BrowserFileRepo', url: 'file://localhost', label: '  Team-Ablage ' })
+
+    expect(repo.label).toBe('Team-Ablage')
+    expect(repo.name).toBe('BrowserFileRepo')
+  })
+
+  it('is absent for an entry written before there were labels, or with an empty one', () => {
+    const old = new LocalRepositoryImpl()
+    old.init(new URL('file://localhost'), 'BrowserFileRepo', { name: 'BrowserFileRepo', url: 'file://localhost' })
+    const empty = new LocalRepositoryImpl()
+    empty.init(new URL('file://localhost'), 'BrowserFileRepo', { label: '  ' })
+    const bare = new LocalRepositoryImpl()
+    bare.init(new URL('file://localhost'), 'BrowserFileRepo')
+
+    expect(old.label).toBeUndefined()
+    expect(empty.label).toBeUndefined()
+    expect(bare.label).toBeUndefined()
+  })
 })

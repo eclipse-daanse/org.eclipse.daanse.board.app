@@ -52,7 +52,7 @@ export default class FileSystemRepositoryImpl extends BaseRepository implements 
   private directory?: FileSystemDirectoryHandle
 
   init(url: URL, name: string, options?: { handle?: FileSystemDirectoryHandle }) {
-    super.init(url, name)
+    super.init(url, name, options)
     if (options?.handle) this.directory = options.handle
   }
 

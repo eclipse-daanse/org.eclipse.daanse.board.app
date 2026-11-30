@@ -34,7 +34,7 @@ export default class RestRepositoryImpl extends BaseRepository implements Writab
       findEndpointPath: ':id',
       syncEndpointPath: ''
     }) {
-    super.init(url, name)
+    super.init(url, name, settings)
 
     this.updateEndpointPath = settings.updateEndpointPath || ':id'
     this.deleteEndpointPath = settings.deleteEndpointPath || ':id'
