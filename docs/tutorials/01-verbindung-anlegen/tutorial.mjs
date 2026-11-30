@@ -118,15 +118,16 @@ Die App wechselt zu **Verbindungen & Daten** und öffnet den Dialog
 - **Basisadresse**: \`${BASE_URL}\`
 
 Die App prüft die Adresse, sobald du sie eingegeben hast. Sie meldet
-**Server antwortet (404)**: Die Basisadresse selbst liefert keine Daten. Das
-ist bei vielen Diensten so; die Daten liegen auf Pfaden darunter.`,
+**Server erreichbar**. Darunter steht, dass die Basisadresse selbst keine
+Daten liefert (HTTP 404). Das ist bei vielen Diensten so; die Daten liegen
+auf Pfaden darunter.`,
       async run({ page, t }) {
         const dialog = page.getByRole('dialog')
         const name = dialog.getByLabel(t('Editor.name'))
         const address = dialog.getByLabel(t('connectionRest:Fields.url'))
         await name.fill(CONNECTION)
         await address.fill(BASE_URL)
-        const reach = dialog.getByText(t('connectionRest:Reach.answers', { status: 404 }), { exact: true })
+        const reach = dialog.getByText(t('connectionRest:Reach.answers'), { exact: true })
         await reach.waitFor()
         return [name, address, reach]
       },
@@ -134,7 +135,7 @@ ist bei vielen Diensten so; die Daten liegen auf Pfaden darunter.`,
         const dialog = page.getByRole('dialog')
         await expect(dialog.getByLabel(t('Editor.name'))).toHaveValue(CONNECTION)
         await expect(dialog.getByLabel(t('connectionRest:Fields.url'))).toHaveValue(BASE_URL)
-        await expect(dialog.getByText(t('connectionRest:Reach.answersWhy'), { exact: true })).toBeVisible()
+        await expect(dialog.getByText(t('connectionRest:Reach.answersWhy', { status: 404 }), { exact: true })).toBeVisible()
       },
     },
     {
@@ -142,18 +143,21 @@ ist bei vielen Diensten so; die Daten liegen auf Pfaden darunter.`,
       alt: 'Die neue Verbindung öffnet sich auf ihrer Vorschau',
       text: `Klicke auf **Anlegen**.
 Die Verbindung steht jetzt links im Baum. Rechts öffnet sie sich auf der
-**Vorschau**: Hier fragst du einen Pfad unter der Basisadresse ab. Zuerst
-zeigt sie, was die Basisadresse selbst antwortet: wieder 404, mit der
-Fehlermeldung des Dienstes.`,
+**Vorschau**: Hier fragst du einen Pfad unter der Basisadresse ab. Noch
+fragt sie nichts ab. Sie sagt, was zu tun ist, und zeigt ein Beispiel.`,
       async run({ page, t }) {
         await page.getByRole('dialog').getByRole('button', { name: t('Wizard.create'), exact: true }).click()
         const path = page.locator('.data-page__detail').getByLabel(t('connectionRest:Preview.path'), { exact: true })
         await path.waitFor()
-        return [page.locator('.tree').getByText(CONNECTION, { exact: true }), path]
+        return [page.locator('.tree').getByText(CONNECTION, { exact: true }), path, page.locator('.data-page__detail [data-empty]')]
       },
       async check({ page, t, expect }) {
+        const detail = page.locator('.data-page__detail')
         await expect(page.getByRole('dialog')).toHaveCount(0)
-        await expect(page.locator('.data-page__detail').getByText(t('connectionRest:Reach.answers', { status: 404 }), { exact: true })).toBeVisible()
+        await expect(detail.getByText(t('connectionRest:Preview.start', { action: t('connectionRest:Preview.read') }), { exact: true })).toBeVisible()
+        await expect(detail.getByText(t('connectionRest:Reach.answers'), { exact: true })).toHaveCount(0)
+        await expect(detail.locator('.vjs-tree, pre')).toHaveCount(0)
+        await expect(detail.getByLabel(t('connectionRest:Preview.path'), { exact: true })).toHaveValue('')
         await expect(page.locator('.tree').getByText(CONNECTION, { exact: true })).toBeVisible()
         await expect(page.getByRole('tab', { name: t('Data.preview'), exact: true })).toHaveAttribute('aria-selected', 'true')
       },

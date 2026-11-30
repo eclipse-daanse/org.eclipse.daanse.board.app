@@ -61,7 +61,8 @@ Tutorial 01. Klicke auf **Öffnen**.`,
       alt: 'Die Vorschau der Verbindung Open-Meteo',
       text: `Klicke links in der Leiste auf **Verbindungen & Daten** und im Baum auf
 **${CONNECTION}**. Die Verbindung öffnet sich auf ihrer **Vorschau**, wie am
-Ende von Tutorial 01.`,
+Ende von Tutorial 01. Das Feld **Pfad** ist leer: Die App merkt sich einen
+Pfad nur bis zum Neuladen der Seite.`,
       async run({ page, t }) {
         await page.getByTitle(t('Rail.data'), { exact: true }).click()
         await page.locator('.tree').getByText(CONNECTION, { exact: true }).click()
@@ -71,6 +72,8 @@ Ende von Tutorial 01.`,
       },
       async check({ page, t, expect }) {
         await expect(page.getByRole('tab', { name: t('Data.preview'), exact: true })).toHaveAttribute('aria-selected', 'true')
+        await expect(detail(page).getByLabel(t('connectionRest:Preview.path'), { exact: true })).toHaveValue('')
+        await expect(detail(page).locator('[data-empty]')).toBeVisible()
       },
     },
     {

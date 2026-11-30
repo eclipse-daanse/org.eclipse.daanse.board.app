@@ -28,7 +28,8 @@ immer aus einer Datenquelle, nie direkt aus einer Verbindung.
 
 2. Klicke links in der Leiste auf **Verbindungen & Daten** und im Baum auf
    **Open-Meteo**. Die Verbindung öffnet sich auf ihrer **Vorschau**, wie am
-   Ende von Tutorial 01.
+   Ende von Tutorial 01. Das Feld **Pfad** ist leer: Die App merkt sich einen
+   Pfad nur bis zum Neuladen der Seite.
 
    ![Die Vorschau der Verbindung Open-Meteo](images/02-verbindung-vorschau.png)
 
@@ -95,9 +96,9 @@ Vorhersage von Open-Meteo. Sie gibt die ganze Antwort weiter. Die Werte
 
 Beim Schreiben aufgefallen. Jeder Punkt hat ein Ticket.
 
-- Schritt 2: Die Vorschau der Verbindung merkt sich den Pfad aus Tutorial
-  01 nicht. Sie fragt wieder die Basisadresse ab und zeigt deren
-  Fehlerantwort. [#1161](https://github.com/eclipse-daanse/org.eclipse.daanse.board.app/issues/1161)
+- Schritt 2: Die Vorschau merkt sich den Pfad nur bis zum Neuladen. Nach
+  dem Öffnen des Boards ist das Feld **Pfad** wieder leer, und der Pfad aus
+  Tutorial 01 ist weg. [#1161](https://github.com/eclipse-daanse/org.eclipse.daanse.board.app/issues/1161)
 - Schritt 3: Die Parameter werden als URL-Syntax eingetippt
   (`?`, `&`, Prozent-Kodierung). Der Abstand zum Neuladen ist in
   Millisekunden. [#1456](https://github.com/eclipse-daanse/org.eclipse.daanse.board.app/issues/1456)
@@ -106,6 +107,7 @@ Beim Schreiben aufgefallen. Jeder Punkt hat ein Ticket.
   dunklen Theme nicht lesbar. [#1454](https://github.com/eclipse-daanse/org.eclipse.daanse.board.app/issues/1454)
 
 Erledigt seit der ersten Fassung dieses Tutorials: #1448, #1449, #1457.
+Die Vorschau fragt beim Öffnen nicht mehr die Basisadresse ab (#1161).
 Neu: **Datenquelle daraus anlegen** in der Vorschau der Verbindung (#1161)
 übernimmt Verbindung und Pfad; der Weg über **Datenquelle anlegen** und die
 Typenliste entfällt.

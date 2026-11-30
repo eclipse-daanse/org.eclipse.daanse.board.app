@@ -50,16 +50,16 @@ dieser Verbindung. Sie legst du in
    - **Basisadresse**: `https://api.open-meteo.com/v1/`
 
    Die App prüft die Adresse, sobald du sie eingegeben hast. Sie meldet
-   **Server antwortet (404)**: Die Basisadresse selbst liefert keine Daten. Das
-   ist bei vielen Diensten so; die Daten liegen auf Pfaden darunter.
+   **Server erreichbar**. Darunter steht, dass die Basisadresse selbst keine
+   Daten liefert (HTTP 404). Das ist bei vielen Diensten so; die Daten liegen
+   auf Pfaden darunter.
 
    ![Name und Basisadresse, darunter die Prüfung](images/05-basisadresse.png)
 
 6. Klicke auf **Anlegen**.
    Die Verbindung steht jetzt links im Baum. Rechts öffnet sie sich auf der
-   **Vorschau**: Hier fragst du einen Pfad unter der Basisadresse ab. Zuerst
-   zeigt sie, was die Basisadresse selbst antwortet: wieder 404, mit der
-   Fehlermeldung des Dienstes.
+   **Vorschau**: Hier fragst du einen Pfad unter der Basisadresse ab. Noch
+   fragt sie nichts ab. Sie sagt, was zu tun ist, und zeigt ein Beispiel.
 
    ![Die neue Verbindung öffnet sich auf ihrer Vorschau](images/06-vorschau.png)
 
@@ -87,14 +87,16 @@ Browser** ab.
 
 Beim Schreiben aufgefallen. Jeder Punkt hat ein Ticket.
 
-- Schritt 6: Die Vorschau fragt beim Öffnen sofort die Basisadresse ab und
-  zeigt deren Fehlerantwort (`"reason": "Not Found"`) als ersten Eindruck.
-  Das Feld **Pfad** zeigt als grauen Platzhalter einen Open-Meteo-Pfad; er
-  sieht aus wie ein vorbelegter Wert.
+- Schritt 6: Das Beispiel in der leeren Vorschau ist für jede Verbindung
+  `users?limit=10`. Bei Open-Meteo führt es zu einem Fehler. Die
+  Schaltfläche **Datenquelle daraus anlegen** ist schon vor dem ersten
+  Abruf aktiv und hervorgehoben.
   [#1161](https://github.com/eclipse-daanse/org.eclipse.daanse.board.app/issues/1161)
 
 Erledigt seit der ersten Fassung dieses Tutorials: #1447, #1448, #1449,
-#1450, #1451, #1452, #1455, #1457, #1468.
+#1450, #1451, #1452, #1455, #1457, #1468. Aus #1161: Die Vorschau fragt
+beim Öffnen nicht mehr die Basisadresse ab, und das Feld **Pfad** hat
+keinen Platzhalter mehr, der wie ein Wert aussieht.
 
 ## Weiter
 
