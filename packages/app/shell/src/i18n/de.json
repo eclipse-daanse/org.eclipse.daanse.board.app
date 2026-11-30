@@ -6,7 +6,8 @@
     "data": "Verbindungen & Daten",
     "dataDesc": "Woher die Zahlen kommen, und was darauf liest.",
     "pages": "Seiten",
-    "pagesDesc": "Die Seiten dieses Boards: anlegen, öffnen, ordnen."
+    "pagesDesc": "Die Seiten dieses Boards: anlegen, öffnen, ordnen.",
+    "home": "Zur Startseite"
   },
   "Header": {
     "brand": "Daanse Board",
@@ -155,7 +156,7 @@
       "widgets_one": "{{count}} Widget",
       "widgets_other": "{{count}} Widgets",
       "action": "Öffnen",
-      "note": "Ein Arbeitsstand hält genau ein Board. Ein anderes bekommst du, indem du im Speicher einen anderen Stand öffnest; die Seiten dieses Boards liegen im Bereich „Seiten“.",
+      "note": "Ein Arbeitsstand hält genau ein Board. Ein neues Board ersetzt das offene; was gespeichert ist, bleibt im Speicher. Die Seiten dieses Boards liegen im Bereich „Seiten“.",
       "connections": "{{count}} Verbindungen",
       "datasources": "{{count}} Quellen"
     },
@@ -168,7 +169,10 @@
       "noPlace": "Dieser Browser bietet keinen beschreibbaren Ort an. Das Board wird angelegt, aber noch nirgends abgelegt — beim Speichern wirst du gefragt, wohin.",
       "connectFolder": "Ordner auf diesem Rechner verbinden …",
       "folderFailed": "Der Ordner ließ sich nicht verbinden: {{reason}}",
-      "notStored": "Das Board wurde angelegt, aber nicht gespeichert: {{reason}}. Mit „Speichern“ wird nach einem Ort gefragt."
+      "notStored": "Das Board wurde angelegt, aber nicht gespeichert: {{reason}}. Mit „Speichern“ wird nach einem Ort gefragt.",
+      "action": "Neues Board",
+      "unsaved": "„{{name}}“ hat Änderungen, die nicht gespeichert sind. Das neue Board ersetzt es.",
+      "discard": "Verwerfen"
     }
   },
   "Storage": {

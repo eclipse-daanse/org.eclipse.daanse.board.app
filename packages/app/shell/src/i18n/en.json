@@ -6,7 +6,8 @@
     "data": "Connections & data",
     "dataDesc": "Where the figures come from, and what reads on them.",
     "pages": "Pages",
-    "pagesDesc": "The pages of this board: add, open, order."
+    "pagesDesc": "The pages of this board: add, open, order.",
+    "home": "To the start page"
   },
   "Header": {
     "brand": "Daanse Board",
@@ -155,7 +156,7 @@
       "widgets_one": "{{count}} widget",
       "widgets_other": "{{count}} widgets",
       "action": "Open",
-      "note": "A workspace holds exactly one board. To get another one, open a different workspace from storage; the pages of this board are in the “Pages” area.",
+      "note": "A workspace holds exactly one board. A new board replaces the open one; what is stored stays in storage. The pages of this board are in the “Pages” area.",
       "connections": "{{count}} connections",
       "datasources": "{{count}} sources"
     },
@@ -168,7 +169,10 @@
       "noPlace": "This browser offers no place that can be written to. The board is made all the same, but kept nowhere yet — saving it will ask where.",
       "connectFolder": "Connect a folder on this machine …",
       "folderFailed": "The folder could not be connected: {{reason}}",
-      "notStored": "The board was made, but not stored: {{reason}}. Save will ask where it belongs."
+      "notStored": "The board was made, but not stored: {{reason}}. Save will ask where it belongs.",
+      "action": "New board",
+      "unsaved": "“{{name}}” has changes that are not saved. The new board replaces it.",
+      "discard": "Discard"
     }
   },
   "Storage": {

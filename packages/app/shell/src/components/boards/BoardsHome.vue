@@ -28,10 +28,10 @@ import { DButton, DIcon } from 'org.eclipse.daanse.board.app.ui.vue.controls'
 import BoardFloorplan from './BoardFloorplan.vue'
 import WorkspaceStorage from './WorkspaceStorage.vue'
 import NewBoardDialog from './NewBoardDialog.vue'
-import { reportStoreFailure } from '@/composables/useStoreBoard'
+import { reportStoreFailure, useStoreBoard } from '@/composables/useStoreBoard'
 import { useWorkspaceFile, useWorkspaceOrigin } from '@/composables/useWorkspaceFile'
 import { useLastOpenedState } from '@/composables/useLastOpenedState'
-import { useUnsavedChanges } from '@/composables/unsavedChanges'
+import { useUnsavedChanges, useUnsavedState } from '@/composables/unsavedChanges'
 import { summarizePage, type PageSummary } from '@/composables/pageSummary'
 import { useBoardUsage } from '@/composables/useBoardUsage'
 import {
@@ -61,7 +61,7 @@ const { t } = useTranslation('shell')
 const { byUsage } = useBoardUsage()
 
 const workspace = inject<Workspace>(WORKSPACE)!
-const { save, storeAs } = useWorkspaceFile()
+const { save, storeAs, startEmpty } = useWorkspaceFile()
 const origin = useWorkspaceOrigin()
 const { remember: rememberOpened } = useLastOpenedState()
 
@@ -155,6 +155,44 @@ function openBoard() {
 /** Asked before anything is made: what it is called, and where it lives. */
 const naming = ref(false)
 
+/*
+ * A new board while one is open (#1435).
+ *
+ * It replaces the open one - a workspace holds one board - so work on it
+ * that is not stored is asked about first: stored, dropped, or the new
+ * board not made after all. Only the question comes first; nothing is
+ * replaced until the new board is named, so cancelling the name keeps
+ * everything as it was.
+ */
+const unsaved = useUnsavedState()
+const confirmingNew = ref(false)
+const { store } = useStoreBoard()
+
+function startNewBoard() {
+  if (board.value && unsaved.value) {
+    confirmingNew.value = true
+    return
+  }
+  naming.value = true
+}
+
+/*
+ * Stored where it came from. A board with no place yet - or one that
+ * cannot be reached - is asked about in the storage dialog, as the
+ * topbar's save does; the new board is made once the old one is kept,
+ * and otherwise asked for again.
+ */
+async function storeThenNew() {
+  confirmingNew.value = false
+  await store()
+  if (!unsaved.value) naming.value = true
+}
+
+function discardThenNew() {
+  confirmingNew.value = false
+  naming.value = true
+}
+
 /**
  * A board, empty, opened on its overview.
  *
@@ -165,8 +203,9 @@ const naming = ref(false)
  * overview says what to do first.
  *
  * Made here rather than by registering a page, which was the only other
- * way one came into being. Where a board is already open it is the one
- * named; this dialog is offered only where none is.
+ * way one came into being. Where a board is already open, the new one
+ * replaces it with an empty state of its own - its connections, sources
+ * and variables stay with the old one (#1435).
  *
  * It is written to its place at once. That write is what gives it an
  * origin, and the origin is what makes every later save a write rather
@@ -174,12 +213,14 @@ const naming = ref(false)
  * offers none, and the board is made unstored.
  */
 async function createBoard(name: string, place?: Repository) {
-  if (!workspace.board) {
+  if (workspace.board) {
+    startEmpty(name)
+  } else {
     const made = new BoardImpl()
     made.id = uuidv4()
     workspace.board = made
   }
-  workspace.board.name = name
+  workspace.board!.name = name
 
   if (place) {
     try {
@@ -290,7 +331,20 @@ function openRestored() {
 
     <!-- The board this workspace holds: one, so one card rather than a grid -->
     <div v-else-if="view === 'recent'" class="single">
-      <h2 class="single__heading">{{ t('Boards.open.heading') }}</h2>
+      <div class="single__bar">
+        <h2 class="single__heading">{{ t('Boards.open.heading') }}</h2>
+        <DButton size="sm" @click="startNewBoard">{{ t('Boards.new.action') }}</DButton>
+      </div>
+
+      <!-- Asked before the open board is replaced, never after. -->
+      <div v-if="confirmingNew" class="confirm" role="alert">
+        <span>{{ t('Boards.new.unsaved', { name: board?.name || t('Boards.open.fallbackName') }) }}</span>
+        <div class="confirm__actions">
+          <DButton size="sm" intent="primary" @click="storeThenNew">{{ t('common:Action.save') }}</DButton>
+          <DButton size="sm" intent="danger" @click="discardThenNew">{{ t('Boards.new.discard') }}</DButton>
+          <DButton size="sm" @click="confirmingNew = false">{{ t('common:Action.cancel') }}</DButton>
+        </div>
+      </div>
       <article
         class="single__card"
         tabindex="0"
@@ -342,6 +396,33 @@ function openRestored() {
     content it shows. */
   padding: 16px;
   max-width: 640px;
+}
+
+.single__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 10px 12px;
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  color: var(--color-fg);
+  background-color: color-mix(in srgb, var(--color-warn) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-warn) 40%, transparent);
+  border-radius: var(--radius-sm);
+}
+
+.confirm__actions {
+  display: flex;
+  gap: 8px;
 }
 
 .single__heading {

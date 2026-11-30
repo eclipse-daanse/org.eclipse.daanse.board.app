@@ -37,6 +37,7 @@ import {
   type Workspace,
   EventMappingImpl,
   BoardImpl,
+  WorkspaceImpl,
   liftTypedWeatherRegions,
   completeWeather,
   completeLighting,
@@ -350,6 +351,25 @@ export function useWorkspaceFile() {
   }
 
   /**
+   * Replaces what is open with a new, empty board (#1435).
+   *
+   * A workspace holds one board, and the connections, sources, variables
+   * and events beside it belong to that board's state. A new board is a
+   * new state, so it is opened the way a stored one is - through apply,
+   * from an empty workspace - and nothing of the one before comes along.
+   * What was stored of that one stays where it was stored.
+   *
+   * It has no origin until it is stored somewhere.
+   */
+  function startEmpty(name: string): string | undefined {
+    const fresh = new WorkspaceImpl()
+    fresh.board = boardFor(name)
+    apply(fresh)
+    origin.value = undefined
+    return workspace.board?.id as string | undefined
+  }
+
+  /**
    * Writes the workspace back over the state it came from.
    *
    * The origin is where that is - kept with the workspace rather than
@@ -435,5 +455,5 @@ export function useWorkspaceFile() {
     )
   }
 
-  return { save, load, saveInPlace, storeAs, writablePlaces }
+  return { save, load, startEmpty, saveInPlace, storeAs, writablePlaces }
 }
