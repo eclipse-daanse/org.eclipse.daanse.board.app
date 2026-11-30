@@ -22,7 +22,16 @@ import ConnectionEditor from '../ConnectionEditor.vue'
 
 const Preview = defineComponent({
   props: { itemId: { type: String, required: true } },
-  setup: (props) => () => h('div', { class: 'catalogue' }, props.itemId),
+  emits: ['createDatasource'],
+  setup: (props, { emit }) => () =>
+    h(
+      'div',
+      {
+        class: 'catalogue',
+        onClick: () => emit('createDatasource', { type: 'rest', config: { resourceUrl: 'forecast' } }),
+      },
+      props.itemId,
+    ),
 })
 
 const Settings = defineComponent({
@@ -71,6 +80,17 @@ describe('ConnectionEditor', () => {
     expect(wrapper.find('.catalogue').text()).toBe('c1')
     /* The other half is not rendered beside it - they are two visits. */
     expect(wrapper.find('.settings-form').exists()).toBe(false)
+  })
+
+  it('carries a data source the preview proposes up, on this connection (#1161)', async () => {
+    const { wrapper } = setUp(true, 'preview')
+    await flushPromises()
+
+    await wrapper.find('.catalogue').trigger('click')
+
+    expect(wrapper.emitted('createDatasource')).toEqual([
+      [{ type: 'rest', config: { resourceUrl: 'forecast' }, connection: 'c1' }],
+    ])
   })
 
   it('shows the settings when that is the view, preview or not', async () => {

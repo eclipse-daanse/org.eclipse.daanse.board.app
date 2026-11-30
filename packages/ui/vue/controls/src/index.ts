@@ -49,6 +49,7 @@ import DFloatingWindow from './DFloatingWindow.vue'
 import DIcon from './DIcon.vue'
 import DIconPicker from './DIconPicker.vue'
 import DInput from './DInput.vue'
+import DJsonTree from './DJsonTree.vue'
 import DModal from './DModal.vue'
 import DRadioGroup from './DRadioGroup.vue'
 import DSelect from './DSelect.vue'
@@ -70,6 +71,7 @@ export {
   DIcon,
   DIconPicker,
   DInput,
+  DJsonTree,
   DModal,
   DRadioGroup,
   DSelect,
@@ -93,6 +95,7 @@ export const CONTROLS = {
   DIcon,
   DIconPicker,
   DInput,
+  DJsonTree,
   DModal,
   DRadioGroup,
   DSelect,

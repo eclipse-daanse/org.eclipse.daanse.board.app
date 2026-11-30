@@ -52,6 +52,14 @@ describe('the rest connection type', () => {
     expect(held.registered.get(create!.description!)).toBeTruthy()
   })
 
+  it('offers a preview, so a rest connection opens on what it answers (#1161)', () => {
+    activate({ services: held.services } as never)
+
+    const preview = held.types.get('rest')?.Preview as symbol | undefined
+    expect(preview).toBeDefined()
+    expect(held.registered.get(preview!.description!)).toBeTruthy()
+  })
+
   it('registers a component for every identifier it declares', () => {
     activate({ services: held.services } as never)
 

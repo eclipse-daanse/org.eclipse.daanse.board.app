@@ -27,9 +27,19 @@ import type { Reach } from './reachability'
 const props = defineProps<{
   /** The finding; 'checking' while one is under way, nothing before the first. */
   reach?: Reach | 'checking'
+  /**
+   * What was asked: the base address of a connection, where a status other
+   * than 2xx is normal, or a path below it, where it is what the path
+   * answers.
+   */
+  subject?: 'address' | 'path'
 }>()
 
 const { t } = useTranslation('connectionRest')
+
+/* Picked by subject, so named here for the checker.
+  i18n-keys: connectionRest:Reach.* */
+const path = computed(() => props.subject === 'path')
 
 const shown = computed(() => {
   const reach = props.reach
@@ -37,13 +47,17 @@ const shown = computed(() => {
   if (reach === 'checking') return { kind: 'checking', tone: 'color-dim', text: t('Reach.checking') }
   switch (reach.kind) {
     case 'ok':
-      return { kind: reach.kind, tone: 'color-ok', text: t('Reach.ok', { status: reach.status }) }
+      return {
+        kind: reach.kind,
+        tone: 'color-ok',
+        text: t(path.value ? 'Reach.pathOk' : 'Reach.ok', { status: reach.status }),
+      }
     case 'answers':
       return {
         kind: reach.kind,
         tone: 'color-info',
-        text: t('Reach.answers', { status: reach.status }),
-        why: t('Reach.answersWhy'),
+        text: t(path.value ? 'Reach.pathAnswers' : 'Reach.answers', { status: reach.status }),
+        why: t(path.value ? 'Reach.pathAnswersWhy' : 'Reach.answersWhy'),
       }
     case 'cors':
       return { kind: reach.kind, tone: 'color-warn', text: t('Reach.cors'), why: t('Reach.corsWhy') }

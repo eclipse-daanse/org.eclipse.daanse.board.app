@@ -25,10 +25,9 @@ Contributors:
 
 <script setup lang="ts">
 import { useTemporaryStore, useTranslation } from 'org.eclipse.daanse.board.app.ui.vue.composables';
-import { computed, onBeforeUnmount, ref, shallowRef, watch, type Ref } from 'vue';
+import { DJsonTree } from 'org.eclipse.daanse.board.app.ui.vue.controls';
+import { computed, ref, shallowRef, watch } from 'vue';
 import { isEmptyAnswer } from './answerState';
-import VueJsonPretty from 'vue-json-pretty';
-import 'vue-json-pretty/lib/styles.css';
 
 const props = defineProps<{ dataSource: any }>();
 
@@ -132,68 +131,6 @@ const empty = computed(
   () => asked.value && !failed.value && isEmptyAnswer(originalData.value),
 );
 
-/*
- * How tall a tree may draw itself.
- *
- * Virtual scrolling needs a number, not a stretched box: it draws the
- * rows that fit in that many pixels and no others. Measured from the
- * pane it sits in, so the two halves keep following the window.
- */
-const leftPane = ref<HTMLElement | undefined>();
-const rightPane = ref<HTMLElement | undefined>();
-const leftHeight = ref(360);
-const rightHeight = ref(360);
-
-/** What is left of a pane once its own padding is taken off. */
-function roomIn(pane: HTMLElement): number {
-  const box = getComputedStyle(pane);
-  const padding = parseFloat(box.paddingTop || '0') + parseFloat(box.paddingBottom || '0');
-  return Math.max(120, pane.clientHeight - padding);
-}
-
-/*
- * Measured when the pane appears, not when this component mounts.
- *
- * Both panes stand behind a v-if on the store, and the store is built in
- * a mounted hook - so at mount time neither element exists. Measuring
- * there read nothing and observed nothing, and both trees kept the
- * height they had started with: 360 pixels of a window several times
- * that, which is why a JSON answer was drawn in the top third of its
- * pane and the rest stayed empty.
- */
-const stops: Array<() => void> = [];
-
-function followHeight(pane: Ref<HTMLElement | undefined>, height: Ref<number>) {
-  let watched: HTMLElement | undefined;
-  const observer =
-    typeof ResizeObserver === 'undefined'
-      ? undefined
-      : new ResizeObserver(() => {
-          if (watched) height.value = roomIn(watched);
-        });
-
-  const stop = watch(
-    pane,
-    (element) => {
-      if (watched) observer?.unobserve(watched);
-      watched = element;
-      if (!element) return;
-      height.value = roomIn(element);
-      observer?.observe(element);
-    },
-    { immediate: true, flush: 'post' },
-  );
-
-  stops.push(() => {
-    stop();
-    observer?.disconnect();
-  });
-}
-
-followHeight(leftPane, leftHeight);
-followHeight(rightPane, rightHeight);
-
-onBeforeUnmount(() => stops.forEach((stop) => stop()));
 </script>
 
 <template>
@@ -210,15 +147,14 @@ onBeforeUnmount(() => stops.forEach((stop) => stop()));
       that renders every node of every record hands the browser tens of
       thousands of them before anyone has looked at one.
     -->
-    <div ref="leftPane" class="row-span-4 col-span-1 overflow-hidden border border-gray-200 rounded-lg p-4">
-      <VueJsonPretty :data="originalData" v-model:selectedValue="props.dataSource.config.selectedJSONValue"
-        showSelectController highlightSelectedNode collapsedOnClickBrackets selectableType="single" editable
-        :deep="2" virtual :height="leftHeight" />
+    <div class="row-span-4 col-span-1 overflow-hidden border border-gray-200 rounded-lg p-4">
+      <DJsonTree :data="originalData" v-model:selectedValue="props.dataSource.config.selectedJSONValue"
+        showSelectController highlightSelectedNode collapsedOnClickBrackets selectableType="single" editable />
     </div>
     <div v-if="!data" class="row-span-4 col-span-1 overflow-auto bg-gray-300 border border-gray-200 rounded-lg p-4">
     </div>
-    <div v-else ref="rightPane" class="row-span-4 col-span-1 overflow-hidden border border-gray-200 rounded-lg p-4">
-      <VueJsonPretty :data="data" :deep="2" virtual :height="rightHeight" />
+    <div v-else class="row-span-4 col-span-1 overflow-hidden border border-gray-200 rounded-lg p-4">
+      <DJsonTree :data="data" />
     </div>
   </div>
 </template>

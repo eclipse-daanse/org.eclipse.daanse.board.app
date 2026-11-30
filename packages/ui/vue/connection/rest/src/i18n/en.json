@@ -23,7 +23,19 @@
     "corsWhy": "The server does not let pages from other addresses read its responses. A permission on the server (Access-Control-Allow-Origin) or a proxy helps.",
     "timeout": "No answer after {{seconds}} s",
     "unreachable": "Not reachable",
-    "unreachableWhy": "The server does not answer. Check the address and the network."
+    "unreachableWhy": "The server does not answer. Check the address and the network.",
+    "pathOk": "Answer received ({{status}})",
+    "pathAnswers": "Server answers with {{status}}",
+    "pathAnswersWhy": "The server has no data at this path. What it says instead is shown below."
+  },
+  "Preview": {
+    "path": "Path",
+    "pathHint": "Relative to the address of the connection: {{base}}",
+    "read": "Fetch",
+    "createDatasource": "Create data source from it",
+    "notLive": "The connection is not set up completely yet. Save its address in the settings first.",
+    "empty": "The answer is empty.",
+    "truncated": "Only the first {{count}} characters are shown."
   },
   "Placeholders": {
     "url": "https://api.example.com/v1/"

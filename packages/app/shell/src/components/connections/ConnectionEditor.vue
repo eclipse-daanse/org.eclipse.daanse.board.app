@@ -34,7 +34,22 @@ const props = withDefaults(
   { view: 'settings' },
 )
 
-const emit = defineEmits(['close'])
+/*
+ * `createDatasource` is a preview's: what it shows, asked to become a data
+ * source on this connection. The editor adds which connection that is and
+ * carries it up to the page that holds the dialog, as DatasourceEditor
+ * does for a catalogue hit (#1161).
+ */
+const emit = defineEmits<{
+  close: []
+  createDatasource: [
+    proposal: { connection: string; type?: string; name?: string; config?: Record<string, unknown> },
+  ]
+}>()
+
+function createDatasource(proposal: { type?: string; name?: string; config?: Record<string, unknown> }) {
+  emit('createDatasource', { ...proposal, connection: props.itemId })
+}
 const { t } = useTranslation('shell')
 
 const connectionProxy = ref({} as any)
@@ -146,7 +161,7 @@ const saveConnection = () => {
       address would only fail to answer. -->
     <template v-else>
       <div class="editor__preview">
-        <component :is="previewComponent" :item-id="itemId" />
+        <component :is="previewComponent" :item-id="itemId" @create-datasource="createDatasource" />
       </div>
     </template>
   </div>
