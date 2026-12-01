@@ -45,5 +45,14 @@
     "valueOf": "Wert von Parameter {{index}}",
     "remove": "Parameter entfernen",
     "add": "Parameter hinzufügen"
+  },
+  "Variables": {
+    "make": "Als Variable anlegen",
+    "makeOf": "{{name}} als Variable anlegen",
+    "makeAll": "Alle als Variablen anlegen",
+    "bound": "Variable",
+    "now": "aktuell: {{value}}",
+    "missing": "Auf dem Board gibt es keine Variable {{name}} - abgefragt wird ${{name}} selbst.",
+    "created": "Angelegt: {{names}}. Die Quelle fragt dieselbe Adresse ab wie zuvor. Die Variablen bleiben auf dem Board, auch wenn du die Änderung an der Quelle verwirfst."
   }
 }

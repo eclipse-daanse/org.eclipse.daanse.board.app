@@ -12,11 +12,24 @@ Contributors:
 -->
 <script setup lang="ts">
 import { DDurationInput, DInput, DSelect, DSwitch } from 'org.eclipse.daanse.board.app.ui.vue.controls'
-import { computed, ref, watch } from 'vue';
+import { computed, inject, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { debounce } from 'lodash';
-import { useTranslation } from 'org.eclipse.daanse.board.app.ui.vue.composables'
-import ParameterList from './ParameterList.vue'
+import { useEList, useTranslation } from 'org.eclipse.daanse.board.app.ui.vue.composables'
+import {
+    identifier as VARIABLE_REPOSITORY,
+    VARIABLE_CHANGED_EVENT,
+    type VariableRepository,
+} from 'org.eclipse.daanse.board.app.lib.api.variable'
+import { identifier as WORKSPACE, type Workspace } from 'org.eclipse.daanse.board.app.lib.model.workspace'
+import type { TinyEmitter } from 'tiny-emitter'
+/*
+ * The rule the store fills an address's variables in by, so the address
+ * shown is the one asked. Shared with the store's bundle, not copied.
+ */
+import { resolveResourceUrl } from 'org.eclipse.daanse.board.app.lib.datasource.rest'
+import ParameterList, { type BoundVariable } from './ParameterList.vue'
 import { joinResourceUrl, splitResourceUrl, type UrlParameter } from './resourceUrl'
+import { CONSTANT_VARIABLE_TYPE, makeVariables } from './parameterVariables'
 
 const { config, connections } = defineProps<{
     config: any;
@@ -55,7 +68,80 @@ const resourceUrl = computed(() => joinResourceUrl({ path: path.value, parameter
 
 const innerInterval = ref<number | null | undefined>(config.pollingInterval ?? 5000);
 
-const fullUrl = computed(() => connection.value ? `${base.value}${resourceUrl.value}` : '');
+/*
+ * The board's variables, for a parameter that is one (#1501).
+ *
+ * Which variables there are is the workspace's model, followed through
+ * EMF. What one holds is its running object's, and changes without the
+ * model changing; the bus is where a variable says so, as on the
+ * variables page.
+ */
+const repository = inject<VariableRepository | null>(VARIABLE_REPOSITORY, null);
+const workspace = inject<Workspace | null>(WORKSPACE, null);
+/* lib.core's TINY_EMITTER, by its id: the constant would bring lib.core in. */
+const eventBus = inject<TinyEmitter | null>(Symbol.for('TINY_EMITTER'), null);
+const variables = useEList(workspace ?? undefined, (w: Workspace) => w.variables);
+
+const valueTick = ref(0);
+const onValueChange = () => (valueTick.value += 1);
+/*
+ * A variable's settings changed says VariableUpdated; a value written to it
+ * - by a widget, a rule - says only VARIABLE_CHANGED_EVENT. Both are heard.
+ */
+const VALUE_EVENTS = ['VariableUpdated', VARIABLE_CHANGED_EVENT];
+onMounted(() => VALUE_EVENTS.forEach((event) => eventBus?.on(event, onValueChange)));
+onBeforeUnmount(() => VALUE_EVENTS.forEach((event) => eventBus?.off(event, onValueChange)));
+
+function valueOf(name: string): unknown {
+    void valueTick.value;
+    try {
+        return repository?.getVariable(name)?.value;
+    } catch {
+        /* A page-only variable read from outside its page refuses. */
+        return undefined;
+    }
+}
+
+function shown(value: unknown): string {
+    if (value === undefined || value === null) return '';
+    return typeof value === 'object' ? JSON.stringify(value) : String(value);
+}
+
+function variableOf(name: string): BoundVariable | undefined {
+    const held = variables.value.find((each: any) => each.name === name);
+    return held ? { uid: held.uid as string, value: shown(valueOf(name)) } : undefined;
+}
+
+/* The address as the source will ask it - its variables put in. */
+const resolve = (url: string) => resolveResourceUrl(url, valueOf);
+
+/* Only where the plain variable type is running is there one to make. */
+const canMakeVariables = computed(
+    () => !!repository && !!workspace && repository.getRegisteredVariableTypes().includes(CONSTANT_VARIABLE_TYPE),
+);
+
+/* What was made, said once - with where it stays when the change is not kept. */
+const created = ref<string[]>([]);
+const createdNames = computed(() => created.value.map((name) => '$' + name).join(', '));
+
+function makeVariablesOf(rows: number[]) {
+    if (!repository || !canMakeVariables.value) return;
+    const made = makeVariables(
+        repository,
+        parameters.value,
+        rows,
+        variables.value.map((each: any) => each.name as string),
+    );
+    if (!made.created.length) return;
+    valueTick.value += 1;
+    created.value = made.created;
+    parameters.value = made.parameters;
+}
+
+const makeOne = (index: number) => makeVariablesOf([index]);
+const makeAll = () => makeVariablesOf(parameters.value.map((_, index) => index));
+
+const fullUrl = computed(() => connection.value ? `${base.value}${resolve(resourceUrl.value)}` : '');
 const connectionsFiltered = computed(() => connections.filter((c: any) => c.type === 'rest'));
 
 /*
@@ -66,8 +152,14 @@ const connectionsFiltered = computed(() => connections.filter((c: any) => c.type
  */
 const updateResourceUrl = debounce((newUrl: string) => {
     if (config.resourceUrl !== newUrl) {
+        /*
+         * A different address answers differently, and the chosen part
+         * may not be in it. A value moved into a variable asks the same
+         * address, so the choice stands (#1501).
+         */
+        const same = resolve(config.resourceUrl ?? '') === resolve(newUrl);
         config.resourceUrl = newUrl;
-        config.selectedJSONValue = '';
+        if (!same) config.selectedJSONValue = '';
     }
 }, 700);
 
@@ -94,7 +186,12 @@ watch(resourceUrl, (newUrl) => updateResourceUrl(newUrl));
         value-key="uid" />
 
     <DInput v-model="path" :label="t('Fields.resourceUrl')" :hint="t('Hints.path')" />
-    <ParameterList v-model="parameters" :label="t('Parameters.label')" :hint="t('Parameters.hint')" />
+    <ParameterList v-model="parameters" :label="t('Parameters.label')" :hint="t('Parameters.hint')"
+        :can-make-variables="canMakeVariables" :variable-of="variableOf"
+        @make-variable="makeOne" @make-all-variables="makeAll" />
+    <p v-if="created.length" class="settings__created" role="status">
+        {{ t('Variables.created', { names: createdNames, count: created.length }) }}
+    </p>
     <p v-if="fullUrl" class="settings__requested">
         {{ t('Settings.requested') }}
         <code class="settings__url">{{ fullUrl }}</code>
@@ -114,6 +211,18 @@ watch(resourceUrl, (newUrl) => updateResourceUrl(newUrl));
     font-size: var(--text-xs);
     color: var(--color-dim);
     overflow-wrap: anywhere;
+}
+
+.settings__created {
+    margin: 0 0 7px;
+    padding: 6px 8px;
+    font-family: var(--font-sans);
+    font-size: var(--text-xs);
+    line-height: 1.4;
+    color: var(--color-fg);
+    background-color: var(--color-raised);
+    border-left: 2px solid var(--color-accent);
+    border-radius: var(--radius-xs);
 }
 
 .settings__url {

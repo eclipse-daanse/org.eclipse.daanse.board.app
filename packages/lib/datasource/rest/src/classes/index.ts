@@ -28,6 +28,7 @@ import helpers from 'org.eclipse.daanse.board.app.lib.utils.helpers'
 /* The configuration is the model's; see ../gen. */
 export type { IRestStoreConfiguration } from '../gen/IRestStoreConfiguration'
 import type { IRestStoreConfiguration } from '../gen/IRestStoreConfiguration'
+import { resolveResourceUrl } from '../resolveResourceUrl'
 
 /** What a read asked for, and what came back - see RestStore.describeLastRead. */
 export interface ReadReport {
@@ -58,6 +59,8 @@ function excerptOf(text: string): string {
 export class RestStore extends BaseDatasource {
   private connection: any
   private resourceUrl: ComputedStoreParameter | null = null
+  /* The address as configured, its `$variables` still in it. */
+  private resourceTemplate = ''
   private selectedJSONValue?: string
 
   @inject(CONNECTION_REPOSITORY)
@@ -68,7 +71,8 @@ export class RestStore extends BaseDatasource {
 
     this.connection = configuration.connection
 
-    this.resourceUrl = super.initVariable(configuration.resourceUrl ?? '')
+    this.resourceTemplate = configuration.resourceUrl ?? ''
+    this.resourceUrl = super.initVariable(this.resourceTemplate)
 
     this.selectedJSONValue = configuration.selectedJSONValue
     this.pollingInterval = configuration.pollingInterval ?? 5000
@@ -144,6 +148,25 @@ export class RestStore extends BaseDatasource {
     return `${typeof base === 'string' ? base : ''}${path}`
   }
 
+  /**
+   * The address with its variables put in, a parameter's value encoded as
+   * the settings encode one typed by hand (#1501) - see resolveResourceUrl.
+   */
+  private resolvedPath(): string {
+    const parameter = this.resourceUrl
+    if (!parameter) return ''
+    /*
+     * Read for what reading it does besides: the parameter follows the
+     * variables it names, so a changed one reads the source again. The
+     * same one read per request as before - no subscription is added.
+     */
+    void parameter.value
+    return resolveResourceUrl(this.resourceTemplate, (name) => {
+      const value = parameter.storage?.getVariable(name)?.value
+      return value === undefined ? undefined : value
+    })
+  }
+
   async getOriginalData() {
     // const connectionRepository = this.container.get(
     //   identifier,
@@ -151,7 +174,7 @@ export class RestStore extends BaseDatasource {
     if (!this.connectionRepository) {
       throw new Error('ConnectionRepository is not provided to Store Classes')
     }
-    const path = this.resourceUrl?.value || ''
+    const path = this.resolvedPath()
     let url = path
     try {
       const connection = this.connectionRepository.getConnection(
