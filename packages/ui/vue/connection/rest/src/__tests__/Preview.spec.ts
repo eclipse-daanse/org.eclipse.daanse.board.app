@@ -478,4 +478,16 @@ describe('REST connection preview', () => {
       expect(wrapper.emitted('createDatasource')).toBeUndefined()
     })
   })
+
+  /* A server that answers 3714 datastreams in one document (#1517). */
+  it('shows an excerpt of a large answer, with how much is left out', async () => {
+    const { wrapper } = setUp(async () => answer(200, JSON.stringify({ value: Array.from({ length: 5000 }, (_, i) => ({ '@iot.id': i, name: `Datastream ${i}` })) })))
+    await flushPromises()
+    await wrapper.find('input').setValue('Datastreams')
+    await ask(wrapper)
+
+    const drawn = JSON.parse(wrapper.find('.tree').text())
+    expect(drawn.value).toHaveLength(11)
+    expect(drawn.value[10]).toBe('… and 4990 more')
+  })
 })

@@ -335,4 +335,17 @@ describe('create from URL, recognised', () => {
     const [proposal] = wrapper.emitted('create')![0] as any[]
     expect(proposal.datasource.config).toEqual({ separators: ';', resourceUrl: 'data/levels.csv' })
   })
+
+  /* 4.2 MB, 3714 datastreams, no paging - this held the browser (#1517). */
+  it('shows an excerpt of a large answer, and the recognisers still see all of it', async () => {
+    answering(200, JSON.stringify({ value: Array.from({ length: 5000 }, (_, i) => ({ '@iot.id': i, name: `Datastream ${i}` })) }))
+    const recognise = vi.fn(() => [])
+    const wrapper = mount(FromUrl, { props: { recognise } })
+    await pasteAndRead(wrapper, 'https://example.org/v1.1/Datastreams')
+
+    const drawn = JSON.parse(wrapper.find('.tree').text())
+    expect(drawn.value).toHaveLength(11)
+    expect(drawn.value[10]).toBe('… and 4990 more')
+    expect(((recognise.mock.calls[0] as any[])[0].json as any).value).toHaveLength(5000)
+  })
 })

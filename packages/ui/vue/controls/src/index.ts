@@ -108,5 +108,9 @@ export const CONTROLS = {
   DTabs,
 }
 
+/* The part of an answer a tree shows (#1517), for whoever draws one. */
+export { EXCERPT_LIMITS, excerptOf } from './jsonExcerpt'
+export type { Excerpt, ExcerptLimits } from './jsonExcerpt'
+
 /* Its texts - collected by lib.i18next, see src/i18n. */
 export { ControlsTranslations } from './i18n'

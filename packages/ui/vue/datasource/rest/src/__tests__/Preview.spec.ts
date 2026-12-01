@@ -401,3 +401,18 @@ describe('what the preview says about the request', () => {
     expect(preview.find('.preview__report').exists()).toBe(false)
   })
 })
+
+/* An endpoint that answers 5000 entries at once (#1517). */
+describe('a large answer', () => {
+  it('draws an excerpt in both panes, saying how much is left out', async () => {
+    whole = { entries: Array.from({ length: 5000 }, (_, i) => ({ '@iot.id': i, name: `Datastream ${i}` })) }
+    const preview = previewOf()
+    await flushPromises()
+
+    const [left, right] = preview.findAllComponents({ name: 'VueJsonPretty' }).map((each) => each.props('data') as any)
+    expect(left.entries).toHaveLength(11)
+    expect(left.entries[10]).toBe('… and 4990 more')
+    expect(right).toHaveLength(11)
+    expect(right[10]).toBe('… and 4990 more')
+  })
+})

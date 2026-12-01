@@ -27,21 +27,51 @@ Contributors:
  * Here rather than in one preview, because more than one place shows an
  * answer: the REST data source, and the REST connection that the source
  * reads through (#1161).
+ *
+ * And only an excerpt of it (#1517): drawing a screenful still meant
+ * laying out every node first, and a 4.2 MB answer held the browser for
+ * longer than anyone waits. Lists show their first entries and say how
+ * many more there are; see jsonExcerpt. The markers are not offered for
+ * choosing, and a path chosen in the excerpt is the answer's own path.
  */
-import { onBeforeUnmount, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, useAttrs, watch } from 'vue'
 import VueJsonPretty from 'vue-json-pretty'
 import 'vue-json-pretty/lib/styles.css'
+import { EXCERPT_LIMITS, excerptOf, type ExcerptLimits } from './jsonExcerpt'
+import { useText } from './useText'
 
 defineOptions({ inheritAttrs: false })
 
-withDefaults(
+const props = withDefaults(
   defineProps<{
     data: unknown
     /** How many levels are open to begin with. */
     deep?: number
+    /** How much of the answer is drawn; `false` draws all of it. */
+    limits?: ExcerptLimits | false
   }>(),
-  { deep: 2 },
+  { deep: 2, limits: () => EXCERPT_LIMITS },
 )
+
+const t = useText()
+const attrs = useAttrs()
+
+const shown = computed(() => {
+  if (props.limits === false) return { data: props.data, cut: false, markers: new Set<string>() }
+  return excerptOf(
+    props.data,
+    (count) => t('JsonTree.more', '… and {count} more', { count }),
+    props.limits,
+    typeof attrs.rootPath === 'string' ? attrs.rootPath : 'root',
+  )
+})
+
+/* A marker stands for what is left out; it is nothing to choose. */
+const selectable = (node: { path: string }) => {
+  if (shown.value.markers.has(node.path)) return false
+  const asked = (attrs.nodeSelectable ?? attrs['node-selectable']) as ((node: unknown) => boolean) | undefined
+  return asked ? asked(node) : true
+}
 
 const pane = ref<HTMLElement | undefined>()
 const height = ref(360)
@@ -87,7 +117,14 @@ onBeforeUnmount(() => {
 
 <template>
   <div ref="pane" class="json-tree">
-    <VueJsonPretty v-bind="$attrs" :data="data as any" :deep="deep" virtual :height="height" />
+    <VueJsonPretty
+      v-bind="$attrs"
+      :data="shown.data as any"
+      :deep="deep"
+      :node-selectable="selectable"
+      virtual
+      :height="height"
+    />
   </div>
 </template>
 

@@ -40,5 +40,8 @@
     "minutes": "minutes",
     "hours": "hours",
     "unit": "Unit"
+  },
+  "JsonTree": {
+    "more": "… and {{count}} more"
   }
 }

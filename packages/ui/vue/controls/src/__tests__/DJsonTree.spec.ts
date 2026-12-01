@@ -74,6 +74,43 @@ describe('DJsonTree', () => {
     expect(wrapper.findComponent(VueJsonPretty).props('height')).toBe(720)
   })
 
+  /*
+   * 5000 datastreams in one answer (#1517): laid out in full, they held the
+   * browser. The tree gets the first ten and a marker for the rest.
+   */
+  it('draws a bounded excerpt of a large answer, and says how much is left out', async () => {
+    const value = Array.from({ length: 5000 }, (_, index) => ({ '@iot.id': index, name: `Datastream ${index}` }))
+    const wrapper = mount(DJsonTree, { props: { data: { value } } })
+    await flushPromises()
+
+    const drawn = wrapper.findComponent(VueJsonPretty).props('data') as { value: unknown[] }
+    expect(drawn.value).toHaveLength(11)
+    expect(drawn.value[10]).toBe('… and 4990 more')
+    /* The rows in the document are bounded too, not only the data. */
+    expect(wrapper.findAll('.vjs-tree-node').length).toBeLessThan(200)
+    expect(wrapper.text()).toContain('… and 4990 more')
+  })
+
+  it('does not offer a marker for choosing, and keeps what the caller says on the rest', async () => {
+    const asked = vi.fn((node: { path: string }) => node.path !== 'root.value[1]')
+    const wrapper = mount(DJsonTree, {
+      props: { data: { value: Array.from({ length: 20 }, (_, i) => i) }, nodeSelectable: asked } as any,
+    })
+    await flushPromises()
+
+    const selectable = wrapper.findComponent(VueJsonPretty).props('nodeSelectable') as (node: unknown) => boolean
+    expect(selectable({ path: 'root.value[10]' })).toBe(false)
+    expect(selectable({ path: 'root.value[1]' })).toBe(false)
+    expect(selectable({ path: 'root.value[2]' })).toBe(true)
+  })
+
+  it('draws all of it where asked to', async () => {
+    const wrapper = mount(DJsonTree, { props: { data: Array.from({ length: 50 }, (_, i) => i), limits: false } })
+    await flushPromises()
+
+    expect(wrapper.findComponent(VueJsonPretty).props('data')).toHaveLength(50)
+  })
+
   it('passes on what else the tree takes, selecting a node among it', async () => {
     const wrapper = mount(DJsonTree, {
       props: { data: { a: 1 }, selectedValue: 'root.a', selectableType: 'single' } as any,
