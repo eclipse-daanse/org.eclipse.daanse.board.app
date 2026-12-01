@@ -47,12 +47,7 @@
     "add": "Add parameter"
   },
   "Variables": {
-    "make": "Make it a variable",
-    "makeOf": "Make {{name}} a variable",
     "makeAll": "Make all variables",
-    "bound": "Variable",
-    "now": "now: {{value}}",
-    "missing": "The board has no variable {{name}} - the source asks with ${{name}} itself.",
     "created": "Created: {{names}}. The source asks the same address as before. The variables stay on the board even if you discard the change to the source."
   }
 }

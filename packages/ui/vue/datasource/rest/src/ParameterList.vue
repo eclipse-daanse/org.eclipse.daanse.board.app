@@ -20,13 +20,13 @@ Contributors:
  */
 import { DButton, DField, DIcon } from 'org.eclipse.daanse.board.app.ui.vue.controls'
 import { useTranslation } from 'org.eclipse.daanse.board.app.ui.vue.composables'
-import { computed, getCurrentInstance } from 'vue'
+import { VariableBinding } from 'org.eclipse.daanse.board.app.ui.vue.variable.components'
+import { computed, reactive } from 'vue'
 import type { UrlParameter } from 'org.eclipse.daanse.board.app.lib.datasource.rest'
 import { candidates, variableIn } from './parameterVariables'
 
-/** A board variable a row's value is, as the row shows it. */
+/** A board variable a row's value is, as the row needs it. */
 export interface BoundVariable {
-  uid: string
   /** Its current value, as text. */
   value: string
 }
@@ -38,14 +38,19 @@ const props = withDefaults(
     label?: string
     hint?: string
     /**
-     * Whether a row can be made into a board variable (#1501) - there is a
-     * variable repository and a plain variable type to make one of.
+     * Whether a row's value can be bound to a board variable at all -
+     * there is a variable repository to list them from.
+     */
+    canBindVariables?: boolean
+    /**
+     * Whether a row can be made into a new board variable (#1501) - there
+     * is also a plain variable type to make one of.
      */
     canMakeVariables?: boolean
     /** The variable of that name on the board, if there is one. */
     variableOf?: (name: string) => BoundVariable | undefined
   }>(),
-  { canMakeVariables: false, variableOf: () => undefined },
+  { canBindVariables: false, canMakeVariables: false, variableOf: () => undefined },
 )
 
 const emit = defineEmits<{
@@ -67,26 +72,54 @@ function add() {
 
 function remove(index: number) {
   parameters.value = parameters.value.filter((_, at) => at !== index)
+  /* What was kept per row was kept by position, which has moved. */
+  switched.clear()
+  typed.clear()
 }
-
-/*
- * The link to a variable needs the app's router; where the list is shown
- * without one, the name is shown without a link.
- */
-const linkable = !!getCurrentInstance()?.appContext.components.RouterLink
 
 /* Rows that are named and hold no variable yet. */
 const open = computed(() => new Set(candidates(parameters.value)))
 
 /*
- * A row whose value is nothing but `$name`: named, with what the variable
- * holds now and a way to it - or said to be missing, where no variable of
- * that name is on the board and the source would ask with `$name` itself.
+ * A row's value bound to a variable, the way the widget editors bind one
+ * (#1508): the switch beside the value, the list of variables when it is
+ * thrown. The row stores a binding as `$name` in its text - the address's
+ * own form - and that text is never shown; the list shows the variable.
+ *
+ * The switch is thrown wherever the value is a variable. It can also be
+ * thrown before one is chosen, which only this list knows: `switched`.
+ * What was typed before is kept, to come back when it is switched off and
+ * the variable has nothing to give.
  */
-function boundOf(parameter: UrlParameter) {
-  const name = variableIn(parameter.value)
-  if (!name) return undefined
-  return { name, variable: props.variableOf(name) }
+const switched = reactive(new Map<number, boolean>())
+const typed = reactive(new Map<number, string>())
+
+const boundIn = (index: number) => variableIn(parameters.value[index]?.value ?? '') ?? ''
+
+function usingAt(index: number): boolean {
+  return switched.get(index) ?? !!boundIn(index)
+}
+
+function setUsing(index: number, on: boolean) {
+  const name = boundIn(index)
+  if (on) {
+    if (!name) typed.set(index, parameters.value[index].value)
+    switched.set(index, true)
+    return
+  }
+  switched.delete(index)
+  /* Off: the variable's value becomes the row's own again. */
+  if (name) change(index, 'value', props.variableOf(name)?.value ?? typed.get(index) ?? '')
+}
+
+function bind(index: number, name: string) {
+  switched.delete(index)
+  change(index, 'value', '$' + name)
+}
+
+function makeVariable(index: number) {
+  switched.delete(index)
+  emit('make-variable', index)
 }
 </script>
 
@@ -103,7 +136,28 @@ function boundOf(parameter: UrlParameter) {
           @input="change(index, 'name', ($event.target as HTMLInputElement).value)"
         />
         <span class="parameters__equals" aria-hidden="true">=</span>
+        <VariableBinding
+          v-if="canBindVariables"
+          class="parameters__binding"
+          size="sm"
+          :using="usingAt(index)"
+          :bound="boundIn(index)"
+          :can-create="canMakeVariables && open.has(index)"
+          @update:using="setUsing(index, $event)"
+          @update:bound="bind(index, $event)"
+          @create="makeVariable(index)"
+        >
+          <input
+            class="parameters__input parameters__value"
+            type="text"
+            :value="parameter.value"
+            :placeholder="t('Parameters.value')"
+            :aria-label="t('Parameters.valueOf', { index: index + 1 })"
+            @input="change(index, 'value', ($event.target as HTMLInputElement).value)"
+          />
+        </VariableBinding>
         <input
+          v-else
           class="parameters__input parameters__value"
           type="text"
           :value="parameter.value"
@@ -111,17 +165,6 @@ function boundOf(parameter: UrlParameter) {
           :aria-label="t('Parameters.valueOf', { index: index + 1 })"
           @input="change(index, 'value', ($event.target as HTMLInputElement).value)"
         />
-        <DButton
-          v-if="canMakeVariables && open.has(index)"
-          class="parameters__make"
-          intent="quiet"
-          size="sm"
-          :title="t('Variables.make')"
-          :aria-label="t('Variables.makeOf', { name: parameter.name })"
-          @click="emit('make-variable', index)"
-        >
-          <DIcon name="variable_add" />
-        </DButton>
         <DButton
           intent="quiet"
           size="sm"
@@ -131,24 +174,6 @@ function boundOf(parameter: UrlParameter) {
         >
           <DIcon name="close" />
         </DButton>
-        <p v-if="boundOf(parameter)" class="parameters__bound">
-          <DIcon name="data_object" />
-          <template v-if="boundOf(parameter)!.variable">
-            {{ t('Variables.bound') }}
-            <RouterLink
-              v-if="linkable"
-              class="parameters__link"
-              :to="{ path: '/configuration', query: { variable: boundOf(parameter)!.variable!.uid } }"
-            >{{ boundOf(parameter)!.name }}</RouterLink>
-            <span v-else class="parameters__link">{{ boundOf(parameter)!.name }}</span>
-            <span class="parameters__now">
-              {{ t('Variables.now', { value: boundOf(parameter)!.variable!.value }) }}
-            </span>
-          </template>
-          <span v-else class="parameters__missing">
-            {{ t('Variables.missing', { name: boundOf(parameter)!.name }) }}
-          </span>
-        </p>
       </li>
     </ul>
     <div class="parameters__actions">
@@ -186,28 +211,22 @@ function boundOf(parameter: UrlParameter) {
   gap: 6px;
 }
 
-.parameters__bound {
-  display: flex;
-  flex-basis: 100%;
+.parameters__binding {
+  flex: 1 1 0;
+  min-width: 0;
   align-items: center;
-  gap: 4px;
-  margin: 0 0 2px;
-  font-family: var(--font-sans);
-  font-size: var(--text-xs);
-  color: var(--color-dim);
 }
 
-.parameters__link {
-  font-family: var(--font-mono);
-  color: var(--color-accent);
+.parameters__binding .parameters__input {
+  width: 100%;
 }
 
-.parameters__now {
-  overflow-wrap: anywhere;
+.parameters__binding :deep(.toggle) {
+  margin-bottom: 0;
 }
 
-.parameters__missing {
-  color: var(--color-warn);
+.parameters__binding :deep(.field) {
+  margin: 0;
 }
 
 .parameters__actions {

@@ -13,8 +13,9 @@
 
 import VariableInput from './VariableInput.vue'
 import ComplexTextInput from './ComplexTextInput.vue'
+import VariableBinding from './VariableBinding.vue'
 
-export { VariableInput, ComplexTextInput }
+export { VariableInput, ComplexTextInput, VariableBinding }
 
 /* Its texts - collected by lib.i18next, see src/i18n. */
 export { VariableComponentsTranslations } from './i18n'

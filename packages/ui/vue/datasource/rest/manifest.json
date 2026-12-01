@@ -13,7 +13,8 @@
     "ui.vue.common.map",
     "lib.api.variable",
     "lib.model.workspace",
-    "lib.datasource.rest"
+    "lib.datasource.rest",
+    "ui.vue.variable.components"
   ],
   "requiresService": [
     {
@@ -54,6 +55,10 @@
     },
     {
       "id": "org.eclipse.daanse.board.app.lib.datasource.rest",
+      "versionRange": ">=0.0.1-0"
+    },
+    {
+      "id": "org.eclipse.daanse.board.app.ui.vue.variable.components",
       "versionRange": ">=0.0.1-0"
     }
   ],

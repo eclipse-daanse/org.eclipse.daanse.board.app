@@ -117,7 +117,7 @@ function shown(value: unknown): string {
 
 function variableOf(name: string): BoundVariable | undefined {
     const held = variables.value.find((each: any) => each.name === name);
-    return held ? { uid: held.uid as string, value: shown(valueOf(name)) } : undefined;
+    return held ? { value: shown(valueOf(name)) } : undefined;
 }
 
 /* The address as the source will ask it - its variables put in. */
@@ -130,7 +130,7 @@ const canMakeVariables = computed(
 
 /* What was made, said once - with where it stays when the change is not kept. */
 const created = ref<string[]>([]);
-const createdNames = computed(() => created.value.map((name) => '$' + name).join(', '));
+const createdNames = computed(() => created.value.join(', '));
 
 function makeVariablesOf(rows: number[]) {
     if (!repository || !canMakeVariables.value) return;
@@ -194,7 +194,7 @@ watch(resourceUrl, (newUrl) => updateResourceUrl(newUrl));
 
     <DInput v-model="path" :label="t('Fields.resourceUrl')" :hint="t('Hints.path')" />
     <ParameterList v-model="parameters" :label="t('Parameters.label')" :hint="t('Parameters.hint')"
-        :can-make-variables="canMakeVariables" :variable-of="variableOf"
+        :can-bind-variables="!!repository" :can-make-variables="canMakeVariables" :variable-of="variableOf"
         @make-variable="makeOne" @make-all-variables="makeAll" />
     <p v-if="created.length" class="settings__created" role="status">
         {{ t('Variables.created', { names: createdNames, count: created.length }) }}

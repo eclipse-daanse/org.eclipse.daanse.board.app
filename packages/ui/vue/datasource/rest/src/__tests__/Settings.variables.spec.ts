@@ -79,41 +79,125 @@ function settingsOn(wired: ReturnType<typeof board>, resourceUrl = OPEN_METEO) {
         [WORKSPACE_KEY as symbol]: wired.workspace,
         [Symbol.for('TINY_EMITTER') as symbol]: wired.bus,
       },
-      components: {
-        RouterLink: {
-          props: ['to'],
-          template: '<a class="router-link" :data-to="JSON.stringify(to)"><slot /></a>',
-        },
-      },
     },
   })
   return { config, wrapper }
 }
 
-const requested = (wrapper: ReturnType<typeof mount>) => wrapper.find('.settings__url').text()
-const values = (wrapper: ReturnType<typeof mount>) =>
-  wrapper.findAll('.parameters__value').map((each) => (each.element as HTMLInputElement).value)
+type Wrapper = ReturnType<typeof mount>
+
+const requested = (wrapper: Wrapper) => wrapper.find('.settings__url').text()
+const rowAt = (wrapper: Wrapper, index: number) => wrapper.findAll('.parameters__row')[index]
 const modelled = (wired: ReturnType<typeof board>) =>
   wired.workspace.variables.toArray().map((each: any) => [each.name, each.definition?.value])
 
-describe('a parameter made into a board variable', () => {
-  it('creates the variable with the row’s value and puts its name in the row', async () => {
+/* The row's own value field, where it shows one. */
+const ownValue = (wrapper: Wrapper, index: number) =>
+  (rowAt(wrapper, index).find('.parameters__value').element as HTMLInputElement | undefined)?.value
+
+/* The texts the row's variable list offers. */
+const offered = (wrapper: Wrapper, index: number) =>
+  rowAt(wrapper, index)
+    .findAll('select option')
+    .map((each) => each.text())
+    .filter((text) => text !== 'Input.choose')
+
+/* The text the row's variable list shows as chosen. */
+const chosenIn = (wrapper: Wrapper, index: number) => {
+  const select = rowAt(wrapper, index).find('select').element as HTMLSelectElement
+  return select.selectedOptions[0]?.text ?? ''
+}
+
+async function toggle(wrapper: Wrapper, index: number) {
+  await rowAt(wrapper, index).find('.toggle').trigger('click')
+  await flushPromises()
+}
+
+async function choose(wrapper: Wrapper, index: number, text: string) {
+  const select = rowAt(wrapper, index).find('select')
+  const option = select.findAll('option').find((each) => each.text() === text)
+  if (!option) throw new Error(`no option ${text} in ${offered(wrapper, index).join(', ')}`)
+  await select.setValue((option.element as HTMLOptionElement).value)
+  await flushPromises()
+}
+
+/* No `$name` reaches the screen: not as text, not in a field, not in a list. */
+function showsNoDollar(wrapper: Wrapper) {
+  const fields = wrapper.findAll('input').map((each) => (each.element as HTMLInputElement).value)
+  const listed = wrapper.findAll('option').map((each) => each.text())
+  const parameterTexts = wrapper.find('.parameters').text()
+  for (const text of [...fields, ...listed, parameterTexts]) expect(text).not.toMatch(/\$[A-Za-z_]/)
+}
+
+describe('a parameter bound to a board variable, as the widget editors bind one', () => {
+  it('lists the variables with their values, and a chosen one goes into the address unchanged', async () => {
+    const wired = board({ lat: '50.93', city: 'Jena' })
+    const { config, wrapper } = settingsOn(wired)
+    const before = requested(wrapper)
+    expect(rowAt(wrapper, 0).find('select').exists()).toBe(false)
+
+    await toggle(wrapper, 0)
+    expect(rowAt(wrapper, 0).find('.toggle').attributes('aria-pressed')).toBe('true')
+    expect(offered(wrapper, 0)).toEqual(['Input.fromValue', 'lat (50.93)', 'city (Jena)'])
+
+    await choose(wrapper, 0, 'lat (50.93)')
+    await settle()
+
+    expect(config.resourceUrl).toBe('v1/forecast?latitude=$lat&longitude=11.59&timezone=Europe%2FBerlin')
+    expect(chosenIn(wrapper, 0)).toBe('lat (50.93)')
+    expect(requested(wrapper)).toBe(before)
+    expect(config.selectedJSONValue).toBe('root.hourly')
+    showsNoDollar(wrapper)
+  })
+
+  it('switched off, the variable’s value is the row’s own value again', async () => {
+    const wired = board({ station: 'Jena Nord' })
+    const { config, wrapper } = settingsOn(wired, 'stations?name=$station')
+    await flushPromises()
+    expect(chosenIn(wrapper, 0)).toBe('station (Jena Nord)')
+
+    await toggle(wrapper, 0)
+    await settle()
+
+    expect(ownValue(wrapper, 0)).toBe('Jena Nord')
+    expect(config.resourceUrl).toBe('stations?name=Jena%20Nord')
+    showsNoDollar(wrapper)
+  })
+
+  it('switched on and off without a choice, the typed value stays', async () => {
+    const wired = board({ city: 'Jena' })
+    const { config, wrapper } = settingsOn(wired)
+
+    await toggle(wrapper, 2)
+    await toggle(wrapper, 2)
+    await settle()
+
+    expect(ownValue(wrapper, 2)).toBe('Europe/Berlin')
+    expect(config.resourceUrl).toBe(OPEN_METEO)
+  })
+
+  it('makes a new variable from the row’s value, and ends with it chosen', async () => {
     const wired = board()
     const { config, wrapper } = settingsOn(wired)
     const before = requested(wrapper)
 
-    await wrapper.findAll('.parameters__make')[0].trigger('click')
+    await toggle(wrapper, 0)
+    await choose(wrapper, 0, 'Input.fromValue')
     await settle()
 
     expect(modelled(wired)).toEqual([['latitude', '50.93']])
     expect(wired.variables.getVariable('latitude').value).toBe('50.93')
-    expect(values(wrapper)).toEqual(['$latitude', '11.59', 'Europe/Berlin'])
     expect(config.resourceUrl).toBe('v1/forecast?latitude=$latitude&longitude=11.59&timezone=Europe%2FBerlin')
+    expect(rowAt(wrapper, 0).find('.toggle').attributes('aria-pressed')).toBe('true')
+    expect(chosenIn(wrapper, 0)).toBe('latitude (50.93)')
+    /* A row that is a variable offers no new one. */
+    expect(offered(wrapper, 0)).not.toContain('Input.fromValue')
 
     /* The same address is asked, so the part chosen from its answer stands. */
     expect(requested(wrapper)).toBe(before)
     expect(config.selectedJSONValue).toBe('root.hourly')
     expect(wrapper.find('[role="status"]').text()).toContain('Variables.created')
+    showsNoDollar(wrapper)
   })
 
   it('makes every row a variable at once, and the address stays the same', async () => {
@@ -134,16 +218,22 @@ describe('a parameter made into a board variable', () => {
     expect(requested(wrapper)).toBe(
       'https://api.open-meteo.com/v1/forecast?latitude=50.93&longitude=11.59&timezone=Europe%2FBerlin',
     )
+    expect([0, 1, 2].map((index) => chosenIn(wrapper, index))).toEqual([
+      'latitude (50.93)',
+      'longitude (11.59)',
+      'timezone (Europe/Berlin)',
+    ])
     /* Nothing left to make. */
     expect(wrapper.find('.parameters__make-all').exists()).toBe(false)
-    expect(wrapper.findAll('.parameters__make')).toHaveLength(0)
+    showsNoDollar(wrapper)
   })
 
   it('does not overwrite a variable of the same name', async () => {
     const wired = board({ latitude: '48.1' })
-    const { wrapper } = settingsOn(wired)
+    const { config, wrapper } = settingsOn(wired)
 
-    await wrapper.findAll('.parameters__make')[0].trigger('click')
+    await toggle(wrapper, 0)
+    await choose(wrapper, 0, 'Input.fromValue')
     await settle()
 
     expect(modelled(wired)).toEqual([
@@ -151,23 +241,8 @@ describe('a parameter made into a board variable', () => {
       ['latitude2', '50.93'],
     ])
     expect(wired.variables.getVariable('latitude').value).toBe('48.1')
-    expect(values(wrapper)[0]).toBe('$latitude2')
-  })
-
-  it('shows a row that is a variable as one, with its value and a link to it', async () => {
-    const wired = board({ station: 'Jena' })
-    const { wrapper } = settingsOn(wired, 'stations?name=$station&from=$nowhere')
-    await flushPromises()
-
-    const [bound, missing] = wrapper.findAll('.parameters__bound')
-    const uid = wired.workspace.variables.toArray()[0].uid
-    expect(bound.find('.router-link').text()).toBe('station')
-    expect(JSON.parse(bound.find('.router-link').attributes('data-to')!)).toEqual({
-      path: '/configuration',
-      query: { variable: uid },
-    })
-    expect(bound.text()).toContain('Variables.now')
-    expect(missing.find('.parameters__missing').exists()).toBe(true)
+    expect(config.resourceUrl).toContain('latitude=$latitude2&')
+    expect(chosenIn(wrapper, 0)).toBe('latitude2 (50.93)')
   })
 
   it('follows a variable whose value changes while the settings are open', async () => {
@@ -186,38 +261,22 @@ describe('a parameter made into a board variable', () => {
     const wired = board({ station: 'Jena', from: '2026' })
     const { wrapper } = settingsOn(wired, 'stations?name=$station&from=$from')
     await flushPromises()
-    expect(wrapper.findAll('.parameters__missing')).toHaveLength(0)
 
     wired.variables.renameVariable('city', 'station')
     wired.variables.removeVariable('from')
+    /* The list is read again when it is about to be looked at. */
+    await rowAt(wrapper, 1).find('.input-block').trigger('focusin')
     await flushPromises()
 
-    expect(wrapper.findAll('.parameters__missing')).toHaveLength(2)
-  })
-
-  it('shows the variable without a link where there is no router', async () => {
-    const wired = board({ station: 'Jena' })
-    const wrapper = mount(Settings, {
-      props: { config: { connection: 'meteo', resourceUrl: 'stations?name=$station' }, connections, dataSources: [] },
-      global: {
-        provide: {
-          [VARIABLE_REPOSITORY as symbol]: wired.variables,
-          [WORKSPACE_KEY as symbol]: wired.workspace,
-          [Symbol.for('TINY_EMITTER') as symbol]: wired.bus,
-        },
-      },
-    })
-    await flushPromises()
-    const bound = wrapper.find('.parameters__bound')
-    expect(bound.find('span.parameters__link').text()).toBe('station')
-    expect(bound.find('a').exists()).toBe(false)
+    expect(chosenIn(wrapper, 1)).toBe('Input.missing')
+    showsNoDollar(wrapper)
   })
 
   it('offers nothing where no variable repository is there', () => {
     const wrapper = mount(Settings, {
       props: { config: { connection: 'meteo', resourceUrl: OPEN_METEO }, connections, dataSources: [] },
     })
-    expect(wrapper.find('.parameters__make').exists()).toBe(false)
+    expect(wrapper.find('.toggle').exists()).toBe(false)
     expect(wrapper.find('.parameters__make-all').exists()).toBe(false)
   })
 })
