@@ -40,7 +40,13 @@ const props = defineProps<{
   /** The question above the tiles - what the choice is about. */
   lead: string
   groups: TypeGroup[]
-  /** The model's sentence about a type, shown on its tile and in step two. */
+  /**
+   * What a type is called, from its language pack (see useTypeTexts). The
+   * id it registers under is shown beside it, smaller: it is what a board
+   * file and a colleague's note say, but not what anyone should read first.
+   */
+  nameOf?: (type: string) => string
+  /** What the type is good for, shown on its tile and in step two. */
   summaryOf: (type: string) => string | undefined
   iconOf: (type: string) => string
   /** Whether what is filled in so far is enough. */
@@ -52,6 +58,8 @@ const emit = defineEmits<{ create: [] }>()
 const { t } = useTranslation('shell')
 
 const step = ref<1 | 2>(1)
+
+const named = (each: string) => props.nameOf?.(each) || each
 
 /*
  * Reopening starts at the beginning; the caller clears its own fields.
@@ -96,7 +104,8 @@ function choose(each: string) {
             >
               <span class="tile__head">
                 <DIcon :name="iconOf(each)" size="sm" class="tile__icon" />
-                <span class="tile__name">{{ each }}</span>
+                <span class="tile__name">{{ named(each) }}</span>
+                <code v-if="named(each) !== each" class="tile__id">{{ each }}</code>
                 <DIcon v-if="type === each" name="check" size="sm" class="tile__check" />
               </span>
               <span v-if="summaryOf(each)" class="tile__what">{{ summaryOf(each) }}</span>
@@ -113,7 +122,7 @@ function choose(each: string) {
           <DIcon :name="iconOf(type)" size="lg" />
         </span>
         <div class="chosen__text">
-          <span class="chosen__name">{{ type }}</span>
+          <span class="chosen__name">{{ named(type) }}</span>
           <p v-if="summaryOf(type)" class="chosen__what">{{ summaryOf(type) }}</p>
         </div>
         <DButton intent="quiet" size="sm" @click="step = 1">{{ t('Wizard.otherType') }}</DButton>
@@ -222,6 +231,13 @@ function choose(each: string) {
   flex: 1;
   font-weight: 600;
   color: var(--color-fg);
+}
+
+.tile__id {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-dim);
 }
 
 .tile__check {

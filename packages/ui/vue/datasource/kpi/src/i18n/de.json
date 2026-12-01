@@ -2,5 +2,9 @@
   "Settings": {
     "connection": "Verbindung",
     "cube": "Würfel"
+  },
+  "Type": {
+    "name": "Kennzahlen (KPI)",
+    "summary": "Liest die Kennzahlen eines OLAP-Würfels über eine XMLA-Verbindung."
   }
 }

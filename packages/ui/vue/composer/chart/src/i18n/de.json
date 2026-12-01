@@ -7,5 +7,9 @@
   "Chart": {
     "series": "Reihen",
     "labelColumn": "Spalte für die Beschriftung"
+  },
+  "Type": {
+    "name": "Diagrammdaten",
+    "summary": "Setzt die Daten mehrerer Quellen zu Reihen für ein Diagramm zusammen."
   }
 }

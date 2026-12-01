@@ -28,6 +28,12 @@ const WFSDatasourceIdentifier = Symbol.for('WfsStoreFactory')
 const previewSymbol = Symbol.for('WfsPreview')
 const settingsSymbol = Symbol.for('WfsSettings')
 
+/*
+ * What the type is called, what it is for, and what each field the
+ * create wizard asks for means - read by the shell under the namespace the
+ * type registers with (#1448).
+ * i18n-keys: datasourceWfs:Type.*, i18n-keys: datasourceWfs:Fields.*, i18n-keys: datasourceWfs:Hints.*
+ */
 export function activate({ services }: ActivationContext) {
   services.register('WfsPreview', Preview)
   services.register('WfsSettings', Settings)

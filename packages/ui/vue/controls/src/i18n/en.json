@@ -34,5 +34,14 @@
   },
   "Table": {
     "empty": "No rows"
+  },
+  "Duration": {
+    "seconds": "seconds",
+    "minutes": "minutes",
+    "hours": "hours",
+    "unit": "Unit"
+  },
+  "JsonTree": {
+    "more": "… and {{count}} more"
   }
 }

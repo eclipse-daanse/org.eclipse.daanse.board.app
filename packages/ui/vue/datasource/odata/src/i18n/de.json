@@ -15,7 +15,9 @@
     "expand": "Eine Verknüpfung zu einem Eintrag wird in einer Tabelle zu Spalten Verknüpfung/Eigenschaft.",
     "filter": "Ein OData-Ausdruck, z. B. UnitPrice gt 20 and Discontinued eq false. Variablen als $name.",
     "orderBy": "Durch Kommas getrennt, desc für absteigend, z. B. UnitPrice desc,ProductName.",
-    "top": "Seiten, die der Dienst abschneidet, werden bis zu dieser Zahl gelesen. 0: keine Grenze."
+    "top": "Seiten, die der Dienst abschneidet, werden bis zu dieser Zahl gelesen. 0: keine Grenze.",
+    "entitySet": "Die Entitätsmenge des Dienstes, deren Einträge gelesen werden, z. B. Products.",
+    "skip": "So viele Einträge am Anfang werden übersprungen. 0: keine."
   },
   "Settings": {
     "reload": "$metadata erneut lesen",
@@ -37,5 +39,13 @@
     "count": "{{count}} Zeilen",
     "empty": "Die Abfrage hat keine Zeilen ergeben.",
     "failed": "Der Dienst hat mit einem Fehler geantwortet: {{message}}"
+  },
+  "Type": {
+    "name": "OData",
+    "summary": "Eine Entitätsmenge eines OData-v4-Dienstes, gefiltert, sortiert und auf die gewählten Felder beschränkt."
+  },
+  "Recognised": {
+    "context": "OData: Die Antwort nennt ihren Dienst und die Entitätsmenge „{{entitySet}}“ (@odata.context).",
+    "metadata": "OData: Die Adresse ist das $metadata-Dokument eines Dienstes."
   }
 }

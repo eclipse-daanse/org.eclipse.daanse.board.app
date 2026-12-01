@@ -47,7 +47,7 @@ describe('REST Connection Settings.vue', () => {
       }
     })
 
-    expect(fieldNamed(wrapper, 'URL')?.exists()).toBe(true)
+    expect(fieldNamed(wrapper, 'Fields.url')?.exists()).toBe(true)
     expect(wrapper.find('input[type="checkbox"]').exists()).toBe(true)
     // TTL input should be hidden when cache is disabled
     expect(wrapper.findAll('input[type="number"]').length).toBe(0)
@@ -72,7 +72,10 @@ describe('REST Connection Settings.vue', () => {
       }
     })
 
-    expect(mockFetch).toHaveBeenCalledWith('https://api.example.com', { method: 'HEAD' })
+    expect(mockFetch).toHaveBeenCalledWith(
+      'https://api.example.com',
+      expect.objectContaining({ method: 'HEAD' }),
+    )
   })
 
   it('takes a data: address as valid, and says so the same way the probe does', async () => {
@@ -82,7 +85,7 @@ describe('REST Connection Settings.vue', () => {
     await wrapper.vm.$nextTick()
 
     expect(wrapper.text()).not.toContain('Rest.invalidUrl')
-    expect(wrapper.text()).toContain('Rest.reachable')
+    expect(wrapper.text()).toContain('Reach.ok')
   })
 
   it('does not probe an address it calls invalid', async () => {
@@ -93,7 +96,7 @@ describe('REST Connection Settings.vue', () => {
 
     expect(mockFetch).not.toHaveBeenCalled()
     expect(wrapper.text()).toContain('Rest.invalidUrl')
-    expect(wrapper.text()).not.toContain('Rest.reachable')
+    expect(wrapper.text()).not.toContain('Reach.ok')
   })
 
   it('updates config when inputs are modified', async () => {
@@ -105,12 +108,15 @@ describe('REST Connection Settings.vue', () => {
     })
 
     // Modify URL
-    const urlInput = fieldNamed(wrapper, 'URL')!
+    const urlInput = fieldNamed(wrapper, 'Fields.url')!
     await urlInput.setValue('https://api.newplace.com')
     // wait for 700ms debounce in updateUrl
     await new Promise(resolve => setTimeout(resolve, 800))
     expect(config.url).toBe('https://api.newplace.com')
-    expect(mockFetch).toHaveBeenCalledWith('https://api.newplace.com', { method: 'HEAD' })
+    expect(mockFetch).toHaveBeenCalledWith(
+      'https://api.newplace.com',
+      expect.objectContaining({ method: 'HEAD' }),
+    )
 
     // Enable caching
     const cacheSwitch = wrapper.find('input[type="checkbox"]')
@@ -124,5 +130,14 @@ describe('REST Connection Settings.vue', () => {
     const ttlInput = wrapper.find('input[type="number"]')
     await ttlInput.setValue('15000')
     expect(config.cacheTTL).toBe(15000)
+  })
+
+  it('holds the address as typed at once, so a Save right after the last keystroke keeps it', async () => {
+    const config = { url: 'https://api.example.com/', cacheEnabled: false }
+    const wrapper = mount(Settings, { props: { config } })
+
+    await fieldNamed(wrapper, 'Fields.url')!.setValue('https://api.example.com/v2/')
+
+    expect(config.url).toBe('https://api.example.com/v2/')
   })
 })

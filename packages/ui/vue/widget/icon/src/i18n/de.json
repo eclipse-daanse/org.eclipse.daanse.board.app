@@ -13,6 +13,14 @@
     "chooseSymbol": "Symbol wählen",
     "searchPlaceholder": "Symbol suchen…"
   },
+  "IconWidgetHelp": {
+    "iconFilled": "Zeichnet das Symbol gefüllt statt nur als Umriss.",
+    "iconColor": "Die Farbe des Symbols, als Hex-Wert oder CSS-Farbname.",
+    "iconSize": "Die Größe des Symbols in Pixeln.",
+    "strokeWeight": "Wie dick die Linien des Symbols sind.",
+    "opticSize": "Passt die Details des Symbols an die Größe an, in der es erscheint.",
+    "grade": "Macht das Symbol etwas kräftiger oder feiner, ohne seine Größe zu ändern."
+  },
   "Widget": {
     "name": "Symbol"
   }

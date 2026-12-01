@@ -1,5 +1,26 @@
 {
   "Settings": {
     "connection": "Verbindung"
+  },
+  "Type": {
+    "name": "Feed-Einträge",
+    "summary": "Liest die Einträge eines RSS- oder Atom-Feeds als Tabelle."
+  },
+  "Fields": {
+    "resourceUrl": "Pfad"
+  },
+  "Hints": {
+    "resourceUrl": "Der Pfad des Feeds unter der Adresse der Verbindung."
+  },
+  "Recognised": {
+    "contentType": "{{feed}}-Feed: Der Server nennt die Antwort so.",
+    "element": "{{feed}}-Feed: Die Antwort beginnt mit dem Element eines Feeds."
+  },
+  "Preview": {
+    "cors": "Der Server antwortet, lässt dieses Board den Feed aber nicht lesen (CORS).",
+    "corsWhy": "Der Server des Feeds erlaubt Seiten anderer Adressen nicht, ihn zu lesen. Er muss Access-Control-Allow-Origin senden, oder der Feed muss über einen Proxy kommen, den der Betreiber dieses Boards bereitstellt.",
+    "unreachable": "Unter der Adresse des Feeds hat nichts geantwortet.",
+    "status": "Der Server hat mit Status {{status}} geantwortet.",
+    "unreadable": "Die Antwort ließ sich nicht als Feed lesen."
   }
 }

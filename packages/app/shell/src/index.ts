@@ -47,17 +47,8 @@ import { initBoardBackdrop } from './composables/useBoardBackdrop'
 import { initGridSnap } from './composables/useGridSnap'
 import { registerSystemActions } from './systemActions'
 import { registerTestActions } from './testActions'
-import { seedEmptyWorkspace } from './seedWorkspace'
 import { guardBeforeUnload, startTracking, stopTracking } from './composables/unsavedChanges'
 import { WORKSPACE, type Workspace } from 'org.eclipse.daanse.board.app.lib.model.workspace'
-import {
-  CONNECTION_REPOSITORY,
-  type ConnectionRepository,
-} from 'org.eclipse.daanse.board.app.lib.api.connection'
-import {
-  DATASOURCE_REPOSITORY,
-  type DatasourceRepository,
-} from 'org.eclipse.daanse.board.app.lib.api.datasource'
 
 let app: VueApp | undefined
 let removeUnloadGuard: (() => void) | undefined
@@ -96,11 +87,8 @@ export async function activate({ services, log }: ActivationContext) {
   // The one service the shell owns: the app instance it just created.
   services.register(APP, app)
 
-  /* What an empty workspace starts with - see seedWorkspace. */
-  seedEmptyWorkspace(
-    services.getRequired<ConnectionRepository>(CONNECTION_REPOSITORY),
-    services.getRequired<DatasourceRepository>(DATASOURCE_REPOSITORY),
-  )
+  /* An empty workspace starts empty; the example is offered on a new
+    board's first steps instead (#1451) - see exampleData. */
 
   // VariableComplexStringWrapper depends on Vue and therefore lives in the
   // UI layer; the factory in lib only knows it through this registration.
@@ -209,7 +197,7 @@ export async function activate({ services, log }: ActivationContext) {
 
   /*
    * From here on a change to the workspace is one the person made: what
-   * it holds now is the empty workspace and its seeded defaults, which
+   * it holds now is the empty workspace, which
    * there is no point in storing. Reloading or closing the tab with
    * changes that were not stored asks first.
    *

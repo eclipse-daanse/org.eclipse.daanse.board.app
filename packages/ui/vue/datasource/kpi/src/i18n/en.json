@@ -2,5 +2,9 @@
   "Settings": {
     "connection": "Connection",
     "cube": "Cube"
+  },
+  "Type": {
+    "name": "Key figures (KPI)",
+    "summary": "Reads the key figures of an OLAP cube through an XMLA connection."
   }
 }

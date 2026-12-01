@@ -34,7 +34,7 @@ import {
   DATASOURCE_REPOSITORY,
   type DatasourceRepository,
 } from 'org.eclipse.daanse.board.app.lib.api.datasource'
-import { seedEmptyWorkspace } from './seedWorkspace'
+import { addExampleData } from './exampleData'
 import { guardBeforeUnload, startTracking, stopTracking } from './composables/unsavedChanges'
 
 const quiet = { debug: () => {}, info: () => {}, warn: () => {}, error: () => {} }
@@ -42,8 +42,8 @@ const quiet = { debug: () => {}, info: () => {}, warn: () => {}, error: () => {}
 /**
  * The startup of a fresh origin, in the order the loader runs it.
  *
- * The workspace and the repositories first, then the shell: it seeds the
- * empty workspace and starts tracking. Everything that waits for the App
+ * The workspace and the repositories first, then the shell: it starts
+ * tracking the workspace, which it leaves empty (#1451). Everything that waits for the App
  * service - the endpoint finder among them - activates after that, so
  * whatever it does to the workspace happens while it is already tracked.
  */
@@ -65,7 +65,6 @@ async function startFresh() {
   const datasources = services.getRequired<DatasourceRepository>(DATASOURCE_REPOSITORY)
 
   /* The shell's part of it. */
-  seedEmptyWorkspace(connections, datasources)
   const changes = startTracking(services.getRequired<Workspace>(WORKSPACE))
   const target = new EventTarget()
   guardBeforeUnload(changes, target)
@@ -74,7 +73,7 @@ async function startFresh() {
   /* What activates once the shell has published the App. */
   endpointFinder.activate(context)
 
-  return { services, connections, changes, target }
+  return { services, connections, datasources, changes, target }
 }
 
 function leaving(target: EventTarget): boolean {
@@ -99,10 +98,10 @@ describe('a fresh start', () => {
     expect(leaving(started.target)).toBe(false)
   })
 
-  it('holds only the seeded connection', () => {
-    expect(started.connections.getConnections().map((c) => c.name)).toEqual([
-      'Test Connection 01',
-    ])
+  /* It used to hold a test connection and source nobody had made (#1451). */
+  it('holds no connection and no source', () => {
+    expect(started.connections.getConnections()).toEqual([])
+    expect(started.datasources.getDatasources()).toEqual([])
   })
 
   it('still gives the endpoint finder its live connection', () => {
@@ -112,10 +111,47 @@ describe('a fresh start', () => {
   })
 
   it('asks once something was changed, and not again once stored', () => {
-    started.connections.getConnections()[0].name = 'Renamed'
+    started.connections.createConnection('rest', { url: 'https://example.org/' })
     expect(leaving(started.target)).toBe(true)
 
     started.changes.markSaved()
     expect(leaving(started.target)).toBe(false)
+  })
+})
+
+/*
+ * The example is made when it is asked for, and named as one (#1451).
+ */
+describe('the example data', () => {
+  let started: Awaited<ReturnType<typeof startFresh>>
+
+  beforeEach(async () => {
+    started = await startFresh()
+  })
+
+  afterEach(() => stopTracking())
+
+  const names = { connection: 'Example: JSONPlaceholder', source: 'Example: posts' }
+
+  it('is a connection and a source reading through it, under the names it is given', () => {
+    const uid = addExampleData(started.connections, started.datasources, names)
+
+    const [connection] = started.connections.getConnections()
+    expect(started.connections.getConnections()).toHaveLength(1)
+    expect(connection.name).toBe(names.connection)
+    expect(connection.type).toBe('rest')
+
+    const workspace = started.services.getRequired<Workspace>(WORKSPACE)
+    const [source] = workspace.datasources.toArray()
+    expect(workspace.datasources.toArray()).toHaveLength(1)
+    expect(source.uid).toBe(uid)
+    expect(source.name).toBe(names.source)
+    expect(source.connection).toBe(connection)
+  })
+
+  /* Asked for, and therefore the person's work: leaving asks first. */
+  it('counts as a change to keep', () => {
+    addExampleData(started.connections, started.datasources, names)
+    expect(leaving(started.target)).toBe(true)
   })
 })

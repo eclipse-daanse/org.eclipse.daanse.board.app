@@ -20,5 +20,9 @@
       "timestamp": "Timestamp"
     },
     "previewHint": "Set up data sources and datastreams to see a preview"
+  },
+  "Type": {
+    "name": "SensorThings chart",
+    "summary": "Turns selected SensorThings datastreams into series for a chart."
   }
 }

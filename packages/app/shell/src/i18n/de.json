@@ -6,7 +6,8 @@
     "data": "Verbindungen & Daten",
     "dataDesc": "Woher die Zahlen kommen, und was darauf liest.",
     "pages": "Seiten",
-    "pagesDesc": "Die Seiten dieses Boards: anlegen, öffnen, ordnen."
+    "pagesDesc": "Die Seiten dieses Boards: anlegen, öffnen, ordnen.",
+    "home": "Zur Startseite"
   },
   "Header": {
     "brand": "Daanse Board",
@@ -155,7 +156,7 @@
       "widgets_one": "{{count}} Widget",
       "widgets_other": "{{count}} Widgets",
       "action": "Öffnen",
-      "note": "Ein Arbeitsstand hält genau ein Board. Ein anderes bekommst du, indem du im Speicher einen anderen Stand öffnest; die Seiten dieses Boards liegen im Bereich „Seiten“.",
+      "note": "Ein Arbeitsstand hält genau ein Board. Ein neues Board ersetzt das offene; was gespeichert ist, bleibt im Speicher. Die Seiten dieses Boards liegen im Bereich „Seiten“.",
       "connections": "{{count}} Verbindungen",
       "datasources": "{{count}} Quellen"
     },
@@ -168,7 +169,10 @@
       "noPlace": "Dieser Browser bietet keinen beschreibbaren Ort an. Das Board wird angelegt, aber noch nirgends abgelegt — beim Speichern wirst du gefragt, wohin.",
       "connectFolder": "Ordner auf diesem Rechner verbinden …",
       "folderFailed": "Der Ordner ließ sich nicht verbinden: {{reason}}",
-      "notStored": "Das Board wurde angelegt, aber nicht gespeichert: {{reason}}. Mit „Speichern“ wird nach einem Ort gefragt."
+      "notStored": "Das Board wurde angelegt, aber nicht gespeichert: {{reason}}. Mit „Speichern“ wird nach einem Ort gefragt.",
+      "action": "Neues Board",
+      "unsaved": "„{{name}}“ hat Änderungen, die nicht gespeichert sind. Das neue Board ersetzt es.",
+      "discard": "Verwerfen"
     }
   },
   "Storage": {
@@ -240,6 +244,26 @@
       "title": "Stände",
       "emptyWritable": "Lege unten den offenen Arbeitsstand ab, um später zu ihm zurückzukehren.",
       "emptyReadOnly": "An diesem Ort liegt kein Stand, der sich öffnen lässt."
+    },
+    "label": {
+      "local": "Dieser Browser",
+      "git": "Git-Repository",
+      "folder": "Ordner „{{name}}“",
+      "rest": "Server"
+    },
+    "hint": {
+      "local": "nur auf diesem Gerät, in diesem Browser",
+      "folder": "auf diesem Rechner"
+    },
+    "rename": {
+      "action": "Umbenennen",
+      "field": "Name des Orts",
+      "hint": "Leer lassen für „{{default}}“. Gilt nur in diesem Browser.",
+      "done": "Übernehmen"
+    },
+    "unsavedLoad": {
+      "text": "Das offene Board hat ungespeicherte Änderungen. Laden ersetzt es, die Änderungen gehen verloren.",
+      "load": "Trotzdem laden"
     }
   },
   "Editor": {
@@ -250,13 +274,19 @@
     "tags": "Schlagworte",
     "notLive": "Gespeichert, aber diese Quelle kann noch nicht laufen: ihre Einstellungen sind unvollständig. Die markierten Felder oben zeigen, was fehlt.",
     "unsaved": "Hier geändert und noch nicht gespeichert — die Widgets lesen noch die gespeicherte Fassung.",
-    "discard": "Verwerfen"
+    "discard": "Verwerfen",
+    "technical": "Technisch",
+    "uid": "Technische ID",
+    "uidHint": "Widgets und Boards finden diesen Eintrag über die ID. Sie lässt sich nicht ändern.",
+    "copy": "Kopieren",
+    "copyUid": "Technische ID kopieren",
+    "copied": "Kopiert"
   },
   "Connection": {
     "tagsHint": "Wofür diese Verbindung da ist — danach lässt sich suchen.",
     "types": "Verbindungstypen",
     "create": "Verbindung anlegen",
-    "createLead": "Womit soll gesprochen werden? Die Beschreibungen stammen aus den Modellen der Typen.",
+    "createLead": "Womit soll gesprochen werden?",
     "namePlaceholder": "Wofür diese Verbindung steht",
     "nameHint": "Unter diesem Namen wählst du die Verbindung später aus."
   },
@@ -295,7 +325,9 @@
     "confirm": {
       "text": "„{{name}}“ wird entfernt. Das lässt sich nicht rückgängig machen.",
       "usage": "Verwendet in {{usage}} — die lesen danach ins Leere."
-    }
+    },
+    "fromUrl": "Aus URL anlegen",
+    "fromUrlLost": "Die Verbindung, die verwendet werden sollte, gibt es nicht mehr. Es wurde nichts angelegt. Prüfe den Vorschlag und lege noch einmal an."
   },
   "Datasource": {
     "tagsHint": "Wofür diese Datenquelle da ist — danach lässt sich suchen.",
@@ -308,7 +340,7 @@
       "suited": "Passend zum Typ",
       "other": "Weitere"
     },
-    "createLead": "Was für Daten sollen gelesen werden? Die Beschreibungen stammen aus den Modellen der Typen.",
+    "createLead": "Was für Daten sollen gelesen werden?",
     "namePlaceholder": "Wofür diese Datenquelle steht",
     "nameHint": "Unter diesem Namen wählst du die Datenquelle im Widget aus.",
     "noConnection": "Es gibt noch keine Verbindung. Lege zuerst eine an — ohne sie hat die Datenquelle nichts, woraus sie lesen kann.",
@@ -588,7 +620,19 @@
     },
     "rename": "Namen ändern",
     "keepIn": "In „{{name}}“ speichern",
-    "keepSomewhere": "Noch nirgends gespeichert — Speicherort wählen"
+    "keepSomewhere": "Noch nirgends gespeichert — Speicherort wählen",
+    "start": {
+      "heading": "Erste Schritte",
+      "text": "Dieses Board hält noch nichts. Lege zuerst eine Verbindung zu deinen Daten an — eine Seite für Widgets legst du darüber an, sobald du eine brauchst.",
+      "page": "Seite anlegen",
+      "example": "Mit Beispieldaten starten"
+    },
+    "example": {
+      "connection": "Beispiel: JSONPlaceholder",
+      "source": "Beispiel: Beiträge"
+    },
+    "keepInPlace": "In „{{name}}“ speichern — {{place}}",
+    "unsavedTitle": "Ungespeicherte Änderungen — {{action}}"
   },
   "NewWidget": {
     "title": "Widget auf „{{source}}“",
@@ -596,7 +640,8 @@
     "none": "Kein Widget kann zeigen, was diese Quelle liefert.",
     "unknown": "Diese Quellenart sagt noch nicht, was sie liefert — darum ist hier nichts zu wählen.",
     "page": "Auf welche Seite",
-    "noPages": "Dieses Board hat noch keine Seite, auf die ein Widget könnte."
+    "noPages": "Dieses Board hat noch keine Seite, auf die ein Widget könnte.",
+    "pageSuggestion": "Seite {{count}}"
   },
   "Palette": {
     "forSource": "Für Datenquelle",

@@ -11,8 +11,8 @@ Contributors:
     Smart City Jena
 -->
 <script setup lang="ts">
-import { useTemporaryStore, sanitizeHtml } from 'org.eclipse.daanse.board.app.ui.vue.composables';
-import { ref, watch, shallowRef } from 'vue';
+import { useTemporaryStore, sanitizeHtml, useTranslation } from 'org.eclipse.daanse.board.app.ui.vue.composables';
+import { computed, ref, watch, shallowRef } from 'vue';
 
 const props = defineProps<{ dataSource: any }>();
 const data = ref(null as any);
@@ -26,6 +26,32 @@ watch(props.dataSource, () => {
 }, { deep: true });
 
 /*
+ * Why the feed could not be read, where it could not.
+ *
+ * The connection says which of three it was (see FeedUnreadable in
+ * lib.connection.rss); anything else is a feed that came back but could
+ * not be parsed. A preview that stayed blank said none of this (#1513).
+ */
+const failure = ref<{ reason: string; status?: number } | null>(null);
+const { t } = useTranslation('datasourceRss');
+
+/* Spelled out, so each text is found where it is used. */
+const failureText = computed(() => {
+  switch (failure.value?.reason) {
+    case undefined:
+      return '';
+    case 'cors':
+      return t('Preview.cors');
+    case 'status':
+      return t('Preview.status', { status: failure.value.status });
+    case 'unreachable':
+      return t('Preview.unreachable');
+    default:
+      return t('Preview.unreadable');
+  }
+});
+
+/*
  * Watched for being rebuilt, not for being used.
  *
  * `deep` made this fire again whenever the store changed anything inside
@@ -33,12 +59,24 @@ watch(props.dataSource, () => {
  * against the same endpoint. What this is waiting for is a new store.
  */
 watch(tempStore, async () => {
-  data.value = await tempStore.value.getData('object');
+  failure.value = null;
+  try {
+    data.value = await tempStore.value.getData('object');
+  } catch (error) {
+    console.warn('the feed could not be read:', error);
+    data.value = null;
+    const { reason, status } = (error ?? {}) as { reason?: string; status?: number };
+    failure.value = { reason: reason ?? 'unreadable', status };
+  }
 });
 
 </script>
 <template>
-  <div v-if="tempStore && data" class="preview-container" style="overflow: auto; height: 100%;">
+  <div v-if="failure" class="preview-failure" role="alert">
+    <p class="preview-failure-title">{{ failureText }}</p>
+    <p v-if="failure.reason === 'cors'" class="preview-failure-why">{{ t('Preview.corsWhy') }}</p>
+  </div>
+  <div v-else-if="tempStore && data" class="preview-container" style="overflow: auto; height: 100%;">
     <!-- <div v-text="data"></div> -->
 
     <div v-for="item in data.items" class="preview-item">
@@ -50,6 +88,21 @@ watch(tempStore, async () => {
   </div>
 </template>
 <style scoped>
+  .preview-failure {
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .preview-failure-title {
+    font-weight: 600;
+  }
+
+  .preview-failure-why {
+    opacity: 0.8;
+  }
+
   .preview-container {
     padding: 8px;
     display: flex;

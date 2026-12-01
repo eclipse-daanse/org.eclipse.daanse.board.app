@@ -9,6 +9,7 @@ Contributors: Smart City Jena
 
 
 import type { Entity, WritableRepository } from 'org.eclipse.daanse.board.app.lib.api.persistence'
+import { entryNameOf, shownEntryName } from 'org.eclipse.daanse.board.app.lib.api.persistence'
 import { BaseRepository } from 'org.eclipse.daanse.board.app.lib.repository.persistence'
 
 import type { BranchProviderI } from '../git_api/api/BranchProvider'
@@ -52,7 +53,7 @@ export default class GitRepositoryImpl extends BaseRepository implements Writabl
       provider: 'github',
       owner: ''
   }) {
-    super.init(url, name)
+    super.init(url, name, settings)
 
     switch (url.hostname) {
       case 'github.com':
@@ -133,7 +134,9 @@ export default class GitRepositoryImpl extends BaseRepository implements Writabl
       }
 
       let fileUrl = new URL(e.uri)
-      const parts = fileUrl.pathname.replace('/', '').split('/')
+      /* Decoded: the file is called what the person typed, not its uri path (#1450). */
+      const parts = entryNameOf(fileUrl).split('/')
+      parts[parts.length - 1] += '.json'
 
       let folder: FolderI | FileI | undefined = undefined
       for (let i = 0; i < parts.length; i++) {
@@ -208,7 +211,14 @@ export default class GitRepositoryImpl extends BaseRepository implements Writabl
       const owner = partsOfPath[1]
       const branchSha = partsOfPath[2]
       const commitSha = partsOfPath[3]
-      const path = partsOfPath.slice(4)
+      /* The path in the commit, decoded - a file name with a space is listed as %20 (#1450). */
+      const path = partsOfPath.slice(4).map((part) => {
+        try {
+          return decodeURIComponent(part)
+        } catch {
+          return part
+        }
+      })
 
       if (!this.branch) {
         throw new Error('Branch not found')
@@ -276,9 +286,15 @@ export default class GitRepositoryImpl extends BaseRepository implements Writabl
 
   private extractFile(branch: BranchI, commit: CommitI, entity: FileI): Entity {
     const FileURL = new URL(this.uri ?? '')
-    FileURL.pathname = branch.owner + '/' + branch.sha + '/' + commit.hash + '/' + entity.path
+    /*
+     * Encoded part by part, as getEntityByUri decodes it (#1450): a file
+     * called "Wetter Jena.json" and one an older version wrote as
+     * "Wetter%20Jena.json" each get a uri of their own and are found again.
+     */
+    const path = entity.path.split('/').map(encodeURIComponent).join('/')
+    FileURL.pathname = branch.owner + '/' + branch.sha + '/' + commit.hash + '/' + path
     return {
-      name: entity.path,
+      name: shownEntryName(entity.path),
       uri: FileURL,
       data: null
     } as Entity

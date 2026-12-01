@@ -2,5 +2,9 @@
   "Settings": {
     "sources": "Sources",
     "composeBy": "Compose by"
+  },
+  "Type": {
+    "name": "Combined table",
+    "summary": "Combines the tables of several sources into one table."
   }
 }

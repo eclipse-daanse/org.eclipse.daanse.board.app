@@ -32,6 +32,12 @@ import { NAMESPACE } from './i18n'
 
 const settingsSymbol = Symbol.for('XmlaConnectionSettings')
 
+/*
+ * What the type is called, what it is for, and what each field the
+ * create wizard asks for means - read by the shell under the namespace the
+ * type registers with (#1448).
+ * i18n-keys: connectionXmla:Type.*
+ */
 export function activate({ services }: ActivationContext) {
   services.register('XmlaConnectionSettings', Settings)
 

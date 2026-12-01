@@ -162,12 +162,12 @@ const catalogHint = computed(() => (catalogs.value.length ? t('Xmla.catalogHint'
 <template>
 
   <!-- eslint-disable-next-line vue/no-mutating-props -->
-  <DInput v-model="config.url" label="URL" type="url" required :error="urlError" />
+  <DInput v-model="config.url" :label="t('Fields.url')" :hint="t('Hints.url')" type="url" required :error="urlError" />
 
   <!-- eslint-disable-next-line vue/no-mutating-props -->
   <DInput
     v-model="config.catalogName"
-    :label="t('Xmla.catalog')"
+    :label="t('Fields.catalogName')"
     :suggestions="catalogs"
     :error="catalogError"
     :hint="catalogHint"
@@ -175,7 +175,7 @@ const catalogHint = computed(() => (catalogs.value.length ? t('Xmla.catalogHint'
   />
 
   <!-- eslint-disable-next-line vue/no-mutating-props -->
-  <DInput v-model="config.cubeName" :label="t('Xmla.cube')" :suggestions="cubes" />
+  <DInput v-model="config.cubeName" :label="t('Fields.cubeName')" :suggestions="cubes" />
 
   <!-- eslint-disable-next-line vue/no-mutating-props -->
   <DSelect v-model="config.security" :label="t('Xmla.security.label')" :options="securityOptions" />

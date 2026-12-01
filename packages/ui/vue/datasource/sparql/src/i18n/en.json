@@ -31,5 +31,15 @@
   },
   "Query": {
     "tab": "Query"
+  },
+  "Type": {
+    "name": "SPARQL query",
+    "summary": "Sends a SPARQL query to an endpoint and answers the result as a table."
+  },
+  "Fields": {
+    "query": "Query"
+  },
+  "Hints": {
+    "query": "The SPARQL query that is sent."
   }
 }

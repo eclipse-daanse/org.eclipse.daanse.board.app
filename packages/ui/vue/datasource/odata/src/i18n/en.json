@@ -15,7 +15,9 @@
     "expand": "A link to one entry becomes columns Link/Property in a table.",
     "filter": "An OData expression, e.g. UnitPrice gt 20 and Discontinued eq false. Variables as $name.",
     "orderBy": "Comma separated, desc for descending, e.g. UnitPrice desc,ProductName.",
-    "top": "Pages the service cuts are read up to this number. 0: no limit."
+    "top": "Pages the service cuts are read up to this number. 0: no limit.",
+    "entitySet": "The entity set of the service whose entries are read, e.g. Products.",
+    "skip": "This many entries at the start are skipped. 0: none."
   },
   "Settings": {
     "reload": "Read $metadata again",
@@ -37,5 +39,13 @@
     "count": "{{count}} rows",
     "empty": "The query answered no rows.",
     "failed": "The service answered with an error: {{message}}"
+  },
+  "Type": {
+    "name": "OData",
+    "summary": "An entity set of an OData v4 service, filtered, sorted and cut to the chosen fields."
+  },
+  "Recognised": {
+    "context": "OData: the answer names its service and the entity set “{{entitySet}}” (@odata.context).",
+    "metadata": "OData: the address is the $metadata document of a service."
   }
 }

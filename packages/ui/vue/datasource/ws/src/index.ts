@@ -26,10 +26,17 @@ import type { ActivationContext } from 'org.eclipse.daanse.board.app.lib.core'
 const WSDatasourceIdentifier = Symbol.for('WSStoreFactory')
 import Preview from './Preview.vue'
 import Settings from './Settings.vue'
+import { NAMESPACE } from './i18n'
 
 const previewSymbol = Symbol.for('WsPreview')
 const settingsSymbol = Symbol.for('WsSettings')
 
+/*
+ * What the type is called, what it is for, and what each field the
+ * create wizard asks for means - read by the shell under the namespace the
+ * type registers with (#1448).
+ * i18n-keys: datasourceWs:Type.*, i18n-keys: datasourceWs:Fields.*, i18n-keys: datasourceWs:Hints.*
+ */
 export function activate({ services }: ActivationContext) {
   services.register('WsPreview', Preview)
   services.register('WsSettings', Settings)
@@ -37,6 +44,7 @@ export function activate({ services }: ActivationContext) {
   services
     .getRequired<DatasourceRepository>(DATASOURCE_REPOSITORY)
     .registerDatasourceType('ws', {
+      namespace: NAMESPACE,
       answers: ['DataTable', 'object', 'string'],
       icon: 'bolt',
       connections: ['ws'],

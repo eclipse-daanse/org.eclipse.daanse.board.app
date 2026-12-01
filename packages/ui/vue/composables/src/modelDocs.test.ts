@@ -25,6 +25,7 @@ import {
   describeClass,
   describeConfiguration,
   formFields,
+  hasModelDocs,
   missingFields,
   registerModelDocs,
   resetModelDocs,
@@ -156,5 +157,15 @@ describe('modelDocs', () => {
       registerModelDocs(model('packages/lib/datasource/csv/model/CsvDataSourceModel.ecore'))!,
     )
     expect(missingFields(csv, {}, ['connection'])).toEqual(['resourceUrl'])
+  })
+
+  it('refuses a file with a document type declaration, which no model has', () => {
+    const laughs = `<?xml version="1.0"?>
+<!DOCTYPE ecore:EPackage [<!ENTITY a "aaaaaaaaaa"><!ENTITY b "&a;&a;&a;&a;&a;&a;&a;&a;&a;&a;">]>
+<ecore:EPackage xmlns:ecore="http://www.eclipse.org/emf/2002/Ecore" name="x" nsURI="urn:laughs">
+  <eClassifiers name="Config" documentation="&b;"/>
+</ecore:EPackage>`
+    expect(registerModelDocs(laughs)).toBeUndefined()
+    expect(hasModelDocs('urn:laughs')).toBe(false)
   })
 })

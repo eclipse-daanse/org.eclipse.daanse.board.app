@@ -74,5 +74,13 @@
       "addMapping": "Zuordnung hinzufügen",
       "addColumn": "Spalte hinzufügen"
     }
+  },
+  "Type": {
+    "name": "SensorThings (OGC)",
+    "summary": "Liest Sensoren, Datenströme und Messwerte aus einem OGC-SensorThings-Dienst."
+  },
+  "Recognised": {
+    "path": "OGC SensorThings API: Pfad {{path}}. Gelesen werden die Dinge und Datenströme des Dienstes, nicht nur diese Sammlung.",
+    "root": "OGC SensorThings API: Die Adresse ist die Wurzel eines Dienstes ({{path}})."
   }
 }

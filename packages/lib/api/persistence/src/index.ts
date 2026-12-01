@@ -45,8 +45,11 @@ export interface RepositoryRegistryI {
     isViewForRepoType(type:string):boolean;
 }
 export interface Repository{
+    /** Identifies the place in code and configuration. Not for showing. */
     readonly name:string;
     readonly uri:URL;
+    /** What the deployment calls the place, if it named it. */
+    readonly label?:string;
     init(uri: URL, name: string, options?: any): unknown
     getEntityByUri(uri: URL): Promise<Entity | null>;
     findAll(): Promise<Entity[]>;
@@ -86,3 +89,48 @@ export interface RepositoryRegistry {
 
 export const REPOSITORY_REGISTRY = serviceId<RepositoryRegistry>('RepositoryRegistry')
 export const identifier = Symbol.for(REPOSITORY_REGISTRY)
+
+/*
+ * How an entry's name becomes the path of its uri, and back (#1450).
+ *
+ * The name is what a person typed - "Wetter Jena", "Bodenfeuchte Süd". A
+ * URL keeps its path percent-encoded, so the name has to be encoded on the
+ * way in and decoded on the way out; reading `uri.pathname` as the name gave
+ * "Wetter%20Jena" as a localStorage key, a file name and a label. A slash
+ * stays a slash: it is how a name says which folder it sits in.
+ */
+
+/** The path of the entry called `name`: `/Wetter%20Jena.json`. */
+export function entryPathOf(name: string): string {
+  return '/' + name.split('/').map(encodeURIComponent).join('/') + '.json'
+}
+
+/** The name an entry's uri carries, decoded: `Wetter Jena`. */
+export function entryNameOf(uri: URL): string {
+  const path = uri.pathname.replace(/^\//, '').replace(/\.json$/, '')
+  return path.split('/').map(decodeSegment).join('/')
+}
+
+/**
+ * The name to show for a name that was stored before #1450.
+ *
+ * Those were kept encoded - the key in this browser is "Wetter%20Jena". They
+ * are left where they are, under that key, and only shown as what they were
+ * meant to be called. A name that does not decode is shown as it stands.
+ *
+ * A name somebody typed with a literal escape in it - "Q3%20Plan" - is shown
+ * decoded as well. Stored before #1450, it cannot be told apart from an
+ * encoded one, and the encoded ones are the many; the entry itself is not
+ * touched, only how it is shown.
+ */
+export function shownEntryName(stored: string): string {
+  return /%[0-9a-f]{2}/i.test(stored) ? stored.split('/').map(decodeSegment).join('/') : stored
+}
+
+function decodeSegment(segment: string): string {
+  try {
+    return decodeURIComponent(segment)
+  } catch {
+    return segment
+  }
+}

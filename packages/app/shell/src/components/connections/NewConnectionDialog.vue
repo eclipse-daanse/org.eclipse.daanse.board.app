@@ -35,9 +35,11 @@ import {
   useTranslation,
 } from 'org.eclipse.daanse.board.app.ui.vue.composables'
 import { DIconPicker, DInput } from 'org.eclipse.daanse.board.app.ui.vue.controls'
+import { useTypeTexts } from '../../composables/useTypeTexts'
 import CreateWizard from '../datasources/CreateWizard.vue'
 import ModelFields from '../datasources/ModelFields.vue'
 import TagInput from '../datasources/TagInput.vue'
+import { makeConnection } from '../../composables/makeModelled'
 
 const open = defineModel<boolean>({ required: true })
 const emit = defineEmits<{ created: [uid: string] }>()
@@ -58,8 +60,8 @@ const types = useRegistrations(connections, () => connections.registeredConnecti
 
 const groups = computed(() => [{ label: t('Connection.types'), types: types.value }])
 
-const summaryOf = (each: string) =>
-  describeModel(connections.getConnectionIdentifiers(each)?.Model)?.documentation
+/* Named and described by the type's language pack, the model as fallback (#1448). */
+const { nameOf, summaryOf } = useTypeTexts('connection')
 
 const iconOf = (each: string) => connections.getConnectionIdentifiers(each)?.icon ?? 'link'
 
@@ -118,19 +120,13 @@ const ready = computed(() => !!type.value && !!name.value.trim() && !missing.val
 
 function create() {
   if (!ready.value) return
-  const connection = connections.createConnection(type.value, { ...config.value })
-  connection.name = name.value.trim()
-  /* Empty means "the one the type carries" - storing that here would freeze
-    a default that should follow the type. */
-  if (icon.value.trim()) connection.icon = icon.value.trim()
-  for (const tag of tags.value) connection.tags.add(tag)
-  /* Same as for a data source: a configuration that is not complete yet
-    leaves a connection that is modelled but not live. */
-  try {
-    connections.saveConnection(connection)
-  } catch (error) {
-    console.warn(`${connection.uid} is not live yet:`, error)
-  }
+  const connection = makeConnection(connections, {
+    type: type.value,
+    name: name.value,
+    icon: icon.value,
+    tags: tags.value,
+    config: config.value,
+  })
   open.value = false
   emit('created', connection.uid as string)
 }
@@ -143,6 +139,7 @@ function create() {
     :title="t('Connection.create')"
     :lead="t('Connection.createLead')"
     :groups="groups"
+    :name-of="nameOf"
     :summary-of="summaryOf"
     :icon-of="iconOf"
     :ready="ready"

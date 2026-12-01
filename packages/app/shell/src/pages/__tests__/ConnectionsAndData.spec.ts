@@ -22,6 +22,7 @@ import {
   ConnectionImpl,
 } from 'org.eclipse.daanse.board.app.lib.model.workspace'
 import ConnectionsAndData from '../ConnectionsAndData.vue'
+import { useNewDatasource } from '@/composables/useNewDatasource'
 
 /* The selection is addressable now, so this page reads and writes the
   query. Neither is under test here; what matters is that both exist. */
@@ -68,7 +69,12 @@ function setUp() {
       provide: { [CONNECTION_REPOSITORY]: repository, [WORKSPACE]: workspace },
       stubs: {
         DataTree: { name: 'DataTree', template: '<div class="tree" />' },
-        ConnectionEditor: { props: ['itemId', 'view'], template: '<div class="ce">{{ view }}</div>' },
+        ConnectionEditor: {
+          name: 'ConnectionEditor',
+          props: ['itemId', 'view'],
+          emits: ['createDatasource', 'close'],
+          template: '<div class="ce">{{ view }}</div>',
+        },
         DatasourceEditor: { template: '<div />' },
       },
     },
@@ -113,5 +119,27 @@ describe('ConnectionsAndData tabs', () => {
     await select(wrapper, 'server')
     expect(tabs(wrapper)).toHaveLength(1)
     expect(wrapper.find('.ce').text()).toBe('settings')
+  })
+})
+
+describe('a data source made from a connection preview (#1161)', () => {
+  it('opens the new data source dialog on that connection, with the path carried over', async () => {
+    const { wrapper } = setUp()
+    await select(wrapper, 'catalogue')
+    const dialog = useNewDatasource()
+    dialog.open.value = false
+
+    await wrapper.findComponent({ name: 'ConnectionEditor' }).vm.$emit('createDatasource', {
+      connection: 'catalogue',
+      type: 'rest',
+      name: 'forecast',
+      config: { resourceUrl: 'forecast?latitude=50.93' },
+    })
+
+    expect(dialog.open.value).toBe(true)
+    expect(dialog.forConnection.value).toBe('catalogue')
+    expect(dialog.forType.value).toBe('rest')
+    expect(dialog.forName.value).toBe('forecast')
+    expect(dialog.forConfig.value).toEqual({ resourceUrl: 'forecast?latitude=50.93' })
   })
 })

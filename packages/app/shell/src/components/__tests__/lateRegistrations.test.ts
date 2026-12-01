@@ -128,7 +128,8 @@ describe('a type registered after the shell mounted', () => {
       },
     })
     const listeners = (datasources as unknown as { changeListeners: Set<unknown> }).changeListeners
-    expect(listeners.size).toBe(1)
+    /* The type list and the type names each listen (#1519); none outlives it. */
+    expect(listeners.size).toBeGreaterThan(0)
     wrapper.unmount()
     expect(listeners.size).toBe(0)
   })

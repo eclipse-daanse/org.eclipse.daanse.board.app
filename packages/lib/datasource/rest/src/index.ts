@@ -13,7 +13,7 @@
 
 import type { ActivationContext } from 'org.eclipse.daanse.board.app.lib.core'
 import { serviceId } from 'org.eclipse.daanse.board.app.lib.core'
-import { RestStore, type IRestStoreConfiguration } from './classes'
+import { RestStore, type IRestStoreConfiguration, type ReadReport } from './classes'
 import { ReststorePackage } from './gen/ReststorePackage'
 import { ReststoreFactory } from './gen/ReststoreFactory'
 import { IRestStoreConfigurationImpl } from './gen/IRestStoreConfigurationImpl'
@@ -62,5 +62,16 @@ export function deactivate({ services }: ActivationContext) {
 //   container.bind(symbol).toConstantValue(RestStore);
 // }
 
-export { type RestStore, IRestStoreConfiguration, REST_STORE_FACTORY, factorySymbol }
+export { type RestStore, IRestStoreConfiguration, type ReadReport, REST_STORE_FACTORY, factorySymbol }
 export { ReststorePackage, ReststoreFactory, IRestStoreConfigurationImpl }
+
+/* The rule the store fills an address's variables in by - see the file. */
+export { resolveResourceUrl } from './resolveResourceUrl'
+
+/*
+ * How a path with its parameters is read and written - the form of the
+ * REST source and the REST connection's create-from-URL form both show an
+ * address this way (#1456, #1502), so there is one reading of it.
+ */
+export { splitResourceUrl, joinResourceUrl } from './resourceUrl'
+export type { UrlParameter, ResourceAddress } from './resourceUrl'

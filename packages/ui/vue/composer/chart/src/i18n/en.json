@@ -7,5 +7,9 @@
   "Chart": {
     "series": "Series",
     "labelColumn": "Column for the labels"
+  },
+  "Type": {
+    "name": "Chart data",
+    "summary": "Combines the data of several sources into series for a chart."
   }
 }

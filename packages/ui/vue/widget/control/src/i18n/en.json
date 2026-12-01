@@ -58,6 +58,34 @@
     "placeholder": "Placeholder",
     "fieldGroup": "When committed"
   },
+  "FormHelp": {
+    "options": "The options, in the order they are shown. If the data source gives options too, these come first.",
+    "optionsPath": "Where the list of options is in the data source's answer, as a path such as rows or data.items. Left empty, the answer itself is used if it is a list.",
+    "optionLabel": "The field of each list item that is shown as its label. Left empty, the value is shown.",
+    "optionValue": "The field of each list item that is written when it is chosen. Left empty, the item itself is written if it is a plain value.",
+    "multiple": "Several options can be chosen at once. Each press adds or removes one, and the list of chosen values is written.",
+    "target": "The variable the control writes into and shows. Without one, the control keeps its value to itself.",
+    "placeholder": "What the field or list shows while it has no value.",
+    "states": "The states, in the order a press steps through them. The first state whose value the variable holds is shown; if it holds none, the shared label and colour are shown and a press goes to the first state.",
+    "min": "The lowest value. A lower number is raised to it.",
+    "max": "The highest value. A higher number is lowered to it.",
+    "step": "The step size the value changes by, also with the arrow keys.",
+    "unit": "Written after the value, such as %, °C or km/h.",
+    "detents": "Named stops, evenly spaced along the track in the order listed. If there are any, the thumb stops only on them, shows the stop's label and writes its value; the lower and upper bound, step and marks then do not apply.",
+    "marks": "Marked values on the scale, each with a label.",
+    "markEvery": "Adds a mark every so many steps, counted from the lower bound. Left empty, only the listed marks are shown.",
+    "snap": "The thumb snaps to the nearest mark instead of moving in steps.",
+    "range": "Two thumbs instead of one. The lower one writes into the first variable, the upper one into the variable for the upper thumb.",
+    "upperTarget": "The variable the upper thumb of a range writes into and shows.",
+    "showValue": "Shows the value with its unit beside the label.",
+    "orientation": "Horizontal with the low end on the left, or vertical with the low end at the bottom.",
+    "onLabel": "The label while the toggle is on. Left empty, the shared label is shown in both states.",
+    "labelSide": "Whether the label stands right or left of the switch.",
+    "onValue": "What the toggle writes when turned on. true and false are written as booleans, anything else as typed.",
+    "offValue": "What the toggle writes when turned off.",
+    "onColor": "The colour of the track while on; off, it takes the shared colour. Left empty, the app's accent colour is used.",
+    "value": "What a press writes into the variable."
+  },
   "Action": {
     "value": "Value",
     "label": "Label",
@@ -70,9 +98,18 @@
     "value": "Value",
     "color": "Colour"
   },
+  "FormOptionHelp": {
+    "label": "What the control shows for this value. Left empty, the value itself is shown.",
+    "value": "What the control writes when this entry is chosen.",
+    "color": "The colour while this entry is chosen. Left empty, the control's own colour is used."
+  },
   "FormMark": {
     "at": "At value",
     "label": "Label"
+  },
+  "FormMarkHelp": {
+    "at": "The value on the slider's scale where the mark stands.",
+    "label": "What is written at the mark. Left empty, the value itself."
   },
   "Options": {
     "orientation": {

@@ -21,10 +21,17 @@ import {
 const KpiComposerIdentifier = Symbol.for('KpiComposer')
 import Preview from './Preview.vue'
 import Settings from './Settings.vue'
+import { NAMESPACE } from './i18n'
 
 const previewSymbol = Symbol.for('KpiComposerPreview')
 const settingsSymbol = Symbol.for('KpiComposerSettings')
 
+/*
+ * What the type is called, what it is for, and what each field the
+ * create wizard asks for means - read by the shell under the namespace the
+ * type registers with (#1448).
+ * i18n-keys: composerKpi:Type.*, i18n-keys: composerKpi:Fields.*, i18n-keys: composerKpi:Hints.*
+ */
 export function activate({ services }: ActivationContext) {
   services.register('KpiComposerPreview', Preview)
   services.register('KpiComposerSettings', Settings)
@@ -32,6 +39,7 @@ export function activate({ services }: ActivationContext) {
   services
     .getRequired<DatasourceRepository>(DATASOURCE_REPOSITORY)
     .registerDatasourceType('KpiComposer', {
+      namespace: NAMESPACE,
       answers: ['Folder', 'KPI'],
       icon: 'speed',
       kind: 'composer',

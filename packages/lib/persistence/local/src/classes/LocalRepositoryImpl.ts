@@ -10,6 +10,7 @@
 */
 
 import type { Entity, Repository, WritableRepository } from 'org.eclipse.daanse.board.app.lib.api.persistence'
+import { entryNameOf, entryPathOf, shownEntryName } from 'org.eclipse.daanse.board.app.lib.api.persistence'
 
 import { BaseRepository } from 'org.eclipse.daanse.board.app.lib.repository.persistence'
 import { VALIDITY_CHECK, identifier, ValidityCheckI } from 'org.eclipse.daanse.board.app.lib.persistence.util'
@@ -25,8 +26,8 @@ export default class LocalRepositoryImpl extends BaseRepository implements Writa
   @inject(VALIDITY_CHECK, { optional: true })
   private readonly ValidityCheck!: ValidityCheckI
 
-  init(url: URL, name: string) {
-    super.init(url, name)
+  init(url: URL, name: string, options?: object) {
+    super.init(url, name, options)
   }
 
   sync(): Promise<Entity[]> {
@@ -38,11 +39,9 @@ export default class LocalRepositoryImpl extends BaseRepository implements Writa
     for (const key of Object.keys(localStorage)) {
       const content = this.readWorkspace(key)
       if (content === undefined) continue
-      const copyBaseUri = new URL(this.uri ?? '')
-      copyBaseUri.pathname = key + '.json'
       ret.push({
-        name: key,
-        uri: copyBaseUri,
+        name: shownEntryName(key),
+        uri: this.uriOf(key),
         data: content
       } as Entity)
     }
@@ -81,11 +80,9 @@ export default class LocalRepositoryImpl extends BaseRepository implements Writa
     let pathname = (_pathname.charAt(0) == '/') ? _pathname.slice(1) : _pathname
     let ret: Entity[] = []
     if (this.readWorkspace(pathname) !== undefined) {
-      const copyBaseUri = new URL(this.uri ?? '')
-      copyBaseUri.pathname = pathname + '.json'
       ret.push({
-        name: pathname,
-        uri: copyBaseUri,
+        name: shownEntryName(pathname),
+        uri: this.uriOf(pathname),
         data: localStorage.getItem(pathname)
       } as Entity)
     }
@@ -97,16 +94,14 @@ export default class LocalRepositoryImpl extends BaseRepository implements Writa
   }
 
   findByUri(uri: URL): Promise<Entity[]> {
-    let path = uri.pathname.replace('.json', '')
-    return this.findByFragment(path)
+    return this.findByFragment(this.keyOf(uri))
   }
 
   async getEntityByUri(uri: URL): Promise<Entity | null> {
     if (uri.protocol != this.uri?.protocol || uri.hostname != this.uri?.hostname) {
       return Promise.resolve(null)
     }
-    let path = uri.pathname.replace('.json', '')
-    let entity = await this.findByFragment(path)
+    let entity = await this.findByFragment(this.keyOf(uri))
 
     return Promise.resolve(entity[0])
   }
@@ -115,8 +110,9 @@ export default class LocalRepositoryImpl extends BaseRepository implements Writa
     if (this.checkURI(e)) {
       return Promise.reject('Entity Uri not set or not in Repo')
     }
-    const name = e.uri.pathname.replace('.json', '').replace('/', '')
-    if (Object.keys(localStorage).includes(name)) {
+    const name = entryNameOf(e.uri)
+    /* Also under the encoded key an older version kept it under (#1450): the same board, not a second one. */
+    if (Object.keys(localStorage).includes(name) || Object.keys(localStorage).includes(this.keyOf(e.uri))) {
       return Promise.reject('Entity allready exists! use update!')
     }
     if (e.name == undefined || e.name == '') {
@@ -139,7 +135,7 @@ export default class LocalRepositoryImpl extends BaseRepository implements Writa
     if (!e.uri.pathname.includes('.json')) {
       return Promise.reject('name not contains a .json file type')
     }
-    const name = e.uri.pathname.replace('.json', '').replace('/', '')
+    const name = this.keyOf(e.uri)
 
     localStorage.removeItem(name)
     return Promise.resolve(true)
@@ -155,13 +151,37 @@ export default class LocalRepositoryImpl extends BaseRepository implements Writa
     if (!e.uri.pathname.includes('.json')) {
       return Promise.reject('name not contains a .json file type')
     }
-    const name = e.uri.pathname.replace('.json', '').replace('/', '')
+    const name = this.keyOf(e.uri)
     if (!Object.keys(localStorage).includes(name)) {
       return Promise.reject('Entity not exists! use create!')
     }
 
     localStorage.setItem(name, e.data)
     return Promise.resolve(true)
+  }
+
+  /** The uri of the entry kept under `key`, its name encoded into the path. */
+  private uriOf(key: string): URL {
+    const uri = new URL(this.uri ?? '')
+    uri.pathname = entryPathOf(key)
+    return uri
+  }
+
+  /**
+   * The key an entry's uri names.
+   *
+   * The decoded name, which is what entries are kept under since #1450.
+   * Before that the key was the path as it stood - "Wetter%20Jena" - and a
+   * uri written then (a board's origin, kept across reloads) still says so;
+   * where only that key exists, it is the one meant. Nothing is renamed.
+   */
+  private keyOf(uri: URL): string {
+    const name = entryNameOf(uri)
+    const legacy = uri.pathname.replace(/^\//, '').replace(/\.json$/, '')
+    if (legacy !== name && localStorage.getItem(name) === null && localStorage.getItem(legacy) !== null) {
+      return legacy
+    }
+    return name
   }
 
   private checkURI(e: Entity) {

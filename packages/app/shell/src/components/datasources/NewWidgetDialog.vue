@@ -47,6 +47,8 @@ import {
 } from 'org.eclipse.daanse.board.app.lib.api.widget'
 import { useEList, useRegistrations, useTranslation } from 'org.eclipse.daanse.board.app.ui.vue.composables'
 import { useNewWidget } from '@/composables/useNewWidget'
+import { registerNewPage } from '@/composables/newPage'
+import NewPageDialog from '@/components/boards/NewPageDialog.vue'
 
 const { t } = useTranslation('shell')
 const router = useRouter()
@@ -105,6 +107,18 @@ const pageOptions = computed(() =>
   boardPages.value.map((page: any) => ({ id: page.id, name: page.name || page.id })),
 )
 
+/*
+ * A board without a page has nowhere to put a widget (#1498). The page is
+ * asked for here rather than by sending the person to the overview and
+ * back: it is made the way the overview makes one, becomes the target,
+ * and the widgets are offered as they would have been.
+ */
+const namingPage = ref(false)
+
+function createPage(name: string) {
+  onPage.value = registerNewPage(pages, name)
+}
+
 function labelOf(widget: { name: string; nameKey?: string }) {
   return widget.nameKey ? t(widget.nameKey) : widget.name
 }
@@ -159,9 +173,15 @@ function create() {
     v-model="open"
     :title="t('NewWidget.title', { source: (source as any)?.name ?? '' })"
     size="lg"
+    :persistent="namingPage"
     @cancel="open = false"
   >
-    <p v-if="!boardPages.length" class="note">{{ t('NewWidget.noPages') }}</p>
+    <div v-if="!boardPages.length" class="no-page">
+      <p class="note">{{ t('NewWidget.noPages') }}</p>
+      <DButton intent="primary" size="sm" @click="namingPage = true">
+        {{ t('Board.start.page') }}
+      </DButton>
+    </div>
 
     <template v-else>
       <p class="lead">{{ t('NewWidget.lead') }}</p>
@@ -205,6 +225,14 @@ function create() {
       </DButton>
     </template>
   </DModal>
+
+  <!-- After the dialog above, so it opens over it; while it is open the
+    one above ignores Escape, which belongs to this one. -->
+  <NewPageDialog
+    v-model:open="namingPage"
+    :suggestion="t('NewWidget.pageSuggestion', { count: boardPages.length + 1 })"
+    @create="createPage"
+  />
 </template>
 
 <style scoped>
@@ -212,6 +240,14 @@ function create() {
   margin: 0 0 12px;
   font-size: var(--text-sm);
   color: var(--color-dim);
+}
+
+.no-page {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding-bottom: 14px;
 }
 
 .note {

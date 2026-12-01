@@ -26,10 +26,17 @@ import type { ActivationContext } from 'org.eclipse.daanse.board.app.lib.core'
 const GraphqlDatasourceIdentifier = Symbol.for('GraphQLStoreFactory')
 import Preview from './Preview.vue'
 import Settings from './Settings.vue'
+import { NAMESPACE } from './i18n'
 
 const previewSymbol = Symbol.for('GraphqlPreview')
 const settingsSymbol = Symbol.for('GraphqlSettings')
 
+/*
+ * What the type is called, what it is for, and what each field the
+ * create wizard asks for means - read by the shell under the namespace the
+ * type registers with (#1448).
+ * i18n-keys: datasourceGraphql:Type.*, i18n-keys: datasourceGraphql:Fields.*, i18n-keys: datasourceGraphql:Hints.*
+ */
 export function activate({ services }: ActivationContext) {
   services.register('GraphqlPreview', Preview)
   services.register('GraphqlSettings', Settings)
@@ -37,6 +44,7 @@ export function activate({ services }: ActivationContext) {
   services
     .getRequired<DatasourceRepository>(DATASOURCE_REPOSITORY)
     .registerDatasourceType('graphql', {
+      namespace: NAMESPACE,
       answers: ['object'],
       icon: 'hub',
       connections: ['graphql'],

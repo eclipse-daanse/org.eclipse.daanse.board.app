@@ -14,6 +14,7 @@
 import Preview from './Preview.vue'
 import Settings from './Settings.vue'
 import type { ActivationContext } from 'org.eclipse.daanse.board.app.lib.core'
+import { NAMESPACE } from './i18n'
 import {
   type DatasourceRepository,
   DATASOURCE_REPOSITORY,
@@ -24,6 +25,12 @@ const OgcComposerIdentifier = Symbol.for('OgcFeatureComposer')
 const previewSymbol = Symbol.for('OgcComposerPreview')
 const settingsSymbol = Symbol.for('OgcComposerSettings')
 
+/*
+ * What the type is called, what it is for, and what each field the
+ * create wizard asks for means - read by the shell under the namespace the
+ * type registers with (#1448).
+ * i18n-keys: composerOgc:Type.*, i18n-keys: composerOgc:Fields.*, i18n-keys: composerOgc:Hints.*
+ */
 export function activate({ services }: ActivationContext) {
   services.register('OgcComposerPreview', Preview)
   services.register('OgcComposerSettings', Settings)
@@ -31,6 +38,7 @@ export function activate({ services }: ActivationContext) {
   services
     .getRequired<DatasourceRepository>(DATASOURCE_REPOSITORY)
     .registerDatasourceType('OGC Composer', {
+      namespace: NAMESPACE,
       answers: ['OGCSTAData'],
       icon: 'sensors',
       kind: 'composer',

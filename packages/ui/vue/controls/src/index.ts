@@ -49,8 +49,10 @@ import DFloatingWindow from './DFloatingWindow.vue'
 import DIcon from './DIcon.vue'
 import DIconPicker from './DIconPicker.vue'
 import DInput from './DInput.vue'
+import DJsonTree from './DJsonTree.vue'
 import DModal from './DModal.vue'
 import DRadioGroup from './DRadioGroup.vue'
+import DDurationInput from './DDurationInput.vue'
 import DSelect from './DSelect.vue'
 import DSlider from './DSlider.vue'
 import DSwitch from './DSwitch.vue'
@@ -65,11 +67,13 @@ export {
   DColorInput,
   DDateInput,
   DDivider,
+  DDurationInput,
   DField,
   DFloatingWindow,
   DIcon,
   DIconPicker,
   DInput,
+  DJsonTree,
   DModal,
   DRadioGroup,
   DSelect,
@@ -88,11 +92,13 @@ export const CONTROLS = {
   DColorInput,
   DDateInput,
   DDivider,
+  DDurationInput,
   DField,
   DFloatingWindow,
   DIcon,
   DIconPicker,
   DInput,
+  DJsonTree,
   DModal,
   DRadioGroup,
   DSelect,
@@ -101,6 +107,10 @@ export const CONTROLS = {
   DTable,
   DTabs,
 }
+
+/* The part of an answer a tree shows (#1517), for whoever draws one. */
+export { EXCERPT_LIMITS, excerptOf } from './jsonExcerpt'
+export type { Excerpt, ExcerptLimits } from './jsonExcerpt'
 
 /* Its texts - collected by lib.i18next, see src/i18n. */
 export { ControlsTranslations } from './i18n'

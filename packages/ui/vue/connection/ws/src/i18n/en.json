@@ -1,0 +1,12 @@
+{
+  "Type": {
+    "name": "WebSocket",
+    "summary": "A WebSocket endpoint. The connection stays open and delivers each message as soon as the server sends it."
+  },
+  "Fields": {
+    "url": "Address"
+  },
+  "Hints": {
+    "url": "The address of the endpoint, e.g. wss://example.com/socket."
+  }
+}

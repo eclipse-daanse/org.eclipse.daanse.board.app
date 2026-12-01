@@ -5,6 +5,8 @@
   "Input": {
     "choose": "Choose variable",
     "ownValue": "Enter the value yourself",
-    "bind": "Bind to a variable"
+    "bind": "Bind to a variable",
+    "fromValue": "New variable from this value",
+    "missing": "{{name}} (not on the board)"
   }
 }

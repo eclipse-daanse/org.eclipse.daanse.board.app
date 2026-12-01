@@ -27,10 +27,17 @@ import type { ActivationContext } from 'org.eclipse.daanse.board.app.lib.core'
 const SqlXmlaDatasourceIdentifier = Symbol.for('SqlXmlaStoreFactory')
 import Preview from './Preview.vue'
 import Settings from './Settings.vue'
+import { NAMESPACE } from './i18n'
 
 const previewSymbol = Symbol.for('SqlXmlaPreview')
 const settingsSymbol = Symbol.for('SqlXmlaSettings')
 
+/*
+ * What the type is called, what it is for, and what each field the
+ * create wizard asks for means - read by the shell under the namespace the
+ * type registers with (#1448).
+ * i18n-keys: datasourceSqlXmla:Type.*, i18n-keys: datasourceSqlXmla:Fields.*, i18n-keys: datasourceSqlXmla:Hints.*
+ */
 export function activate({ services }: ActivationContext) {
   services.register('SqlXmlaPreview', Preview)
   services.register('SqlXmlaSettings', Settings)
@@ -38,6 +45,7 @@ export function activate({ services }: ActivationContext) {
   services
     .getRequired<DatasourceRepository>(DATASOURCE_REPOSITORY)
     .registerDatasourceType('sql_xmla', {
+      namespace: NAMESPACE,
       answers: ['DataTable', 'object', 'string'],
       icon: 'storage',
       connections: ['xmla'],

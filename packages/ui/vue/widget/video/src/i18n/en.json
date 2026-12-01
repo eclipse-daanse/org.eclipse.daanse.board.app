@@ -6,9 +6,16 @@
   "FormFit": {
     "fit": "Fit"
   },
+  "FormFitHelp": {
+    "fit": "How the video fits the frame of the widget: cover and crop, show it whole, stretch, only scale down, or original size."
+  },
   "Form": {
     "videoUrl": "Address",
     "videoFitSettings": "Display"
+  },
+  "FormHelp": {
+    "videoUrl": "Path or URL of the video file.",
+    "videoFitSettings": "How the video is fitted into the frame of the widget."
   },
   "Options": {
     "fit": {

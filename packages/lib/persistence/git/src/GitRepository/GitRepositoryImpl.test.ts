@@ -68,3 +68,31 @@ describe('a git place', () => {
     expect(names).toEqual(['a.json'])
   })
 })
+
+/*
+ * File names with a space (#1450). A listed uri encodes the path and loading
+ * decodes it, so a file called "Wetter Jena.json" and one an older version
+ * wrote as "Wetter%20Jena.json" are both found again - each as itself.
+ */
+describe('a git file whose name has a space', () => {
+  function readable(name: string) {
+    const file = new File(name, name, `h-${name}`, content)
+    ;(file as unknown as { fetchContent: () => Promise<void> }).fetchContent = async () => {}
+    ;(file as unknown as { getContent: () => string }).getContent = () => `content of ${name}`
+    return file
+  }
+
+  it('is listed by its name and loads, also when an older version wrote it encoded', async () => {
+    const repository = repositoryOn([readable('Wetter Jena.json'), readable('Alt%20S%C3%BCd.json')], { count: 1 })
+    const listed = await repository.findAll()
+    expect(listed.map((entry) => entry.name)).toEqual(['Wetter Jena.json', 'Alt Süd.json'])
+    expect(new Set(listed.map((entry) => String(entry.uri))).size).toBe(2)
+
+    const loaded = await Promise.all(listed.map((entry) => repository.getEntityByUri(entry.uri)))
+    expect(loaded.map((entry) => entry?.data)).toEqual([
+      'content of Wetter Jena.json',
+      'content of Alt%20S%C3%BCd.json',
+    ])
+  })
+})
+

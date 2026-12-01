@@ -15,5 +15,15 @@
     "run": "Ausführen",
     "tabs": "Ergebnis oder Meldungen",
     "nothingRun": "Noch nichts ausgeführt"
+  },
+  "Type": {
+    "name": "SQL über XMLA",
+    "summary": "Schickt eine SQL-Abfrage über eine XMLA-Verbindung und liefert das Ergebnis als Tabelle."
+  },
+  "Fields": {
+    "sql": "SQL-Abfrage"
+  },
+  "Hints": {
+    "sql": "Die SQL-Abfrage, die der Server ausführt."
   }
 }

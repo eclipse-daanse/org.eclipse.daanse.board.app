@@ -13,6 +13,7 @@
 
 import { BaseRepository } from 'org.eclipse.daanse.board.app.lib.repository.persistence'
 import type { Entity, WritableRepository } from 'org.eclipse.daanse.board.app.lib.api.persistence'
+import { entryNameOf, entryPathOf, shownEntryName } from 'org.eclipse.daanse.board.app.lib.api.persistence'
 import { VALIDITY_CHECK, type ValidityCheckI } from 'org.eclipse.daanse.board.app.lib.persistence.util'
 import { injectable, inject } from '@eclipse-daanse/tsm'
 import { ensurePermission, forgetDirectory, rememberDirectory } from './handleStore'
@@ -52,7 +53,7 @@ export default class FileSystemRepositoryImpl extends BaseRepository implements 
   private directory?: FileSystemDirectoryHandle
 
   init(url: URL, name: string, options?: { handle?: FileSystemDirectoryHandle }) {
-    super.init(url, name)
+    super.init(url, name, options)
     if (options?.handle) this.directory = options.handle
   }
 
@@ -118,9 +119,9 @@ export default class FileSystemRepositoryImpl extends BaseRepository implements 
 
   async getEntityByUri(uri: URL): Promise<Entity | null> {
     if (!this.belongsHere(uri)) return null
-    const path = this.fileNameOf(uri)
     const directory = this.directory
     if (!directory || !(await ensurePermission(directory, false))) return null
+    const path = await this.existingFileOf(uri)
     try {
       const { folder, fileName } = await this.folderOf(path, { create: false })
       return await this.read(path, await folder.getFileHandle(fileName))
@@ -132,15 +133,16 @@ export default class FileSystemRepositoryImpl extends BaseRepository implements 
   async create(e: Entity): Promise<unknown> {
     const path = this.fileNameOf(e.uri)
     await this.writable()
-    if (await this.exists(path)) {
+    /* Also as the encoded file an older version wrote (#1450): the same board, not a second one. */
+    if ((await this.exists(path)) || (await this.exists(await this.existingFileOf(e.uri)))) {
       return Promise.reject('Entity allready exists! use update!')
     }
     return this.write(path, e.data)
   }
 
   async update(e: Entity): Promise<unknown> {
-    const path = this.fileNameOf(e.uri)
     await this.writable()
+    const path = await this.existingFileOf(e.uri)
     if (!(await this.exists(path))) {
       return Promise.reject('Entity not exists! use create!')
     }
@@ -158,8 +160,8 @@ export default class FileSystemRepositoryImpl extends BaseRepository implements 
   }
 
   async delete(e: Entity): Promise<unknown> {
-    const path = this.fileNameOf(e.uri)
     await this.writable()
+    const path = await this.existingFileOf(e.uri)
     const { folder, fileName } = await this.folderOf(path, { create: false })
     await folder.removeEntry(fileName)
     return true
@@ -217,9 +219,10 @@ export default class FileSystemRepositoryImpl extends BaseRepository implements 
     try {
       const content = JSON.parse(await (await handle.getFile()).text())
       if (this.validityCheck && !this.validityCheck.checkContent(content)) return null
+      const name = fileName.replace(/\.json$/, '')
       const uri = new URL(this.uri.toString())
-      uri.pathname = '/' + fileName
-      return { name: fileName.replace(/\.json$/, ''), uri, data: content }
+      uri.pathname = entryPathOf(name)
+      return { name: shownEntryName(name), uri, data: content }
     } catch {
       /* Not every .json in a folder is a board; passing over one is normal. */
       return null
@@ -230,8 +233,27 @@ export default class FileSystemRepositoryImpl extends BaseRepository implements 
     return uri.protocol === this.uri?.protocol && uri.hostname === this.uri?.hostname
   }
 
+  /**
+   * The file an entry's uri names - decoded, so "Wetter Jena" is written as
+   * `Wetter Jena.json` and not `Wetter%20Jena.json` (#1450). A file written
+   * under the encoded name before that is still found by its listed uri,
+   * which encodes the `%` it has in its name.
+   */
   private fileNameOf(uri: URL): string {
-    const name = uri.pathname.replace(/^\//, '')
-    return name.endsWith('.json') ? name : name + '.json'
+    return entryNameOf(uri) + '.json'
+  }
+
+  /**
+   * The file an existing entry is in. A uri written before #1450 - a board's
+   * origin, kept across reloads - names the file by its path as it stood,
+   * and a file written then carries that encoded name; where only that file
+   * exists, it is the one meant. Nothing is renamed.
+   */
+  private async existingFileOf(uri: URL): Promise<string> {
+    const decoded = this.fileNameOf(uri)
+    const stood = uri.pathname.replace(/^\//, '')
+    const legacy = stood.endsWith('.json') ? stood : stood + '.json'
+    if (legacy !== decoded && !(await this.exists(decoded)) && (await this.exists(legacy))) return legacy
+    return decoded
   }
 }

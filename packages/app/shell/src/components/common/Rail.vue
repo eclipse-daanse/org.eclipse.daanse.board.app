@@ -184,10 +184,18 @@ function byKeyboard(event: FocusEvent): boolean {
         heads the column it belongs to, and the bar beside it starts
         where the content starts.
       -->
-      <div class="rail__brand">
+      <!-- And the way back to the start page, where a board is opened or
+        a new one made - nothing else led there with a board open (#1435). -->
+      <button
+        type="button"
+        class="rail__brand"
+        :title="t('Rail.home')"
+        :aria-label="t('Rail.home')"
+        @click="go('/')"
+      >
         <span class="rail__mark" aria-hidden="true">D</span>
-        <span class="rail__name">{{ t('Header.brand') }}</span>
-      </div>
+        <span class="rail__name" aria-hidden="true">{{ t('Header.brand') }}</span>
+      </button>
 
       <ul class="rail__areas">
         <li v-for="area in areas" :key="area.id" class="rail__area">
@@ -284,8 +292,13 @@ function byKeyboard(event: FocusEvent): boolean {
   display: flex;
   align-items: center;
   flex: none;
+  width: 100%;
   height: var(--spacing-topbar, 42px);
   padding: 0 16px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
   font-family: var(--font-sans);
   font-size: var(--text-base, 13px);
   font-weight: 600;
@@ -374,6 +387,7 @@ function byKeyboard(event: FocusEvent): boolean {
   border-radius: var(--radius-xs, 2px);
   background: var(--color-accent);
 }
+.rail__brand:focus-visible,
 .ri:focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: -2px;

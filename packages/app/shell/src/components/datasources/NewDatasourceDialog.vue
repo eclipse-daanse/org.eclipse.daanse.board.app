@@ -35,9 +35,11 @@ import {
   useTranslation,
 } from 'org.eclipse.daanse.board.app.ui.vue.composables'
 import { DIconPicker, DInput, DSelect } from 'org.eclipse.daanse.board.app.ui.vue.controls'
+import { useTypeTexts } from '../../composables/useTypeTexts'
 import CreateWizard from './CreateWizard.vue'
 import ModelFields, { type Choice } from './ModelFields.vue'
 import TagInput from './TagInput.vue'
+import { makeDatasource } from '../../composables/makeModelled'
 
 const open = defineModel<boolean>({ required: true })
 const props = defineProps<{
@@ -90,8 +92,8 @@ const groups = computed(() => [
   },
 ])
 
-const summaryOf = (each: string) =>
-  describeModel(datasources.getDatasourceIdentifiers(each)?.Model)?.documentation
+/* Named and described by the type's language pack, the model as fallback (#1448). */
+const { nameOf, summaryOf } = useTypeTexts('datasource')
 
 const iconOf = (each: string) => datasources.getDatasourceIdentifiers(each)?.icon ?? 'database'
 
@@ -224,27 +226,16 @@ const ready = computed(() => !!type.value && !!name.value.trim() && !missing.val
 
 function create() {
   if (!ready.value) return
-  const settings = { ...config.value }
-  if (needsConnection.value) settings.connection = connection.value
-
-  const datasource = datasources.createDatasource(type.value, settings)
-  datasource.name = name.value.trim()
-  /* Empty means "the one the type carries" - storing that here would freeze
-    a default that should follow the type. */
-  if (icon.value.trim()) datasource.icon = icon.value.trim()
-  for (const tag of tags.value) datasource.tags.add(tag)
-  /* The settings name the connection by id; the model holds the reference. */
-  datasource.connection = connections.value.find((each: any) => each.uid === connection.value)
-  /*
-   * A type that brings no model - a composer - is configured afterwards, in
-   * the editor, and until then its live store cannot be built. That is a
-   * half-finished source, not a failed one.
-   */
-  try {
-    datasources.saveDatasource(datasource)
-  } catch (error) {
-    console.warn(`${datasource.uid} is not live yet:`, error)
-  }
+  const datasource = makeDatasource(datasources, {
+    type: type.value,
+    name: name.value,
+    icon: icon.value,
+    tags: tags.value,
+    config: config.value,
+    connection: needsConnection.value
+      ? (connections.value.find((each: any) => each.uid === connection.value) as any)
+      : undefined,
+  })
   open.value = false
   emit('created', datasource.uid as string)
 }
@@ -257,6 +248,7 @@ function create() {
     :title="t('Tree.newSource')"
     :lead="t('Datasource.createLead')"
     :groups="groups"
+    :name-of="nameOf"
     :summary-of="summaryOf"
     :icon-of="iconOf"
     :ready="ready"

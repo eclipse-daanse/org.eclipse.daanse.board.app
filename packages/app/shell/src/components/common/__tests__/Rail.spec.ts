@@ -209,4 +209,11 @@ describe('the rail', () => {
     await wrapper.findAll('.ri')[0].trigger('click')
     expect(push).toHaveBeenCalledWith('/board/b2')
   })
+
+  /* Nothing led back to the start page with a board open (#1435). */
+  it('leads from the mark to the start page', async () => {
+    const { wrapper } = setUp()
+    await wrapper.find('.rail__brand').trigger('click')
+    expect(push).toHaveBeenCalledWith('/')
+  })
 })

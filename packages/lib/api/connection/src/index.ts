@@ -39,6 +39,16 @@ export interface PubSubConnection {
 
 export type PubSubEvents = 'connect' | 'message' | 'close' | 'error';
 
+/** What a {@link ConnectionIdentifiers.FromUrl} form asks to be created. */
+export interface FromUrlProposal {
+    /** An existing connection, by uid, or one to make. */
+    connection:
+        | { reuse: string }
+        | { type: string; name: string; config: Record<string, unknown> };
+    /** The data source to make on it. */
+    datasource: { type: string; name: string; config: Record<string, unknown> };
+}
+
 export interface ConnectionIdentifiers {
     Connection: symbol;
     Settings: symbol;
@@ -63,6 +73,22 @@ export interface ConnectionIdentifiers {
      * form from the model.
      */
     Create?: symbol;
+    /**
+     * A form that turns one pasted address into a connection of this type
+     * and a data source on it (#1502).
+     *
+     * People usually have one full URL, copied from an API's documentation
+     * or the browser, not a base address and a path. A type that can read
+     * such an address offers this; the shell shows it as "Create from URL"
+     * wherever connections are made, and creates what the form proposes
+     * through the same repository calls as the two create dialogs. The
+     * component emits `create` with a {@link FromUrlProposal} and `cancel`.
+     * It is given `recognise`, which asks the data source types whether
+     * the answer is a service of theirs, best match first (#1512) - see
+     * `RecognitionInput` and `RecognisedSource` in lib.api.datasource.
+     * Optional: a type without one is simply not offered there.
+     */
+    FromUrl?: symbol;
     /**
      * The symbol this type wears in lists - a Material Symbols name.
      *
