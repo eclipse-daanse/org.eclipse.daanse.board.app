@@ -56,6 +56,7 @@ import DSlider from './DSlider.vue'
 import DSwitch from './DSwitch.vue'
 import DTable from './DTable.vue'
 import DTabs from './DTabs.vue'
+import DTimeline from './DTimeline.vue'
 
 export {
   DButton,
@@ -77,6 +78,7 @@ export {
   DSwitch,
   DTable,
   DTabs,
+  DTimeline,
 }
 
 /** Every control, for registering them all at once. */
@@ -100,6 +102,7 @@ export const CONTROLS = {
   DSwitch,
   DTable,
   DTabs,
+  DTimeline,
 }
 
 /* Its texts - collected by lib.i18next, see src/i18n. */

@@ -1,6 +1,11 @@
 {
   "Widget": {
-    "name": "Visual chart"
+    "name": "Visual chart",
+    "space": "3D chart",
+    "parts": "Parts of a whole",
+    "flows": "Flows",
+    "time": "Time chart",
+    "spread": "Change and spread"
   },
   "Form": {
     "drawGroup": "What it draws",
@@ -17,10 +22,17 @@
     "motionGroup": "Motion",
     "autoRotate": "Turn slowly by itself",
     "topN": "Bars at once",
-    "frameDuration": "Time per step (ms)",
+    "frameDuration": "Time per period (ms)",
     "displayGroup": "Display",
     "showScale": "Show the scale of values",
-    "showLabels": "Show names"
+    "showLabels": "Show names",
+    "timeline": "Play time as a timeline",
+    "autoplay": "Start playing by itself",
+    "repeatBy": "Repeat the chart for each",
+    "openColumn": "Opens with the column",
+    "closeColumn": "Closes with the column",
+    "lowColumn": "Lowest value from the column",
+    "highColumn": "Highest value from the column"
   },
   "Options": {
     "kind": {
@@ -36,7 +48,9 @@
       "waterfall": "Waterfall",
       "chord": "Ties around a circle (chord)",
       "boxplot": "Spread (box plot)",
-      "cube": "Cube"
+      "cube": "Cube",
+      "candlestick": "Candlesticks",
+      "sankey3d": "Flows in layers (3D Sankey)"
     },
     "palette": {
       "aurora": "Aurora",
@@ -44,6 +58,11 @@
       "sunset": "Sunset",
       "forest": "Forest",
       "mono": "Greys"
+    },
+    "repeatBy": {
+      "none": "Nothing - one chart",
+      "rows": "Member of the rows",
+      "columns": "Member of the columns"
     }
   },
   "Placeholder": {
@@ -56,12 +75,12 @@
     "needsGrid": "A surface needs at least two rows and two columns of numbers.",
     "needsThreeNumbers": "Points in space need three columns of numbers.",
     "needsValues": "No row has a value above zero to draw.",
-    "needsValues": "No row has a value above zero to draw.",
     "needsFlows": "No row leads from one thing to another. Use two label columns, or labels with levels.",
     "needsDates": "No label in the table reads as a day.",
     "needsSteps": "A stream needs its layers over at least two steps: several columns of numbers, or labels whose last level is the step.",
-    "needsFlows": "No row leads from one thing to another. Use two label columns, or labels with levels.",
-    "needsThreeAxes": "A cube needs three axes: labels with two levels and several columns of numbers, or labels with three levels and a column of values."
+    "needsThreeAxes": "A cube needs three axes: labels with two levels and several columns of numbers, or labels with three levels and a column of values.",
+    "needsCandles": "A candlestick needs at least two columns of numbers: what a period opens and what it closes with.",
+    "needsLayers": "Flows in layers need labels with at least three levels: the layer, and two stages to flow between."
   },
   "Hint": {
     "turn": "Drag to turn, scroll to zoom, double-click to go back"
@@ -73,6 +92,13 @@
     "lowerQuartile": "Lower quartile",
     "median": "Median",
     "upperQuartile": "Upper quartile",
-    "highest": "Highest"
+    "highest": "Highest",
+    "open": "Open",
+    "close": "Close",
+    "low": "Low",
+    "high": "High"
+  },
+  "Repeat": {
+    "more": "{{count}} more not shown"
   }
 }

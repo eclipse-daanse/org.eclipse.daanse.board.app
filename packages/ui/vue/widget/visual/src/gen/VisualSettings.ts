@@ -22,6 +22,7 @@ import type { EObject } from '@emfts/core';
 import type { VisualKind } from './VisualKind.js';
 import type { VariableWrapper } from 'org.eclipse.daanse.board.app.lib.variables';
 import type { VisualPalette } from './VisualPalette.js';
+import type { VisualRepeat } from './VisualRepeat.js';
 
 /**
  * VisualSettings
@@ -42,5 +43,12 @@ export interface VisualSettings extends EObject {
   showLabels?: boolean;
   topN?: number;
   frameDuration?: number;
+  timeline?: boolean;
+  autoplay?: boolean;
+  repeatBy?: VisualRepeat;
+  openColumn?: VariableWrapper<string>;
+  closeColumn?: VariableWrapper<string>;
+  lowColumn?: VariableWrapper<string>;
+  highColumn?: VariableWrapper<string>;
 
 }

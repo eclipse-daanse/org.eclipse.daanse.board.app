@@ -104,6 +104,9 @@ export class ChartsettingsPackage extends BasicEPackage {
     CHART_SETTINGS__X_TICKS_HORIZONTAL: null as unknown as EAttribute | EReference,
     CHART_SETTINGS__X_TICKS_LIMIT: null as unknown as EAttribute | EReference,
     CHART_SETTINGS__DATE_DISPLAY_FORMAT: null as unknown as EAttribute | EReference,
+    CHART_SETTINGS__TIMELINE: null as unknown as EAttribute | EReference,
+    CHART_SETTINGS__AUTOPLAY: null as unknown as EAttribute | EReference,
+    CHART_SETTINGS__FRAME_DURATION: null as unknown as EAttribute | EReference,
   };
 
   private constructor() {
@@ -534,6 +537,33 @@ export class ChartsettingsPackage extends BasicEPackage {
     chartSettingsClass.getEStructuralFeatures().push(chartSettings_dateDisplayFormat);
     ChartsettingsPackage.Literals.CHART_SETTINGS__DATE_DISPLAY_FORMAT = chartSettings_dateDisplayFormat;
 
+    // Create timeline feature
+    const chartSettings_timeline = new BasicEReference();
+    chartSettings_timeline.setContainment(false);
+    chartSettings_timeline.setName('timeline');
+    chartSettings_timeline.setLowerBound(0);
+    chartSettings_timeline.setUpperBound(1);
+    chartSettingsClass.getEStructuralFeatures().push(chartSettings_timeline);
+    ChartsettingsPackage.Literals.CHART_SETTINGS__TIMELINE = chartSettings_timeline;
+
+    // Create autoplay feature
+    const chartSettings_autoplay = new BasicEReference();
+    chartSettings_autoplay.setContainment(false);
+    chartSettings_autoplay.setName('autoplay');
+    chartSettings_autoplay.setLowerBound(0);
+    chartSettings_autoplay.setUpperBound(1);
+    chartSettingsClass.getEStructuralFeatures().push(chartSettings_autoplay);
+    ChartsettingsPackage.Literals.CHART_SETTINGS__AUTOPLAY = chartSettings_autoplay;
+
+    // Create frameDuration feature
+    const chartSettings_frameDuration = new BasicEReference();
+    chartSettings_frameDuration.setContainment(false);
+    chartSettings_frameDuration.setName('frameDuration');
+    chartSettings_frameDuration.setLowerBound(0);
+    chartSettings_frameDuration.setUpperBound(1);
+    chartSettingsClass.getEStructuralFeatures().push(chartSettings_frameDuration);
+    ChartsettingsPackage.Literals.CHART_SETTINGS__FRAME_DURATION = chartSettings_frameDuration;
+
 
     // ============================================
     // Set ESuperTypes (must be done after all classes are created)
@@ -584,6 +614,9 @@ export class ChartsettingsPackage extends BasicEPackage {
     (ChartsettingsPackage.Literals.CHART_SETTINGS__X_TICKS_HORIZONTAL as BasicEReference).setEType(requireEPackage('http://org.eclipse.daanse.board.app.lib.variables').getEClassifier('VariableWrapper')!);
     (ChartsettingsPackage.Literals.CHART_SETTINGS__X_TICKS_LIMIT as BasicEReference).setEType(requireEPackage('http://org.eclipse.daanse.board.app.lib.variables').getEClassifier('VariableWrapper')!);
     (ChartsettingsPackage.Literals.CHART_SETTINGS__DATE_DISPLAY_FORMAT as BasicEReference).setEType(requireEPackage('http://org.eclipse.daanse.board.app.lib.variables').getEClassifier('VariableWrapper')!);
+    (ChartsettingsPackage.Literals.CHART_SETTINGS__TIMELINE as BasicEReference).setEType(requireEPackage('http://org.eclipse.daanse.board.app.lib.variables').getEClassifier('VariableWrapper')!);
+    (ChartsettingsPackage.Literals.CHART_SETTINGS__AUTOPLAY as BasicEReference).setEType(requireEPackage('http://org.eclipse.daanse.board.app.lib.variables').getEClassifier('VariableWrapper')!);
+    (ChartsettingsPackage.Literals.CHART_SETTINGS__FRAME_DURATION as BasicEReference).setEType(requireEPackage('http://org.eclipse.daanse.board.app.lib.variables').getEClassifier('VariableWrapper')!);
 
     // ============================================
     // Set EOpposites (must be done after all features are created) (#59)

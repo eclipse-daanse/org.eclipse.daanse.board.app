@@ -61,6 +61,9 @@ export class ChartSettingsImpl extends BasicEObject implements ChartSettings {
   static readonly X_TICKS_HORIZONTAL: number = 26;
   static readonly X_TICKS_LIMIT: number = 27;
   static readonly DATE_DISPLAY_FORMAT: number = 28;
+  static readonly TIMELINE: number = 29;
+  static readonly AUTOPLAY: number = 30;
+  static readonly FRAME_DURATION: number = 31;
 
   // Private fields
   private _seriesSettings!: EList<SeriesSettings>;
@@ -92,6 +95,9 @@ export class ChartSettingsImpl extends BasicEObject implements ChartSettings {
   private _xTicksHorizontal: VariableWrapper<boolean> = new VariableWrapper<boolean>();
   private _xTicksLimit: VariableWrapper<number> = new VariableWrapper<number>();
   private _dateDisplayFormat: VariableWrapper<string> = new VariableWrapper<string>();
+  private _timeline: VariableWrapper<boolean> = new VariableWrapper<boolean>();
+  private _autoplay: VariableWrapper<boolean> = new VariableWrapper<boolean>();
+  private _frameDuration: VariableWrapper<number> = new VariableWrapper<number>();
 
   /**
    * Returns the EClass of this object
@@ -712,6 +718,78 @@ export class ChartSettingsImpl extends BasicEObject implements ChartSettings {
     }
   }
 
+  get timeline(): VariableWrapper<boolean> {
+    return this._timeline!;
+  }
+
+  set timeline(value: VariableWrapper<boolean>) {
+    const oldValue = this._timeline;
+    this._timeline = value;
+    if (this.eDeliver()) {
+      this.eNotify({
+        getNotifier: () => this,
+        getEventType: () => 1, // SET
+        getFeature: () => this.eClass().getEStructuralFeature(ChartSettingsImpl.TIMELINE),
+        getOldValue: () => oldValue,
+        getNewValue: () => value,
+        getPosition: () => -1,
+        wasSet: () => true,
+        isTouch: () => false,
+        isReset: () => false,
+        getFeatureID: () => ChartSettingsImpl.TIMELINE,
+        merge: () => false
+      });
+    }
+  }
+
+  get autoplay(): VariableWrapper<boolean> {
+    return this._autoplay!;
+  }
+
+  set autoplay(value: VariableWrapper<boolean>) {
+    const oldValue = this._autoplay;
+    this._autoplay = value;
+    if (this.eDeliver()) {
+      this.eNotify({
+        getNotifier: () => this,
+        getEventType: () => 1, // SET
+        getFeature: () => this.eClass().getEStructuralFeature(ChartSettingsImpl.AUTOPLAY),
+        getOldValue: () => oldValue,
+        getNewValue: () => value,
+        getPosition: () => -1,
+        wasSet: () => true,
+        isTouch: () => false,
+        isReset: () => false,
+        getFeatureID: () => ChartSettingsImpl.AUTOPLAY,
+        merge: () => false
+      });
+    }
+  }
+
+  get frameDuration(): VariableWrapper<number> {
+    return this._frameDuration!;
+  }
+
+  set frameDuration(value: VariableWrapper<number>) {
+    const oldValue = this._frameDuration;
+    this._frameDuration = value;
+    if (this.eDeliver()) {
+      this.eNotify({
+        getNotifier: () => this,
+        getEventType: () => 1, // SET
+        getFeature: () => this.eClass().getEStructuralFeature(ChartSettingsImpl.FRAME_DURATION),
+        getOldValue: () => oldValue,
+        getNewValue: () => value,
+        getPosition: () => -1,
+        wasSet: () => true,
+        isTouch: () => false,
+        isReset: () => false,
+        getFeatureID: () => ChartSettingsImpl.FRAME_DURATION,
+        merge: () => false
+      });
+    }
+  }
+
   // Reflective API
 
   /**
@@ -778,6 +856,12 @@ export class ChartSettingsImpl extends BasicEObject implements ChartSettings {
         return this.xTicksLimit;
       case ChartSettingsImpl.DATE_DISPLAY_FORMAT:
         return this.dateDisplayFormat;
+      case ChartSettingsImpl.TIMELINE:
+        return this.timeline;
+      case ChartSettingsImpl.AUTOPLAY:
+        return this.autoplay;
+      case ChartSettingsImpl.FRAME_DURATION:
+        return this.frameDuration;
       default:
         return super.eGet(feature);
     }
@@ -910,6 +994,18 @@ export class ChartSettingsImpl extends BasicEObject implements ChartSettings {
         this.dateDisplayFormat = newValue as VariableWrapper<string>;
         super.eSet(feature, newValue);
         break;
+      case ChartSettingsImpl.TIMELINE:
+        this.timeline = newValue as VariableWrapper<boolean>;
+        super.eSet(feature, newValue);
+        break;
+      case ChartSettingsImpl.AUTOPLAY:
+        this.autoplay = newValue as VariableWrapper<boolean>;
+        super.eSet(feature, newValue);
+        break;
+      case ChartSettingsImpl.FRAME_DURATION:
+        this.frameDuration = newValue as VariableWrapper<number>;
+        super.eSet(feature, newValue);
+        break;
       default:
         super.eSet(feature, newValue);
     }
@@ -979,6 +1075,12 @@ export class ChartSettingsImpl extends BasicEObject implements ChartSettings {
         return this._xTicksLimit !== new VariableWrapper<number>();
       case ChartSettingsImpl.DATE_DISPLAY_FORMAT:
         return this._dateDisplayFormat !== new VariableWrapper<string>();
+      case ChartSettingsImpl.TIMELINE:
+        return this._timeline !== new VariableWrapper<boolean>();
+      case ChartSettingsImpl.AUTOPLAY:
+        return this._autoplay !== new VariableWrapper<boolean>();
+      case ChartSettingsImpl.FRAME_DURATION:
+        return this._frameDuration !== new VariableWrapper<number>();
       default:
         return super.eIsSet(feature);
     }
@@ -1077,6 +1179,15 @@ export class ChartSettingsImpl extends BasicEObject implements ChartSettings {
       case ChartSettingsImpl.DATE_DISPLAY_FORMAT:
         this._dateDisplayFormat = new VariableWrapper<string>();
         return;
+      case ChartSettingsImpl.TIMELINE:
+        this._timeline = new VariableWrapper<boolean>();
+        return;
+      case ChartSettingsImpl.AUTOPLAY:
+        this._autoplay = new VariableWrapper<boolean>();
+        return;
+      case ChartSettingsImpl.FRAME_DURATION:
+        this._frameDuration = new VariableWrapper<number>();
+        return;
       default:
         super.eUnset(feature);
     }
@@ -1121,6 +1232,9 @@ export class ChartSettingsImpl extends BasicEObject implements ChartSettings {
       xTicksHorizontal: this.xTicksHorizontal,
       xTicksLimit: this.xTicksLimit,
       dateDisplayFormat: this.dateDisplayFormat,
+      timeline: this.timeline,
+      autoplay: this.autoplay,
+      frameDuration: this.frameDuration,
     };
   }
 }

@@ -22,6 +22,7 @@ import { columnNamed, columnsOf, rowLabel, type Columns, type Table } from './ta
 import { isLight, onDark, paletteNamed, withAlpha, type Palette } from './palettes'
 import type { Kind } from './drawing'
 import type { Cube } from './kinds/cube'
+import type { Layers } from './kinds/sankey3d'
 
 /** Where the camera of a 3D box stands until the reader turns it, and goes back to on a double click. */
 export const HOME_VIEW = { alpha: 24, beta: 38, distance: 380 } as const
@@ -59,6 +60,17 @@ export interface Look {
   showLabels: boolean
   topN: number
   frameDuration: number
+  /** Whether a table with time in it is played one period at a time. */
+  timeline: boolean
+  /** Whether the timeline starts playing by itself. */
+  autoplay: boolean
+  /** Whether the chart is repeated, once per member of the rows or the columns. */
+  repeatBy: 'none' | 'rows' | 'columns'
+  /** For the candlestick: the columns of a period's open, close, lowest and highest value. */
+  openColumn: string
+  closeColumn: string
+  lowColumn: string
+  highColumn: string
   /** The board's text colour, which every label and line follows. */
   textColor: string
   /** For month and day names, and for numbers. */
@@ -72,7 +84,7 @@ export interface Look {
 }
 
 /** The words a drawing says in its tooltips; the widget has them translated. */
-export const WORDS = ['change', 'runningTotal', 'lowest', 'lowerQuartile', 'median', 'upperQuartile', 'highest'] as const
+export const WORDS = ['change', 'runningTotal', 'lowest', 'lowerQuartile', 'median', 'upperQuartile', 'highest', 'open', 'close', 'low', 'high'] as const
 export type Word = (typeof WORDS)[number]
 
 export type Problem =
@@ -96,12 +108,16 @@ export type Problem =
   | 'needsSteps'
   /** A cube needs three axes to stand on. */
   | 'needsThreeAxes'
+  /** A candlestick needs at least what a period opens and closes with. */
+  | 'needsCandles'
+  /** Flows in layers need a layer and two stages in each label. */
+  | 'needsLayers'
 
 /* ECharts' option is a large open object, and echarts-gl's half is not typed at all. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type Option = Record<string, any>
 
-export type Drawing = { option: Option } | { cube: Cube } | { problem: Problem }
+export type Drawing = { option: Option } | { cube: Cube } | { layers: Layers } | { problem: Problem }
 
 
 /* ------------------------------------------------------------- shared */
