@@ -111,15 +111,21 @@ interface Choice {
   datasource: FromUrlMatch['datasource']
 }
 const choices = computed<Choice[]>(() => {
-  const recognised = new Set(matches.value.map((each) => each.type))
+  /* A match that brings no connection is read as a cut path: only a type that reads one may be. */
+  const paths = new Set(props.sourceTypes.map((each) => each.type))
+  const offered = matches.value.filter((each) => each.connection || paths.has(each.type))
+  const recognised = new Set(offered.map((each) => each.type))
   const byPath = [...props.sourceTypes]
     .filter((each) => !recognised.has(each.type))
     .sort((a, b) => Number(b.type === 'rest') - Number(a.type === 'rest'))
     .map((each) => ({ ...each, datasource: { config: {} } }))
-  return [...matches.value, ...byPath]
+  return [...offered, ...byPath]
 })
-const choice = ref(0)
-const chosen = computed<Choice | undefined>(() => choices.value[choice.value])
+/* Chosen by type, not by place: the list may change under it. */
+const choice = ref('')
+const chosen = computed<Choice | undefined>(
+  () => choices.value.find((each) => each.type === choice.value) ?? choices.value[0],
+)
 /** A chosen match that brings its own connection; else the address is cut. */
 const service = computed(() => (chosen.value?.connection ? chosen.value : undefined))
 
@@ -193,19 +199,19 @@ function propose(address: string, url: URL, contentType: string | null) {
   read.value = { address, url, contentType }
   cut.value = proposeCut(address, url, props.connections)
   connectionLabel.value = connectionName(url)
-  choose(0)
+  choose(choices.value[0]?.type ?? 'rest')
 }
 
 /** The name a source is proposed under for a choice. */
-function proposedName(index: number): string {
-  const name = choices.value[index]?.datasource.name
+function proposedName(type: string): string {
+  const name = choices.value.find((each) => each.type === type)?.datasource.name
   if (name) return name
   return sourceName(split.value?.path ?? '') ?? connectionLabel.value
 }
 
-function choose(index: number) {
-  choice.value = index
-  sourceLabel.value = proposedName(index)
+function choose(type: string) {
+  choice.value = type
+  sourceLabel.value = proposedName(type)
 }
 
 /*
@@ -349,7 +355,7 @@ defineExpose({ fetchAddress })
       </p>
     </template>
 
-    <section v-if="read && choices.length > 1" class="from-url__part" data-recognised>
+    <section v-if="read && (matches.length || choices.length > 1)" class="from-url__part" data-recognised>
       <h3 class="from-url__heading">{{ matches.length ? t('FromUrl.kind') : t('FromUrl.createKind') }}</h3>
       <div class="from-url__choices" role="radiogroup" :aria-label="t('FromUrl.kind')">
         <button
@@ -358,9 +364,9 @@ defineExpose({ fetchAddress })
           type="button"
           role="radio"
           class="from-url__choice"
-          :aria-checked="choice === index"
+          :aria-checked="chosen?.type === each.type"
           :data-choice="each.type"
-          @click="choose(index)"
+          @click="choose(each.type)"
         >
           <span class="from-url__choice-name">
             {{ index === 0 && each.reason ? each.label : t('FromUrl.createAs', { type: each.label }) }}

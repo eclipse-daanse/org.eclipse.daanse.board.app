@@ -87,4 +87,11 @@ describe('the rest source type', () => {
 
     expect(held.types.get('rest').answers).toEqual(['DataTable', 'object', 'string'])
   })
+
+  /* Offered for an address cut into base and path in "Create from URL" (#1515). */
+  it('says it reads a path below a REST connection', () => {
+    activate({ services: held.services } as never)
+
+    expect(held.types.get('rest')).toMatchObject({ readsPath: true, connections: ['rest'] })
+  })
 })
