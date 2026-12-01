@@ -147,4 +147,13 @@ describe('a select in a settings form', () => {
     expect(shownOption(field(view, en.Form.shape, 'select'))).toBe(en.Options.shape.half)
     view.unmount()
   })
+
+  it('lists a shape held by its enum name once, as the literal it is', async () => {
+    const fresh = new GaugeSettingsImpl()
+    fresh.shape = GaugeShape.HALF
+    const { view } = await gaugeForm(fresh)
+    const texts = [...(field(view, en.Form.shape, 'select').element as HTMLSelectElement).options].map((option) => option.text)
+    expect(texts.slice(1)).toEqual([en.Options.shape.full, en.Options.shape.threeQuarter, en.Options.shape.half])
+    view.unmount()
+  })
 })
