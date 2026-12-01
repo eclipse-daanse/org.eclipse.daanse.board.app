@@ -638,7 +638,8 @@
     "none": "Kein Widget kann zeigen, was diese Quelle liefert.",
     "unknown": "Diese Quellenart sagt noch nicht, was sie liefert — darum ist hier nichts zu wählen.",
     "page": "Auf welche Seite",
-    "noPages": "Dieses Board hat noch keine Seite, auf die ein Widget könnte."
+    "noPages": "Dieses Board hat noch keine Seite, auf die ein Widget könnte.",
+    "pageSuggestion": "Seite {{count}}"
   },
   "Palette": {
     "forSource": "Für Datenquelle",

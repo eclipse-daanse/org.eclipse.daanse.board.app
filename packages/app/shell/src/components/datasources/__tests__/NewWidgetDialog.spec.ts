@@ -27,6 +27,7 @@ import {
 } from 'org.eclipse.daanse.board.app.lib.model.workspace'
 import NewWidgetDialog from '../NewWidgetDialog.vue'
 import { useNewWidget } from '@/composables/useNewWidget'
+import { startTracking, stopTracking, useUnsavedChanges } from '@/composables/unsavedChanges'
 
 const push = vi.fn()
 vi.mock('vue-router', () => ({ useRouter: () => ({ push }) }))
@@ -44,6 +45,9 @@ const WIDGETS = {
 }
 
 const addWidget = vi.fn()
+
+/* The workspace of the latest setUp, for what the dialog did to it. */
+let current: WorkspaceImpl
 
 /* Unmounted between tests: a dialog left standing keeps teleporting into
   the body, and the next test would read the one before it. */
@@ -85,6 +89,7 @@ const UNDECLARED = undefined
   which is one of the cases under test. */
 function setUp(answers: string[] | undefined, pages = [{ id: 'p1', name: 'Erste' }]) {
   const workspace = workspaceWith(pages)
+  current = workspace
 
   const wrapper = mount(NewWidgetDialog, {
     global: {
@@ -99,6 +104,14 @@ function setUp(answers: string[] | undefined, pages = [{ id: 'p1', name: 'Erste'
         },
         [PAGE_REPOSITORY as symbol]: {
           addWidget,
+          /* What the registry does with a page: the board holds it. */
+          registerPage: vi.fn((stored: { id: string; name: string }) => {
+            const page = new PageImpl()
+            page.id = stored.id
+            page.name = stored.name
+            workspace.board!.pages.push(page)
+            return page
+          }),
           getPage: () => ({ layout: { toArray: () => [{ y: 0, height: 150 }] } }),
         },
       },
@@ -264,5 +277,96 @@ describe('NewWidgetDialog', () => {
 
     expect(tiles()).toHaveLength(0)
     expect(shown()).toContain('NewWidget.noPages')
+  })
+
+  /* ------------------------------------------- a page made from here (#1498) */
+
+  /* The page dialog teleports after the widget dialog, so it is the last. */
+  function pageDialog(): HTMLElement {
+    const dialogs = [...document.querySelectorAll('[role="dialog"]')] as HTMLElement[]
+    return dialogs[dialogs.length - 1]
+  }
+
+  function inPageDialog(text: string): HTMLButtonElement {
+    const found = [...pageDialog().querySelectorAll('button')].find((b) =>
+      b.textContent?.includes(text),
+    )
+    if (!found) throw new Error(`no button "${text}" in the page dialog`)
+    return found as HTMLButtonElement
+  }
+
+  async function namePage(name: string) {
+    const field = pageDialog().querySelector('input') as HTMLInputElement
+    field.value = name
+    field.dispatchEvent(new Event('input'))
+    await flushPromises()
+  }
+
+  it('makes a page where there is none, and puts the widget on it', async () => {
+    setUp(CSV, [])
+    startTracking(current)
+    open()
+    await flushPromises()
+
+    button('Board.start.page').click()
+    await flushPromises()
+    expect((pageDialog().querySelector('input') as HTMLInputElement).value).toBe(
+      'NewWidget.pageSuggestion',
+    )
+
+    await namePage('Auslastung')
+    inPageDialog('common:Action.create').click()
+    await flushPromises()
+
+    /* The page exists, through the same registry the overview uses. */
+    const made = current.board!.pages.toArray()
+    expect(made).toHaveLength(1)
+    expect(made[0].name).toBe('Auslastung')
+    expect(useUnsavedChanges()!.dirty).toBe(true)
+
+    /* And the dialog goes on, with the widgets offered and the page chosen. */
+    expect(shown()).not.toContain('NewWidget.noPages')
+    expect(tileNames()).toEqual(['DataTable', 'Sample'])
+
+    tiles()[0].click()
+    await flushPromises()
+    button('Wizard.create').click()
+    await flushPromises()
+
+    expect(addWidget).toHaveBeenCalledTimes(1)
+    expect(addWidget.mock.calls[0][0]).toBe(made[0].id)
+    expect(push).toHaveBeenCalledWith(`/board/b1/pages/${made[0].id}/edit`)
+    stopTracking()
+  })
+
+  it('returns to the widget dialog unchanged when the page is not made', async () => {
+    setUp(CSV, [])
+    open()
+    await flushPromises()
+
+    button('Board.start.page').click()
+    await flushPromises()
+    inPageDialog('common:Action.cancel').click()
+    await flushPromises()
+
+    expect(current.board!.pages.size()).toBe(0)
+    expect(useNewWidget().open.value).toBe(true)
+    expect(shown()).toContain('NewWidget.noPages')
+  })
+
+  /* Escape belongs to the dialog on top; the one below stays. */
+  it('closes only the page dialog on Escape', async () => {
+    setUp(CSV, [])
+    open()
+    await flushPromises()
+
+    button('Board.start.page').click()
+    await flushPromises()
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+    await flushPromises()
+
+    expect(document.querySelectorAll('[role="dialog"]')).toHaveLength(1)
+    expect(useNewWidget().open.value).toBe(true)
+    expect(current.board!.pages.size()).toBe(0)
   })
 })
