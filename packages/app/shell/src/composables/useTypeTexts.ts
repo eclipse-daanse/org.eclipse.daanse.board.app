@@ -31,7 +31,11 @@ import {
   type DatasourceRepository,
   identifier as DATASOURCE_REPOSITORY,
 } from 'org.eclipse.daanse.board.app.lib.api.datasource'
-import { describeModel, useTranslation } from 'org.eclipse.daanse.board.app.ui.vue.composables'
+import {
+  describeModel,
+  useRegistrations,
+  useTranslation,
+} from 'org.eclipse.daanse.board.app.ui.vue.composables'
 
 /** The part of a type's registration this reads - both kinds carry it. */
 interface Registered {
@@ -58,10 +62,21 @@ export function useTypeTexts(kind: 'connection' | 'datasource'): TypeTexts {
   const connections = inject<ConnectionRepository | undefined>(CONNECTION_REPOSITORY, undefined)
   const datasources = inject<DatasourceRepository | undefined>(DATASOURCE_REPOSITORY, undefined)
 
-  const registered = (type: string): Registered | undefined =>
-    kind === 'connection'
+  /*
+   * Followed, so a name asked for before the type's bundle registered it
+   * is asked again once it has: on a reload into a source's page the
+   * header read the id and kept it (#1519).
+   */
+  const types = useRegistrations(kind === 'connection' ? connections : datasources, () =>
+    kind === 'connection' ? connections?.registeredConnections : datasources?.registeredDatasources,
+  )
+
+  const registered = (type: string): Registered | undefined => {
+    void types.value
+    return kind === 'connection'
       ? connections?.getConnectionIdentifiers(type)
       : datasources?.getDatasourceIdentifiers(type)
+  }
 
   /* A text of the type's pack, or nothing when the pack does not hold it. */
   function fromPack(type: string, key: string): string | undefined {
