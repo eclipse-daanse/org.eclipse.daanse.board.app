@@ -94,6 +94,13 @@ Antwort es nimmt, stellst du am Widget ein.
 
     ![Die fertige Seite in der Ansicht](images/11-ansicht.png)
 
+12. Klicke oben links auf **Speichern** (das Symbol mit der Diskette).
+    Der orange Punkt daran zeigt, dass die neue Seite und die Rundanzeige noch
+    nicht gespeichert sind. Nach dem Klick ist der Punkt weg. Öffnest du das
+    Board wieder von der Startseite, steht die Rundanzeige auf „Seite 1“.
+
+    ![Das Board ist gespeichert](images/12-speichern.png)
+
 <!-- steps:end -->
 
 ## Ergebnis

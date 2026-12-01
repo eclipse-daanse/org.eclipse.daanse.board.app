@@ -31,6 +31,32 @@ export const CONNECTION = 'Open-Meteo'
 export const BASE_URL = 'https://api.open-meteo.com/v1/'
 export const PATH = 'forecast?latitude=50.93&longitude=11.59&current=temperature_2m'
 
+/**
+ * The last step of a tutorial that leaves the board for the next one: it
+ * keeps the board, since every tutorial opens it again from the start page.
+ * The button is looked up in the header: a settings panel open beside it
+ * can have a button of the same name.
+ */
+export function saveStep(image, explanation) {
+  return {
+    image,
+    alt: 'Das Board ist gespeichert',
+    text: `Klicke oben links auf **Speichern** (das Symbol mit der Diskette).
+${explanation}`,
+    async run({ page, t }) {
+      const save = page.getByRole('banner').getByRole('button', { name: t('common:Action.save'), exact: true })
+      const pending = page.getByRole('banner').locator('button.icon-action--unsaved')
+      await pending.waitFor()
+      await save.click()
+      await pending.waitFor({ state: 'detached' })
+      return save
+    },
+    async check({ page, t, expect }) {
+      await expect(page.getByRole('banner').getByRole('button', { name: t('common:Action.save'), exact: true })).not.toHaveClass(/icon-action--unsaved/)
+    },
+  }
+}
+
 export default {
   id: '01-verbindung-anlegen',
   /* An empty workspace: no earlier tutorial to start from */
@@ -191,26 +217,9 @@ Die App merkt sich den Pfad in diesem Browser.`,
         expect(Object.values(JSON.parse(kept ?? '{}'))).toEqual([PATH])
       },
     },
-    {
-      image: '08-speichern',
-      alt: 'Das Board ist gespeichert',
-      text: `Klicke oben links auf **Speichern** (das Symbol mit der Diskette).
-Der orange Punkt daran zeigt: Das Board hat Änderungen, die noch nicht
+    saveStep('08-speichern', `Der orange Punkt daran zeigt: Das Board hat Änderungen, die noch nicht
 gespeichert sind. Nach dem Klick zeigt das Symbol kurz einen Haken, und der
 Punkt ist weg. Das Board mit der Verbindung liegt jetzt in „Dieser
-Browser“. Tutorial 02 öffnet es von dort.`,
-      async run({ page, t }) {
-        const save = page.getByRole('button', { name: t('common:Action.save'), exact: true })
-        const pending = page.locator('button.icon-action--unsaved')
-        await pending.waitFor()
-        await save.click()
-        await pending.waitFor({ state: 'detached' })
-        return save
-      },
-      async check({ page, t, expect }) {
-        const save = page.getByRole('button', { name: t('common:Action.save'), exact: true })
-        await expect(save).not.toHaveClass(/icon-action--unsaved/)
-      },
-    },
+Browser“. Tutorial 02 öffnet es von dort.`),
   ],
 }

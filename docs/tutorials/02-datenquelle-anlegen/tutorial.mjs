@@ -17,7 +17,7 @@
  * preview of the connection there, and makes a data source from a path
  * read in it.
  */
-import { CONNECTION, PATH as FIRST_PATH } from '../01-verbindung-anlegen/tutorial.mjs'
+import { CONNECTION, PATH as FIRST_PATH, saveStep } from '../01-verbindung-anlegen/tutorial.mjs'
 
 export const SOURCE = 'Temperatur Jena'
 /* Jena: the temperature now, and hourly for the next days, in local time. */
@@ -218,5 +218,8 @@ stünde hier \`root.hourly\`.`,
         await expect(detail(page).getByLabel(t('datasourceRest:Fields.selectedJSONValue'), { exact: true })).toHaveValue('')
       },
     },
+    saveStep('09-speichern', `Der orange Punkt daran zeigt, dass die neue Datenquelle noch nicht
+gespeichert ist. Nach dem Klick ist der Punkt weg. Tutorial 03 öffnet das
+Board mit der Datenquelle wieder von der Startseite.`),
   ],
 }

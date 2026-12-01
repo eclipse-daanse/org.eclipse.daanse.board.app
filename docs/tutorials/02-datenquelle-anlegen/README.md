@@ -90,6 +90,13 @@ immer aus einer Datenquelle, nie direkt aus einer Verbindung.
 
    ![Die Einstellungen der Datenquelle](images/08-einstellungen.png)
 
+9. Klicke oben links auf **Speichern** (das Symbol mit der Diskette).
+   Der orange Punkt daran zeigt, dass die neue Datenquelle noch nicht
+   gespeichert ist. Nach dem Klick ist der Punkt weg. Tutorial 03 öffnet das
+   Board mit der Datenquelle wieder von der Startseite.
+
+   ![Das Board ist gespeichert](images/09-speichern.png)
+
 <!-- steps:end -->
 
 ## Ergebnis

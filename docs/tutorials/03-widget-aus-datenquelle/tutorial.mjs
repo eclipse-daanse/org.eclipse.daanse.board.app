@@ -17,6 +17,7 @@
  * tutorial 02, showing the temperature now.
  */
 import { SOURCE } from '../02-datenquelle-anlegen/tutorial.mjs'
+import { saveStep } from '../01-verbindung-anlegen/tutorial.mjs'
 
 export const PAGE = 'Seite 1'
 export const VALUE = '$value.temperature_2m'
@@ -250,5 +251,8 @@ So sieht die Seite für alle aus, die das Board nur ansehen.`,
         await expect(gauge(page)).toContainText(/-?\d+[.,]\d\s*°C/)
       },
     },
+    saveStep('12-speichern', `Der orange Punkt daran zeigt, dass die neue Seite und die Rundanzeige noch
+nicht gespeichert sind. Nach dem Klick ist der Punkt weg. Öffnest du das
+Board wieder von der Startseite, steht die Rundanzeige auf „Seite 1“.`),
   ],
 }
