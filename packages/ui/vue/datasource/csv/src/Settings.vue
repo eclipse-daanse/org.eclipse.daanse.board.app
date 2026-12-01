@@ -13,7 +13,7 @@ Contributors:
 <script setup lang="ts">
 import { debounce } from 'lodash';
 import { computed, onMounted, reactive, ref, watch } from 'vue';
-import { DInput, DSelect, DSwitch } from 'org.eclipse.daanse.board.app.ui.vue.controls';
+import { DDurationInput, DInput, DSelect, DSwitch } from 'org.eclipse.daanse.board.app.ui.vue.controls';
 import { useTranslation } from 'org.eclipse.daanse.board.app.ui.vue.composables'
 
 const { config, connections } = defineProps<{
@@ -25,7 +25,7 @@ const { config, connections } = defineProps<{
 const { t } = useTranslation('datasourceCsv');
 
 const tempResourceUrl = ref(config.resourceUrl);
-const innerInterval = ref(config.pollingInterval ?? 5000);
+const innerInterval = ref<number | null | undefined>(config.pollingInterval ?? 5000);
 const available = ref(false);
 
 /*
@@ -100,17 +100,17 @@ const updateResourceUrl = debounce(async (newUrl: string) => {
     available.value = resp.available;
 }, 700);
 
-const intervalDebounce = debounce((interval: string) => {
-    if (!interval) return;
-    const parsedInterval = parseInt(interval);
-    config.pollingInterval = parsedInterval;
+/*
+ * Stored in milliseconds, as the model has it; asked for in seconds,
+ * minutes or hours (#1456).
+ */
+const intervalDebounce = debounce((interval: number) => {
+    config.pollingInterval = interval;
 }, 700);
 
-watch(() => innerInterval.value, (nv) => {
-    if (!nv || isNaN(parseInt(nv))) {
-        innerInterval.value = "5000";
-    }
-    intervalDebounce(nv);
+watch(innerInterval, (milliseconds) => {
+    if (!milliseconds || milliseconds <= 0) return;
+    intervalDebounce(milliseconds);
 });
 
 /*
@@ -177,11 +177,11 @@ onMounted(async () => {
 
     <DSwitch v-model="config.pollingEnabled" :label="t('Fields.pollingEnabled')" />
 
-    <DInput
+    <DDurationInput
       v-if="config.pollingEnabled"
       v-model="innerInterval"
       :label="t('Fields.pollingInterval')"
-      type="number"
+      :min="1000"
     />
   </div>
 </template>

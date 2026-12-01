@@ -52,6 +52,7 @@ import DInput from './DInput.vue'
 import DJsonTree from './DJsonTree.vue'
 import DModal from './DModal.vue'
 import DRadioGroup from './DRadioGroup.vue'
+import DDurationInput from './DDurationInput.vue'
 import DSelect from './DSelect.vue'
 import DSlider from './DSlider.vue'
 import DSwitch from './DSwitch.vue'
@@ -66,6 +67,7 @@ export {
   DColorInput,
   DDateInput,
   DDivider,
+  DDurationInput,
   DField,
   DFloatingWindow,
   DIcon,
@@ -90,6 +92,7 @@ export const CONTROLS = {
   DColorInput,
   DDateInput,
   DDivider,
+  DDurationInput,
   DField,
   DFloatingWindow,
   DIcon,

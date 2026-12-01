@@ -28,6 +28,7 @@ import { useTemporaryStore, useTranslation } from 'org.eclipse.daanse.board.app.
 import { DJsonTree } from 'org.eclipse.daanse.board.app.ui.vue.controls';
 import { computed, ref, shallowRef, watch } from 'vue';
 import { isEmptyAnswer } from './answerState';
+import type { ReadReport } from 'org.eclipse.daanse.board.app.lib.datasource.rest';
 
 const props = defineProps<{ dataSource: any }>();
 
@@ -78,12 +79,22 @@ const loading = ref(false);
  */
 let reading = 0;
 
+/*
+ * What was asked, and what came back where it was not the data (#1456).
+ * "Nothing came back" alone left a person guessing between a wrong path,
+ * a misspelt parameter and an endpoint that is down; the store keeps the
+ * address it asked and the status and first lines of a refusal. A store
+ * that keeps nothing of the kind simply shows none of it.
+ */
+const report = shallowRef<ReadReport | undefined>(undefined);
+
 watch(tempStore, async (store) => {
   const mine = ++reading;
   asked.value = false;
   failed.value = false;
   data.value = null;
   originalData.value = null;
+  report.value = undefined;
   if (!store) return;
 
   loading.value = true;
@@ -104,8 +115,10 @@ watch(tempStore, async (store) => {
     data.value = narrowed;
     originalData.value = original;
     failed.value = original === null || original === undefined;
+    report.value = store.describeLastRead?.();
   } catch (error) {
     if (mine !== reading) return;
+    report.value = store.describeLastRead?.();
     /*
      * A read that throws rather than answering null. The stores answer
      * null for an endpoint that refused - this is for the ones that
@@ -147,11 +160,36 @@ const nothingSelected = computed(
 
 <template>
   <p v-if="loading" class="preview__note" role="status">{{ t('Preview.loading') }}</p>
-  <p v-else-if="failed" class="preview__note" role="alert">{{ t('Preview.failed') }}</p>
+  <div v-else-if="failed" class="preview__failure">
+    <p class="preview__note" role="alert">{{ t('Preview.failed') }}</p>
+    <dl v-if="report" class="preview__report">
+      <dt>{{ t('Preview.requested') }}</dt>
+      <dd><code class="preview__code">{{ report.url }}</code></dd>
+      <template v-if="report.status !== undefined">
+        <dt>{{ t('Preview.status') }}</dt>
+        <dd>
+          {{ `${report.status} ${report.statusText ?? ''}`.trim() }}
+          <template v-if="report.notJson"> - {{ t('Preview.notJson') }}</template>
+        </dd>
+      </template>
+      <template v-if="report.error">
+        <dt>{{ t('Preview.error') }}</dt>
+        <dd>{{ report.error }}</dd>
+      </template>
+    </dl>
+    <template v-if="report?.excerpt">
+      <p class="preview__path">{{ t('Preview.excerpt') }}</p>
+      <pre class="preview__excerpt">{{ report.excerpt }}</pre>
+    </template>
+  </div>
   <p v-else-if="empty" class="preview__note" role="status">{{ t('Preview.empty') }}</p>
 
   <div v-else-if="tempStore" class="preview">
     <p class="preview__hint">{{ t('Preview.chooseHint') }}</p>
+    <p v-if="report?.url" class="preview__path">
+      {{ t('Preview.requested') }}
+      <code class="preview__code preview__requested">{{ report.url }}</code>
+    </p>
     <div class="preview__panes">
       <!--
         Opened two levels deep, and drawn a screenful at a time. A tree
@@ -188,6 +226,57 @@ const nothingSelected = computed(
 </template>
 
 <style scoped>
+.preview__failure {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-bottom: 12px;
+  overflow: auto;
+}
+
+.preview__report {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 4px 12px;
+  margin: 0;
+  padding: 0 12px;
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  color: var(--color-fg);
+}
+
+.preview__report dt {
+  color: var(--color-dim);
+}
+
+.preview__report dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.preview__failure .preview__path {
+  padding: 0 12px;
+}
+
+.preview__excerpt {
+  margin: 0 12px;
+  padding: 8px;
+  max-height: 12em;
+  overflow: auto;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--color-fg);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background-color: var(--color-bg);
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-sm);
+}
+
+.preview__requested {
+  overflow-wrap: anywhere;
+}
+
 .preview {
   display: flex;
   flex-direction: column;

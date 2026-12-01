@@ -69,7 +69,7 @@ describe('GraphQL Datasource Settings.vue', () => {
       }
     })
 
-    expect(wrapper.find('input[type="text"]').exists()).toBe(true)
+    expect(wrapper.find('.duration__amount').exists()).toBe(true)
   })
 
   it('updates connection selection in the config', async () => {
@@ -97,8 +97,9 @@ describe('GraphQL Datasource Settings.vue', () => {
       }
     })
 
-    const intervalInput = wrapper.find('input[type="text"]')
-    await intervalInput.setValue('8000')
+    // Asked in seconds, stored in milliseconds (#1456)
+    const intervalInput = wrapper.find('.duration__amount')
+    await intervalInput.setValue('8')
 
     // Wait for the 700ms debounce
     await new Promise(resolve => setTimeout(resolve, 850))

@@ -87,8 +87,9 @@ describe('XMLA Datasource Settings.vue', () => {
     await wrapper.vm.$nextTick();
     expect(wrapper.find('input').exists()).toBe(true);
 
+    // Asked in seconds, stored in milliseconds (#1456)
     const intervalInput = wrapper.find('input');
-    await intervalInput.setValue('7500');
+    await intervalInput.setValue('7.5');
 
     // Wait for lodash debounce (700ms)
     await new Promise(resolve => setTimeout(resolve, 800));

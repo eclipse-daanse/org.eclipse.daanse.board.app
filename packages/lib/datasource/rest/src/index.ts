@@ -13,7 +13,7 @@
 
 import type { ActivationContext } from 'org.eclipse.daanse.board.app.lib.core'
 import { serviceId } from 'org.eclipse.daanse.board.app.lib.core'
-import { RestStore, type IRestStoreConfiguration } from './classes'
+import { RestStore, type IRestStoreConfiguration, type ReadReport } from './classes'
 import { ReststorePackage } from './gen/ReststorePackage'
 import { ReststoreFactory } from './gen/ReststoreFactory'
 import { IRestStoreConfigurationImpl } from './gen/IRestStoreConfigurationImpl'
@@ -62,5 +62,5 @@ export function deactivate({ services }: ActivationContext) {
 //   container.bind(symbol).toConstantValue(RestStore);
 // }
 
-export { type RestStore, IRestStoreConfiguration, REST_STORE_FACTORY, factorySymbol }
+export { type RestStore, IRestStoreConfiguration, type ReadReport, REST_STORE_FACTORY, factorySymbol }
 export { ReststorePackage, ReststoreFactory, IRestStoreConfigurationImpl }

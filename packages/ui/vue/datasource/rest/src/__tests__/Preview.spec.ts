@@ -315,3 +315,89 @@ describe('what the panes say they are', () => {
     expect(store.getData.mock.calls.length).toBeGreaterThan(reads)
   })
 })
+
+/*
+ * Why a read failed, and what was asked (#1456). "Nothing came back" alone
+ * left a person guessing between a wrong path, a misspelt parameter and
+ * an endpoint that is down.
+ */
+describe('what the preview says about the request', () => {
+  function previewReporting(original: unknown, report: unknown) {
+    return mount(Preview, {
+      props: { dataSource: { type: 'rest', config: { selectedJSONValue: '' } } },
+      global: {
+        provide: {
+          [datasourceRepository]: {
+            getDatasourceIdentifiers: () => ({ Store: Symbol.for('store'), Preview: null, Settings: null }),
+            resolveIdentifier: () => () => ({
+              getData: vi.fn(async () => original),
+              getOriginalData: vi.fn(async () => original),
+              describeLastRead: () => report,
+              destroy: vi.fn(),
+            }),
+          },
+        },
+      },
+    })
+  }
+
+  it('names the address, the status and the first lines of a refusal', async () => {
+    const preview = previewReporting(undefined, {
+      url: 'https://api.open-meteo.com/v1/forecast?hourly=tempXX',
+      ok: false,
+      status: 400,
+      statusText: 'Bad Request',
+      excerpt: '{"error":true,"reason":"invalid String value tempXX"}',
+    })
+    await flushPromises()
+
+    expect(preview.find('[role="alert"]').text()).toBe('Preview.failed')
+    expect(preview.find('.preview__report').text()).toContain(
+      'https://api.open-meteo.com/v1/forecast?hourly=tempXX',
+    )
+    expect(preview.find('.preview__report').text()).toContain('400 Bad Request')
+    expect(preview.find('.preview__excerpt').text()).toContain('invalid String value tempXX')
+  })
+
+  it('says an answer was not JSON', async () => {
+    const preview = previewReporting(undefined, {
+      url: 'https://example.org/page',
+      ok: false,
+      status: 200,
+      statusText: 'OK',
+      notJson: true,
+      excerpt: '<html>',
+    })
+    await flushPromises()
+
+    expect(preview.find('.preview__report').text()).toContain('Preview.notJson')
+  })
+
+  it('says why no answer came at all', async () => {
+    const preview = previewReporting(undefined, {
+      url: 'https://unreachable.invalid/data',
+      ok: false,
+      error: 'Failed to fetch',
+    })
+    await flushPromises()
+
+    expect(preview.find('.preview__report').text()).toContain('Failed to fetch')
+    expect(preview.find('.preview__excerpt').exists()).toBe(false)
+  })
+
+  it('names the address above the trees where the read worked', async () => {
+    const preview = previewReporting(answer, { url: 'https://example.org/entries', ok: true, status: 200 })
+    await flushPromises()
+
+    expect(preview.find('.preview__requested').text()).toBe('https://example.org/entries')
+  })
+
+  it('shows no report for a store that keeps none', async () => {
+    whole = null
+    const preview = previewOf()
+    await flushPromises()
+
+    expect(preview.find('[role="alert"]').text()).toBe('Preview.failed')
+    expect(preview.find('.preview__report').exists()).toBe(false)
+  })
+})

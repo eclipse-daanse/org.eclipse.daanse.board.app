@@ -12,10 +12,10 @@
   },
   "Fields": {
     "pollingEnabled": "Reload regularly",
-    "pollingInterval": "Interval (ms)"
+    "pollingInterval": "Interval"
   },
   "Hints": {
     "pollingEnabled": "Reads the source again at a fixed interval, so widgets show current data.",
-    "pollingInterval": "How long to wait between two reads, in milliseconds."
+    "pollingInterval": "How long to wait between two reads."
   }
 }
