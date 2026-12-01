@@ -36,8 +36,10 @@ import { useEList, useTranslation } from 'org.eclipse.daanse.board.app.ui.vue.co
 import type { TinyEmitter } from 'tiny-emitter'
 import { DIcon, DSelect } from 'org.eclipse.daanse.board.app.ui.vue.controls'
 
-/* Resolved in setup, the only place inject() works. Optional: without a
-   repository there is nothing to list, and the switch still works. */
+/*
+ * Resolved in setup, the only place inject() works. Optional: without a
+ * repository there is nothing to list, and the switch still works.
+ */
 const variableRepository = inject<VariableRepository | null>(identifier, null)
 const workspace = inject<Workspace | null>(WORKSPACE, null)
 /* lib.core's TINY_EMITTER, by its id: the constant would bring lib.core in. */

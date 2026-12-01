@@ -56,7 +56,10 @@ export default defineConfig({
   timeout: 5 * 60 * 1000,
   expect: { timeout: 20_000 },
   retries: 0,
-  reporter: [['list'], ['html', { outputFolder: '../../../playwright-report/tutorials', open: 'never' }]],
+  reporter: [
+    ['list'],
+    ['html', { outputFolder: '../../../playwright-report/tutorials', open: 'never' }],
+  ],
   use: {
     ...devices['Desktop Chrome'],
     baseURL,

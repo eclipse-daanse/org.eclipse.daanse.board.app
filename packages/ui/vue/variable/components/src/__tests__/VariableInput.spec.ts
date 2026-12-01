@@ -59,8 +59,10 @@ function repository(existing: Record<string, string>) {
 const board = new WeakMap<object, { bus: TinyEmitter; workspace: WorkspaceImpl }>()
 
 function inputFor(wrapper: VariableWrapper<string>, variables: VariableRepository) {
-  /* Raw: mount() makes its props reactive, and an EObject in reactive()
-     loses its identity (CLAUDE.md). */
+  /*
+   * Raw: mount() makes its props reactive, and an EObject in reactive()
+   * loses its identity (CLAUDE.md).
+   */
   return mount(VariableInput, {
     props: { modelValue: markRaw(wrapper) },
     slots: {
