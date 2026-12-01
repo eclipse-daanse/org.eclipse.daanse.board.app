@@ -41,6 +41,23 @@ const ROOT = resolve(__dirname, '../../../../../../..')
 const file = (path: string) => readFileSync(resolve(ROOT, path), 'utf8')
 const pack = (dir: string) => JSON.parse(file(`packages/${dir}/src/i18n/de.json`))
 
+/**
+ * The text with its `<!-- … -->` comments cut out, by position: what is
+ * left is only searched, never shown, and an unclosed comment runs to the end.
+ */
+function withoutComments(text: string): string {
+  let out = ''
+  let at = 0
+  for (;;) {
+    const start = text.indexOf('<!--', at)
+    if (start < 0) return out + text.slice(at)
+    out += text.slice(at, start)
+    const end = text.indexOf('-->', start + 4)
+    if (end < 0) return out
+    at = end + 3
+  }
+}
+
 async function german() {
   const i18n = i18next.createInstance()
   await i18n.init({
@@ -141,7 +158,7 @@ describe('a field has the same name in the wizard and in the settings', () => {
     /* A label written as text cannot match the wizard's, in any language. */
     const literal: string[] = []
     for (const { file, text } of settingsSources()) {
-      const template = text.replace(/<!--[\s\S]*?-->/g, '')
+      const template = withoutComments(text)
       for (const [found] of template.matchAll(/\s(?:label|hint)="[^"]+"|:(?:label|hint)="'[^']*'"/g)) {
         literal.push(`${file.slice(ROOT.length)}:${found}`)
       }

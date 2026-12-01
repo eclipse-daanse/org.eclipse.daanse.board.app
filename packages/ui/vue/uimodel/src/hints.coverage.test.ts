@@ -52,6 +52,23 @@ const unescape = (text: string) =>
     .replace(/&gt;/g, '>')
     .replace(/&amp;/g, '&')
 
+/**
+ * The text with its `<!-- … -->` comments cut out, by position: what is
+ * left is only searched, never shown, and an unclosed comment runs to the end.
+ */
+function withoutComments(text: string): string {
+  let out = ''
+  let at = 0
+  for (;;) {
+    const start = text.indexOf('<!--', at)
+    if (start < 0) return out + text.slice(at)
+    out += text.slice(at, start)
+    const end = text.indexOf('-->', start + 4)
+    if (end < 0) return out
+    at = end + 3
+  }
+}
+
 /* `<nsURI>#//<Class>/<feature>` -> the feature's documentation. */
 function documentedFeatures(): Map<string, string> {
   const docs = new Map<string, string>()
@@ -102,7 +119,7 @@ describe('the hints of every shipped settings form', () => {
         existsSync(join(packageDir, 'src/i18n/index.ts')) ? readFileSync(join(packageDir, 'src/i18n/index.ts'), 'utf8') : '',
       )?.[1]
       const packs = Object.fromEntries(LANGUAGES.map((language) => [language, packOf(packageDir, language)]))
-      const xmi = readFileSync(form, 'utf8').replace(/<!--[\s\S]*?-->/g, '')
+      const xmi = withoutComments(readFileSync(form, 'utf8'))
       for (const [, attributes] of xmi.matchAll(/<fields\b([^>]*)>/g)) {
         const feature = /feature="([^"]+)"/.exec(attributes)?.[1]
         const label = /label="([^"]+)"/.exec(attributes)?.[1]
