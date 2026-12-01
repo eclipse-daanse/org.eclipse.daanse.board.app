@@ -28,8 +28,9 @@ immer aus einer Datenquelle, nie direkt aus einer Verbindung.
 
 2. Klicke links in der Leiste auf **Verbindungen & Daten** und im Baum auf
    **Open-Meteo**. Die Verbindung öffnet sich auf ihrer **Vorschau**, wie am
-   Ende von Tutorial 01. Das Feld **Pfad** ist leer: Die App merkt sich einen
-   Pfad nur bis zum Neuladen der Seite.
+   Ende von Tutorial 01. Im Feld **Pfad** steht noch der Pfad aus Tutorial
+   01, und darunter seine Antwort: Die App hat ihn sich in diesem Browser
+   gemerkt.
 
    ![Die Vorschau der Verbindung Open-Meteo](images/02-verbindung-vorschau.png)
 
@@ -50,18 +51,23 @@ immer aus einer Datenquelle, nie direkt aus einer Verbindung.
 
 5. Klicke auf **Anlegen**.
    Die Datenquelle steht im Baum unter „Open-Meteo“. Rechts öffnet sich die
-   Ansicht **Baum**. Sie zeigt die Antwort zweimal:
-   - links die ganze Antwort,
-   - rechts den Teil, den die Datenquelle weitergibt.
+   Ansicht **Baum**. Darüber steht, welche Adresse abgefragt wird. Sie zeigt
+   die Antwort zweimal:
+   - links unter **Ganze Antwort** alles, was der Dienst liefert,
+   - rechts unter **Davon weitergegeben** den Teil, den die Datenquelle an
+     die Widgets weitergibt.
 
-   Noch ist nichts gewählt. Darum sind beide Seiten gleich.
+   Noch ist nichts gewählt. Rechts steht **Gewählt: die ganze Antwort**, und
+   beide Seiten sind gleich.
 
    ![Die Vorschau der Datenquelle: links die ganze Antwort, rechts was weitergeht](images/05-vorschau.png)
 
-6. Klicke links auf den runden Knopf vor `"hourly"`.
-   Rechts steht jetzt nur noch dieser Teil: die Liste `time` mit den
-   Stunden und die Liste `temperature_2m` mit den Werten. Oben erscheint
-   der Hinweis, dass die Änderung noch nicht gespeichert ist.
+6. Klicke links auf den Kreis vor `"hourly"`. Der Hinweis über dem Baum
+   sagt das auch.
+   Rechts steht jetzt **Gewählt:** mit dem Pfad zu `hourly`, und darunter
+   nur noch dieser Teil: die Liste `time` mit den Stunden und die Liste
+   `temperature_2m` mit den Werten. Oben erscheint der Hinweis, dass die
+   Änderung noch nicht gespeichert ist.
 
    ![„hourly“ ist gewählt](images/06-auswahl.png)
 
@@ -74,9 +80,13 @@ immer aus einer Datenquelle, nie direkt aus einer Verbindung.
    ![Die Auswahl ist verworfen](images/07-verworfen.png)
 
 8. Klicke auf den Reiter **Einstellungen**.
-   Dort steht der Pfad aus Schritt 3. Das Feld **Ausgewählter Wert** ist leer:
-   Die Datenquelle gibt die ganze Antwort weiter. Hättest du in Schritt 7 auf
-   **Speichern** geklickt, stünde hier `root.hourly`.
+   Der Pfad aus Schritt 3 steht hier zerlegt: Im Feld **Pfad** steht nur
+   `forecast`. Darunter stehen die **Parameter** als Name und Wert, einer pro
+   Zeile, zum Beispiel `timezone` = `Europe/Berlin`. Die App setzt sie
+   selbst in die Adresse ein; darunter zeigt **Abgefragt wird:** die ganze
+   Adresse. Das Feld **Ausgewählter Wert** ist leer: Die Datenquelle gibt die
+   ganze Antwort weiter. Hättest du in Schritt 7 auf **Speichern** geklickt,
+   stünde hier `root.hourly`.
 
    ![Die Einstellungen der Datenquelle](images/08-einstellungen.png)
 
@@ -89,28 +99,25 @@ Vorhersage von Open-Meteo. Sie gibt die ganze Antwort weiter. Die Werte
 ändern sich laufend, weil der Dienst immer die aktuellen Daten liefert.
 
 > **Tipp:** Aktualisiert sich die Quelle nicht von selbst, schalte in den
-> Einstellungen **Regelmäßig neu laden** ein und gib einen Abstand in
-> Millisekunden an.
+> Einstellungen **Regelmäßig neu laden** ein und gib einen **Abstand** an,
+> zum Beispiel 15 Minuten.
 
 ## Notizen zur Bedienbarkeit
 
 Beim Schreiben aufgefallen. Jeder Punkt hat ein Ticket.
 
-- Schritt 2: Die Vorschau merkt sich den Pfad nur bis zum Neuladen. Nach
-  dem Öffnen des Boards ist das Feld **Pfad** wieder leer, und der Pfad aus
-  Tutorial 01 ist weg. [#1161](https://github.com/eclipse-daanse/org.eclipse.daanse.board.app/issues/1161)
-- Schritt 3: Die Parameter werden als URL-Syntax eingetippt
-  (`?`, `&`, Prozent-Kodierung). Der Abstand zum Neuladen ist in
-  Millisekunden. [#1456](https://github.com/eclipse-daanse/org.eclipse.daanse.board.app/issues/1456)
-- Schritte 5 bis 7: Die zwei Bereiche der Vorschau haben keine Überschrift.
-  Die weißen Kreise sehen nicht wie Knöpfe aus. Die gewählte Zeile ist im
-  dunklen Theme nicht lesbar. [#1454](https://github.com/eclipse-daanse/org.eclipse.daanse.board.app/issues/1454)
+- Schritt 4: Der Dialog **Datenquelle anlegen** zeigt den Pfad noch als
+  eine Zeile mit URL-Syntax (\`?\`, \`&\`, \`%2F\`). Erst die Einstellungen
+  in Schritt 8 zerlegen ihn in Pfad und Parameter. Das Feld **Abstand**
+  steht leer im Dialog, obwohl nichts regelmäßig neu lädt.
+  [#1456](https://github.com/eclipse-daanse/org.eclipse.daanse.board.app/issues/1456)
 
-Erledigt seit der ersten Fassung dieses Tutorials: #1448, #1449, #1457.
-Die Vorschau fragt beim Öffnen nicht mehr die Basisadresse ab (#1161).
-Neu: **Datenquelle daraus anlegen** in der Vorschau der Verbindung (#1161)
-übernimmt Verbindung und Pfad; der Weg über **Datenquelle anlegen** und die
-Typenliste entfällt.
+Erledigt seit der ersten Fassung dieses Tutorials: #1448, #1449, #1457,
+#1161, #1454, #1456. Die Vorschau der Verbindung findet den Pfad aus
+Tutorial 01 wieder. Die zwei Bereiche der Baumansicht haben Überschriften,
+die Kreise sehen wie Knöpfe aus, und die gewählte Zeile ist im dunklen
+Theme lesbar. Die Einstellungen zeigen Pfad und Parameter getrennt und den
+Abstand in Sekunden, Minuten oder Stunden.
 
 ## Weiter
 

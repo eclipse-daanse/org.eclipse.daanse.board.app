@@ -59,13 +59,17 @@ dieser Verbindung. Sie legst du in
 6. Klicke auf **Anlegen**.
    Die Verbindung steht jetzt links im Baum. Rechts öffnet sie sich auf der
    **Vorschau**: Hier fragst du einen Pfad unter der Basisadresse ab. Noch
-   fragt sie nichts ab. Sie sagt, was zu tun ist, und zeigt ein Beispiel.
+   fragt sie nichts ab. Sie sagt, was zu tun ist, und erklärt an einem
+   Beispiel, wie Basisadresse und Pfad zusammen die Adresse ergeben.
+   **Datenquelle daraus anlegen** ist noch grau: Es gibt noch keine Antwort.
 
    ![Die neue Verbindung öffnet sich auf ihrer Vorschau](images/06-vorschau.png)
 
 7. Gib als **Pfad** `forecast?latitude=50.93&longitude=11.59&current=temperature_2m` ein und klicke auf **Abrufen**.
    Die App meldet **Antwort erhalten (200)** und zeigt die Antwort als Baum:
    den Ort, die Zeitzone und unter `current` die Temperatur von jetzt.
+   **Datenquelle daraus anlegen** ist jetzt blau: Dieser Pfad liefert Daten.
+   Die App merkt sich den Pfad in diesem Browser.
 
    ![Die Antwort des Dienstes als Baum](images/07-antwort.png)
 
@@ -85,18 +89,13 @@ Browser** ab.
 
 ## Notizen zur Bedienbarkeit
 
-Beim Schreiben aufgefallen. Jeder Punkt hat ein Ticket.
-
-- Schritt 6: Das Beispiel in der leeren Vorschau ist für jede Verbindung
-  `users?limit=10`. Bei Open-Meteo führt es zu einem Fehler. Die
-  Schaltfläche **Datenquelle daraus anlegen** ist schon vor dem ersten
-  Abruf aktiv und hervorgehoben.
-  [#1161](https://github.com/eclipse-daanse/org.eclipse.daanse.board.app/issues/1161)
+Beim Schreiben aufgefallen: In diesem Tutorial ist zurzeit kein Punkt offen.
 
 Erledigt seit der ersten Fassung dieses Tutorials: #1447, #1448, #1449,
-#1450, #1451, #1452, #1455, #1457, #1468. Aus #1161: Die Vorschau fragt
-beim Öffnen nicht mehr die Basisadresse ab, und das Feld **Pfad** hat
-keinen Platzhalter mehr, der wie ein Wert aussieht.
+#1450, #1451, #1452, #1455, #1457, #1468, #1161. Die Vorschau fragt beim
+Öffnen nicht mehr die Basisadresse ab. Das Beispiel nutzt
+\`api.example.com\` und kein Pfad sieht wie ein vorbelegter Wert aus.
+**Datenquelle daraus anlegen** geht erst nach einer Antwort mit Daten.
 
 ## Weiter
 

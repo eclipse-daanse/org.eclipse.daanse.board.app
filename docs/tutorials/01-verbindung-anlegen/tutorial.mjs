@@ -144,7 +144,9 @@ auf Pfaden darunter.`,
       text: `Klicke auf **Anlegen**.
 Die Verbindung steht jetzt links im Baum. Rechts öffnet sie sich auf der
 **Vorschau**: Hier fragst du einen Pfad unter der Basisadresse ab. Noch
-fragt sie nichts ab. Sie sagt, was zu tun ist, und zeigt ein Beispiel.`,
+fragt sie nichts ab. Sie sagt, was zu tun ist, und erklärt an einem
+Beispiel, wie Basisadresse und Pfad zusammen die Adresse ergeben.
+**Datenquelle daraus anlegen** ist noch grau: Es gibt noch keine Antwort.`,
       async run({ page, t }) {
         await page.getByRole('dialog').getByRole('button', { name: t('Wizard.create'), exact: true }).click()
         const path = page.locator('.data-page__detail').getByLabel(t('connectionRest:Preview.path'), { exact: true })
@@ -158,6 +160,9 @@ fragt sie nichts ab. Sie sagt, was zu tun ist, und zeigt ein Beispiel.`,
         await expect(detail.getByText(t('connectionRest:Reach.answers'), { exact: true })).toHaveCount(0)
         await expect(detail.locator('.vjs-tree, pre')).toHaveCount(0)
         await expect(detail.getByLabel(t('connectionRest:Preview.path'), { exact: true })).toHaveValue('')
+        await expect(detail.getByText(t('connectionRest:Preview.example'), { exact: true })).toBeVisible()
+        await expect(detail.locator('[data-known]')).toHaveCount(0)
+        await expect(detail.getByRole('button', { name: t('connectionRest:Preview.createDatasource'), exact: true })).toBeDisabled()
         await expect(page.locator('.tree').getByText(CONNECTION, { exact: true })).toBeVisible()
         await expect(page.getByRole('tab', { name: t('Data.preview'), exact: true })).toHaveAttribute('aria-selected', 'true')
       },
@@ -167,19 +172,23 @@ fragt sie nichts ab. Sie sagt, was zu tun ist, und zeigt ein Beispiel.`,
       alt: 'Die Antwort des Dienstes als Baum',
       text: `Gib als **Pfad** \`${PATH}\` ein und klicke auf **Abrufen**.
 Die App meldet **Antwort erhalten (200)** und zeigt die Antwort als Baum:
-den Ort, die Zeitzone und unter \`current\` die Temperatur von jetzt.`,
+den Ort, die Zeitzone und unter \`current\` die Temperatur von jetzt.
+**Datenquelle daraus anlegen** ist jetzt blau: Dieser Pfad liefert Daten.
+Die App merkt sich den Pfad in diesem Browser.`,
       async run({ page, t }) {
         const detail = page.locator('.data-page__detail')
         await detail.getByLabel(t('connectionRest:Preview.path'), { exact: true }).fill(PATH)
         await detail.getByRole('button', { name: t('connectionRest:Preview.read'), exact: true }).click()
         const ok = detail.getByText(t('connectionRest:Reach.pathOk', { status: 200 }), { exact: true })
         await ok.waitFor()
-        return [ok, detail.locator('.preview__answer')]
+        return [ok, detail.locator('.preview__answer'), detail.getByRole('button', { name: t('connectionRest:Preview.createDatasource'), exact: true })]
       },
       async check({ page, t, expect }) {
         const detail = page.locator('.data-page__detail')
         await expect(detail.locator('.preview__answer')).toContainText('temperature_2m')
-        await expect(detail.getByRole('button', { name: t('connectionRest:Preview.createDatasource'), exact: true })).toBeVisible()
+        await expect(detail.getByRole('button', { name: t('connectionRest:Preview.createDatasource'), exact: true })).toBeEnabled()
+        const kept = await page.evaluate(() => localStorage.getItem('daanse.board.restPreviewPaths'))
+        expect(Object.values(JSON.parse(kept ?? '{}'))).toEqual([PATH])
       },
     },
   ],

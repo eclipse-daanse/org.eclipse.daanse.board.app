@@ -17,7 +17,7 @@
  * preview of the connection there, and makes a data source from a path
  * read in it.
  */
-import { CONNECTION } from '../01-verbindung-anlegen/tutorial.mjs'
+import { CONNECTION, PATH as FIRST_PATH } from '../01-verbindung-anlegen/tutorial.mjs'
 
 export const SOURCE = 'Temperatur Jena'
 /* Jena: the temperature now, and hourly for the next days, in local time. */
@@ -61,19 +61,22 @@ Tutorial 01. Klicke auf **Öffnen**.`,
       alt: 'Die Vorschau der Verbindung Open-Meteo',
       text: `Klicke links in der Leiste auf **Verbindungen & Daten** und im Baum auf
 **${CONNECTION}**. Die Verbindung öffnet sich auf ihrer **Vorschau**, wie am
-Ende von Tutorial 01. Das Feld **Pfad** ist leer: Die App merkt sich einen
-Pfad nur bis zum Neuladen der Seite.`,
+Ende von Tutorial 01. Im Feld **Pfad** steht noch der Pfad aus Tutorial
+01, und darunter seine Antwort: Die App hat ihn sich in diesem Browser
+gemerkt.`,
       async run({ page, t }) {
         await page.getByTitle(t('Rail.data'), { exact: true }).click()
         await page.locator('.tree').getByText(CONNECTION, { exact: true }).click()
         const path = detail(page).getByLabel(t('connectionRest:Preview.path'), { exact: true })
         await path.waitFor()
+        await detail(page).getByText(t('connectionRest:Reach.pathOk', { status: 200 }), { exact: true }).waitFor()
         return [page.locator('.tree').getByText(CONNECTION, { exact: true }), path]
       },
       async check({ page, t, expect }) {
         await expect(page.getByRole('tab', { name: t('Data.preview'), exact: true })).toHaveAttribute('aria-selected', 'true')
-        await expect(detail(page).getByLabel(t('connectionRest:Preview.path'), { exact: true })).toHaveValue('')
-        await expect(detail(page).locator('[data-empty]')).toBeVisible()
+        await expect(detail(page).getByLabel(t('connectionRest:Preview.path'), { exact: true })).toHaveValue(FIRST_PATH)
+        await expect(detail(page).getByText(t('connectionRest:Reach.pathOk', { status: 200 }), { exact: true })).toBeVisible()
+        await expect(detail(page).locator('[data-empty]')).toHaveCount(0)
       },
     },
     {
@@ -121,35 +124,47 @@ eben abgerufen hast. Ersetze den vorgeschlagenen Namen \`forecast\` durch
       alt: 'Die Vorschau der Datenquelle: links die ganze Antwort, rechts was weitergeht',
       text: `Klicke auf **Anlegen**.
 Die Datenquelle steht im Baum unter „${CONNECTION}“. Rechts öffnet sich die
-Ansicht **Baum**. Sie zeigt die Antwort zweimal:
-- links die ganze Antwort,
-- rechts den Teil, den die Datenquelle weitergibt.
+Ansicht **Baum**. Darüber steht, welche Adresse abgefragt wird. Sie zeigt
+die Antwort zweimal:
+- links unter **Ganze Antwort** alles, was der Dienst liefert,
+- rechts unter **Davon weitergegeben** den Teil, den die Datenquelle an
+  die Widgets weitergibt.
 
-Noch ist nichts gewählt. Darum sind beide Seiten gleich.`,
+Noch ist nichts gewählt. Rechts steht **Gewählt: die ganze Antwort**, und
+beide Seiten sind gleich.`,
       async run({ page, t }) {
         await page.getByRole('dialog').getByRole('button', { name: t('Wizard.create'), exact: true }).click()
         await panes(page).nth(1).waitFor()
-        return detail(page).getByRole('tab', { name: t('datasourceRest:View.tree'), exact: true })
+        return [
+          detail(page).getByRole('tab', { name: t('datasourceRest:View.tree'), exact: true }),
+          detail(page).getByRole('heading', { name: t('datasourceRest:Preview.whole'), exact: true }),
+          detail(page).getByRole('heading', { name: t('datasourceRest:Preview.passedOn'), exact: true }),
+        ]
       },
-      async check({ page, expect }) {
+      async check({ page, t, expect }) {
         await expect(page.locator('.tree').getByText(SOURCE, { exact: true })).toBeVisible()
+        await expect(detail(page).locator('.preview__requested')).toContainText('timezone=Europe%2FBerlin')
+        await expect(detail(page).getByText(t('datasourceRest:Preview.selectedWhole'), { exact: true })).toBeVisible()
         await expect(panes(page).nth(1)).toContainText('"current"')
       },
     },
     {
       image: '06-auswahl',
       alt: '„hourly“ ist gewählt',
-      text: `Klicke links auf den runden Knopf vor \`"hourly"\`.
-Rechts steht jetzt nur noch dieser Teil: die Liste \`time\` mit den
-Stunden und die Liste \`temperature_2m\` mit den Werten. Oben erscheint
-der Hinweis, dass die Änderung noch nicht gespeichert ist.`,
+      text: `Klicke links auf den Kreis vor \`"hourly"\`. Der Hinweis über dem Baum
+sagt das auch.
+Rechts steht jetzt **Gewählt:** mit dem Pfad zu \`hourly\`, und darunter
+nur noch dieser Teil: die Liste \`time\` mit den Stunden und die Liste
+\`temperature_2m\` mit den Werten. Oben erscheint der Hinweis, dass die
+Änderung noch nicht gespeichert ist.`,
       async run({ page, t }) {
         await hourlyNode(page).locator('.vjs-check-controller').click()
         const unsaved = detail(page).getByText(t('Editor.unsaved'), { exact: true })
         await unsaved.waitFor()
-        return [hourlyNode(page).locator('.vjs-check-controller'), panes(page).nth(1), unsaved]
+        return [hourlyNode(page).locator('.vjs-check-controller'), detail(page).locator('.preview__pane').nth(1), unsaved]
       },
       async check({ page, expect }) {
+        await expect(detail(page).locator('.preview__pane').nth(1).locator('.preview__path code')).toContainText('hourly')
         await expect(panes(page).nth(1)).not.toContainText('"current"')
         await expect(panes(page).nth(1)).toContainText('"time"')
       },
@@ -175,18 +190,31 @@ Teil. Die Rundanzeige in Tutorial 03 nimmt \`current\`, ein Diagramm nimmt
       image: '08-einstellungen',
       alt: 'Die Einstellungen der Datenquelle',
       text: `Klicke auf den Reiter **Einstellungen**.
-Dort steht der Pfad aus Schritt 3. Das Feld **Ausgewählter Wert** ist leer:
-Die Datenquelle gibt die ganze Antwort weiter. Hättest du in Schritt 7 auf
-**Speichern** geklickt, stünde hier \`root.hourly\`.`,
+Der Pfad aus Schritt 3 steht hier zerlegt: Im Feld **Pfad** steht nur
+\`forecast\`. Darunter stehen die **Parameter** als Name und Wert, einer pro
+Zeile, zum Beispiel \`timezone\` = \`Europe/Berlin\`. Die App setzt sie
+selbst in die Adresse ein; darunter zeigt **Abgefragt wird:** die ganze
+Adresse. Das Feld **Ausgewählter Wert** ist leer: Die Datenquelle gibt die
+ganze Antwort weiter. Hättest du in Schritt 7 auf **Speichern** geklickt,
+stünde hier \`root.hourly\`.`,
       async run({ page, t }) {
         await detail(page).getByRole('tab', { name: t('WidgetSettings.settings'), exact: true }).click()
         const path = detail(page).getByLabel(t('datasourceRest:Fields.resourceUrl'), { exact: true })
+        const parameters = detail(page).locator('.parameters')
+        const requested = detail(page).locator('.settings__requested')
         const selected = detail(page).getByLabel(t('datasourceRest:Fields.selectedJSONValue'), { exact: true })
         await selected.waitFor()
-        return [path, selected]
+        return [path, parameters, requested, selected]
       },
       async check({ page, t, expect }) {
-        await expect(detail(page).getByLabel(t('datasourceRest:Fields.resourceUrl'), { exact: true })).toHaveValue(PATH)
+        await expect(detail(page).getByLabel(t('datasourceRest:Fields.resourceUrl'), { exact: true })).toHaveValue('forecast')
+        const names = ['latitude', 'longitude', 'hourly', 'current', 'timezone']
+        const values = ['50.93', '11.59', 'temperature_2m', 'temperature_2m', 'Europe/Berlin']
+        for (const [i, name] of names.entries()) {
+          await expect(detail(page).getByLabel(t('datasourceRest:Parameters.nameOf', { index: i + 1 }), { exact: true })).toHaveValue(name)
+          await expect(detail(page).getByLabel(t('datasourceRest:Parameters.valueOf', { index: i + 1 }), { exact: true })).toHaveValue(values[i])
+        }
+        await expect(detail(page).locator('.settings__requested code')).toHaveText('https://api.open-meteo.com/v1/' + PATH)
         await expect(detail(page).getByLabel(t('datasourceRest:Fields.selectedJSONValue'), { exact: true })).toHaveValue('')
       },
     },
