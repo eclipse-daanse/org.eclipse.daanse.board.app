@@ -53,6 +53,20 @@ describe('resolveResourceUrl', () => {
     expect(resolveResourceUrl('data?$pair', valueOf)).toBe('data?a=1&b=2')
   })
 
+  test('puts a path variable in as a typed path, its slashes separating segments (#1508)', () => {
+    expect(resolveResourceUrl('$path?latitude=$latitude', valueOf)).toBe('v1/forecast?latitude=50.93')
+    expect(resolveResourceUrl('$path', valueOf)).toBe('v1/forecast')
+    expect(resolveResourceUrl('api/$path/data', valueOf)).toBe('api/v1/forecast/data')
+  })
+
+  test('encodes only what would end a path early: ? and #', () => {
+    const odd = (name: string) => ({ query: 'a?b', fragment: 'a#b', spaced: 'Jena Nord' })[name]
+    expect(resolveResourceUrl('$query?x=1', odd)).toBe('a%3Fb?x=1')
+    expect(resolveResourceUrl('$fragment', odd)).toBe('a%23b')
+    /* As a typed path with a space is stored: as typed. */
+    expect(resolveResourceUrl('$spaced', odd)).toBe('Jena Nord')
+  })
+
   test('leaves a token without a variable as it is', () => {
     expect(resolveResourceUrl('f?a=$nothing', valueOf)).toBe('f?a=$nothing')
   })
@@ -98,6 +112,20 @@ function sourceReading(uid: string, resourceUrl: string): RestStore {
 }
 
 describe('a REST source whose parameters are variables', () => {
+  test('asks the same address with its path in a variable (#1508)', async () => {
+    variables.registerVariable('forecastPath', CONSTANT_VARIABLE, { value: 'v1/forecast', scope: 'global' })
+
+    const typed = sourceReading('typedPath', 'v1/forecast?latitude=50.93')
+    const bound = sourceReading('boundPath', '$forecastPath?latitude=50.93')
+    await typed.getOriginalData()
+    await bound.getOriginalData()
+
+    expect(asked.at(-1)).toBe(asked.at(-2))
+    expect(bound.describeLastRead()?.url).toBe('https://api.open-meteo.com/v1/forecast?latitude=50.93')
+    asked.length = 0
+  })
+
+
   test('asks the same address as with the values typed in', async () => {
     variables.registerVariable('timezone', CONSTANT_VARIABLE, { value: 'Europe/Berlin', scope: 'global' })
     variables.registerVariable('latitude', CONSTANT_VARIABLE, { value: '50.93', scope: 'global' })

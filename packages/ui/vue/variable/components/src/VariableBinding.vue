@@ -85,7 +85,12 @@ function describe(name: string): VariableOption {
 /*
  * What a variable holds changes without the list hearing of it, so the
  * list is read again whenever it is about to be looked at: when it is
- * switched to, when the binding changes, when it takes the focus.
+ * switched to, when the binding changes, when it takes the focus. Between
+ * those an entry's "(value)" may be behind what the variable holds; that
+ * is accepted - the list is not the place a value is read from.
+ *
+ * Choosing "new variable from this value" only asks the caller (`create`);
+ * a caller that offers it is one that can make the variable and bind it.
  */
 function refresh() {
   listed.value = (variableRepository?.getAllVariables() ?? []).map(([name]) => describe(name))

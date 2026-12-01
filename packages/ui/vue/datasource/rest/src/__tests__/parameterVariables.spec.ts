@@ -14,6 +14,7 @@ import { describe, expect, it, vi } from 'vitest'
 import {
   candidates,
   CONSTANT_VARIABLE_TYPE,
+  makePathVariable,
   makeVariables,
   variableIn,
   variableNameFor,
@@ -114,5 +115,23 @@ describe('makeVariables', () => {
       [],
     )
     expect(made.created).toEqual(['hourly', 'hourly2'])
+  })
+})
+
+describe('makePathVariable', () => {
+  it('creates a variable holding the path, and puts it in the path’s place', () => {
+    const repository = { registerVariable: vi.fn() }
+    expect(makePathVariable(repository, 'v1/forecast', ['path'])).toEqual({ path: '$path2', created: ['path2'] })
+    expect(repository.registerVariable).toHaveBeenCalledWith('path2', CONSTANT_VARIABLE_TYPE, {
+      value: 'v1/forecast',
+      scope: 'global',
+    })
+  })
+
+  it('makes none of an empty path, or one that already holds a variable', () => {
+    const repository = { registerVariable: vi.fn() }
+    expect(makePathVariable(repository, ' ', [])).toBeUndefined()
+    expect(makePathVariable(repository, '$path', [])).toBeUndefined()
+    expect(repository.registerVariable).not.toHaveBeenCalled()
   })
 })

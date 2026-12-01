@@ -21,7 +21,7 @@ Contributors:
 import { DButton, DField, DIcon } from 'org.eclipse.daanse.board.app.ui.vue.controls'
 import { useTranslation } from 'org.eclipse.daanse.board.app.ui.vue.composables'
 import { VariableBinding } from 'org.eclipse.daanse.board.app.ui.vue.variable.components'
-import { computed, reactive } from 'vue'
+import { computed, reactive, watch } from 'vue'
 import type { UrlParameter } from 'org.eclipse.daanse.board.app.lib.datasource.rest'
 import { candidates, variableIn } from './parameterVariables'
 
@@ -61,12 +61,14 @@ const emit = defineEmits<{
 const { t } = useTranslation('datasourceRest')
 
 function change(index: number, part: keyof UrlParameter, text: string) {
+  own = true
   parameters.value = parameters.value.map((each, at) =>
     at === index ? { ...each, [part]: text } : each,
   )
 }
 
 function add() {
+  own = true
   parameters.value = [...parameters.value, { name: '', value: '' }]
 }
 
@@ -93,6 +95,20 @@ const open = computed(() => new Set(candidates(parameters.value)))
  */
 const switched = reactive(new Map<number, boolean>())
 const typed = reactive(new Map<number, string>())
+
+/*
+ * Kept by position, so forgotten when the list is replaced from outside -
+ * an address pasted into the path, all rows made variables - where a
+ * position may now hold another row. A change made here sets `own`.
+ */
+let own = false
+watch(parameters, () => {
+  if (!own) {
+    switched.clear()
+    typed.clear()
+  }
+  own = false
+})
 
 const boundIn = (index: number) => variableIn(parameters.value[index]?.value ?? '') ?? ''
 

@@ -22,10 +22,16 @@
  * address as it was (#1501), so a variable that stands in a parameter's
  * value is encoded the way that value was.
  *
- * Only there: a variable in the path, or one standing for a whole
- * `name=value` pair, goes in as it is - it may carry slashes or `&` that
- * are meant as such. A value that is already percent-encoded is not
- * encoded twice.
+ * Only there. A variable standing for a whole `name=value` pair goes in as
+ * it is - it may carry `&` that is meant as such. A value that is already
+ * percent-encoded is not encoded twice.
+ *
+ * A variable in the path (#1508) goes in the way a typed path does, which
+ * the settings store as it was typed: unencoded, so a `/` in its value
+ * still separates segments - `v1/forecast` asks `.../v1/forecast`. Only
+ * `?` and `#` are encoded: a path that holds one would start the query or
+ * the fragment in the middle of the address, which no typed path can do -
+ * the settings take a `?` typed into the path as the start of parameters.
  *
  * The settings form uses the same rule for the address it shows (see
  * ui.vue.datasource.rest), so what it shows is what is asked.
@@ -42,6 +48,17 @@ function encodeValue(text: string): string {
     /* Not valid percent-encoding: taken as written, a `%` among it. */
   }
   return encodeURIComponent(plain)
+}
+
+/* `?` and `#` only - see above. */
+function encodePath(text: string): string {
+  return text.replace(/[?#]/g, (mark) => encodeURIComponent(mark))
+}
+
+/** Whether the token at `offset` stands in the path, before any query. */
+function inPath(template: string, offset: number): boolean {
+  const query = template.indexOf('?')
+  return query < 0 || offset < query
 }
 
 /** Whether the token at `offset` stands inside a parameter's value. */
@@ -61,6 +78,7 @@ export function resolveResourceUrl(template: string, valueOf: (name: string) => 
     const value = valueOf(name)
     if (value === undefined) return token
     const text = typeof value === 'number' ? value.toString() : `${value}`
+    if (inPath(template, offset)) return encodePath(text)
     return inParameterValue(template, offset) ? encodeValue(text) : text
   })
 }

@@ -33,7 +33,8 @@ import {
   splitResourceUrl,
   type UrlParameter,
 } from 'org.eclipse.daanse.board.app.lib.datasource.rest'
-import { CONSTANT_VARIABLE_TYPE, makeVariables } from './parameterVariables'
+import { VariableBinding } from 'org.eclipse.daanse.board.app.ui.vue.variable.components'
+import { CONSTANT_VARIABLE_TYPE, holdsVariable, makePathVariable, makeVariables, variableIn } from './parameterVariables'
 
 const { config, connections } = defineProps<{
     config: any;
@@ -146,6 +147,55 @@ function makeVariablesOf(rows: number[]) {
 }
 
 const makeOne = (index: number) => makeVariablesOf([index]);
+
+/*
+ * The path bound to a variable, as a parameter row is (#1508): stored as
+ * `$name` in the address, shown as the variable it is. The switch can be
+ * thrown before a variable is chosen; what was typed comes back when it
+ * is switched off and the variable has nothing to give.
+ */
+const pathBound = computed(() => variableIn(path.value) ?? '');
+const pathSwitched = ref<boolean | null>(null);
+let pathTyped = '';
+
+const usingPathVariable = computed<boolean>({
+    get: () => pathSwitched.value ?? !!pathBound.value,
+    set(on: boolean) {
+        const name = pathBound.value;
+        if (on) {
+            if (!name) pathTyped = path.value;
+            pathSwitched.value = true;
+            return;
+        }
+        pathSwitched.value = null;
+        if (name) path.value = variableOf(name)?.value ?? pathTyped;
+    },
+});
+
+const pathVariable = computed<string>({
+    get: () => pathBound.value,
+    set(name: string) {
+        pathSwitched.value = null;
+        if (name) path.value = '$' + name;
+    },
+});
+
+const canMakePathVariable = computed(
+    () => canMakeVariables.value && !!path.value.trim() && !holdsVariable(path.value),
+);
+
+function makePath() {
+    if (!repository || !canMakeVariables.value) return;
+    const made = makePathVariable(
+        repository,
+        path.value,
+        variables.value.map((each: any) => each.name as string),
+    );
+    if (!made) return;
+    pathSwitched.value = null;
+    created.value = made.created;
+    path.value = made.path;
+}
 const makeAll = () => makeVariablesOf(parameters.value.map((_, index) => index));
 
 const fullUrl = computed(() => connection.value ? `${base.value}${resolve(resourceUrl.value)}` : '');
@@ -192,7 +242,11 @@ watch(resourceUrl, (newUrl) => updateResourceUrl(newUrl));
     <DSelect v-model="config.connection" :label="t('Settings.connection')" :options="connectionsFiltered" label-key="name"
         value-key="uid" />
 
-    <DInput v-model="path" :label="t('Fields.resourceUrl')" :hint="t('Hints.path')" />
+    <VariableBinding v-if="repository" v-model:using="usingPathVariable" v-model:bound="pathVariable"
+        class="settings__path" :label="t('Fields.resourceUrl')" :can-create="canMakePathVariable" @create="makePath">
+        <DInput v-model="path" :label="t('Fields.resourceUrl')" :hint="t('Hints.path')" />
+    </VariableBinding>
+    <DInput v-else v-model="path" :label="t('Fields.resourceUrl')" :hint="t('Hints.path')" />
     <ParameterList v-model="parameters" :label="t('Parameters.label')" :hint="t('Parameters.hint')"
         :can-bind-variables="!!repository" :can-make-variables="canMakeVariables" :variable-of="variableOf"
         @make-variable="makeOne" @make-all-variables="makeAll" />
@@ -218,6 +272,16 @@ watch(resourceUrl, (newUrl) => updateResourceUrl(newUrl));
     font-size: var(--text-xs);
     color: var(--color-dim);
     overflow-wrap: anywhere;
+}
+
+/* The switch beside the path's field, not beside the hint under it. */
+.settings__path {
+    align-items: flex-start;
+}
+
+.settings__path :deep(.toggle) {
+    margin-top: 4px;
+    margin-bottom: 0;
 }
 
 .settings__created {

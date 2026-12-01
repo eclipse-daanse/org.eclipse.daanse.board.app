@@ -280,3 +280,80 @@ describe('a parameter bound to a board variable, as the widget editors bind one'
     expect(wrapper.find('.parameters__make-all').exists()).toBe(false)
   })
 })
+
+describe('the path bound to a board variable (#1508)', () => {
+  const pathBinding = (wrapper: Wrapper) => wrapper.find('.settings__path')
+  const pathChosen = (wrapper: Wrapper) =>
+    (pathBinding(wrapper).find('select').element as HTMLSelectElement).selectedOptions[0]?.text ?? ''
+
+  async function choosePath(wrapper: Wrapper, text: string) {
+    const select = pathBinding(wrapper).find('select')
+    const option = select.findAll('option').find((each) => each.text() === text)
+    if (!option) throw new Error(`no option ${text}`)
+    await select.setValue((option.element as HTMLOptionElement).value)
+    await flushPromises()
+  }
+
+  it('makes a variable of the path, ends with it chosen, and asks the same address', async () => {
+    const wired = board()
+    const { config, wrapper } = settingsOn(wired)
+    const before = requested(wrapper)
+
+    await pathBinding(wrapper).find('.toggle').trigger('click')
+    await flushPromises()
+    await choosePath(wrapper, 'Input.fromValue')
+    await settle()
+
+    expect(modelled(wired)).toEqual([['path', 'v1/forecast']])
+    expect(config.resourceUrl).toBe('$path?latitude=50.93&longitude=11.59&timezone=Europe%2FBerlin')
+    expect(pathChosen(wrapper)).toBe('path (v1/forecast)')
+    expect(requested(wrapper)).toBe(before)
+    expect(config.selectedJSONValue).toBe('root.hourly')
+    expect(wrapper.find('.settings__path').text()).not.toMatch(/\$[A-Za-z_]/)
+  })
+
+  it('takes an existing variable as the path, and gives its value back when switched off', async () => {
+    const wired = board({ route: 'v1/forecast' })
+    const { config, wrapper } = settingsOn(wired)
+    const before = requested(wrapper)
+
+    await pathBinding(wrapper).find('.toggle').trigger('click')
+    await flushPromises()
+    await choosePath(wrapper, 'route (v1/forecast)')
+    await settle()
+    expect(config.resourceUrl.startsWith('$route?')).toBe(true)
+    expect(requested(wrapper)).toBe(before)
+
+    await pathBinding(wrapper).find('.toggle').trigger('click')
+    await settle()
+    expect((pathBinding(wrapper).find('input').element as HTMLInputElement).value).toBe('v1/forecast')
+    expect(config.resourceUrl).toBe(OPEN_METEO)
+  })
+
+  it('is left out of "make all variables", which is the parameters’ action', async () => {
+    const wired = board()
+    const { config, wrapper } = settingsOn(wired)
+
+    await wrapper.find('.parameters__make-all').trigger('click')
+    await settle()
+
+    expect(modelled(wired).map(([name]) => name)).toEqual(['latitude', 'longitude', 'timezone'])
+    expect(config.resourceUrl.startsWith('v1/forecast?')).toBe(true)
+  })
+})
+
+describe('a row switched off whose variable is gone', () => {
+  it('takes back the value typed before, or nothing - never the $name', async () => {
+    const wired = board({ station: 'Jena' })
+    const { config, wrapper } = settingsOn(wired, 'stations?name=$station')
+    await flushPromises()
+
+    wired.variables.removeVariable('station')
+    await toggle(wrapper, 0)
+    await settle()
+
+    expect(ownValue(wrapper, 0)).toBe('')
+    expect(config.resourceUrl).toBe('stations?name')
+    showsNoDollar(wrapper)
+  })
+})

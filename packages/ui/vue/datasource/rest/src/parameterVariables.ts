@@ -105,3 +105,26 @@ export function makeVariables(
   })
   return { parameters: next, created }
 }
+
+/** The name a variable made from the path is given, before a clash. */
+export const PATH_VARIABLE = 'path'
+
+/**
+ * Creates a variable holding the path and puts it in its place (#1508).
+ *
+ * Not part of "make all variables": that is the parameter list's action,
+ * and a path that changes is rarer than a parameter that does - so the
+ * path is made a variable only where that is asked for, from its own list.
+ *
+ * @returns undefined where the path is empty or already holds a variable.
+ */
+export function makePathVariable(
+  repository: Pick<VariableRepository, 'registerVariable'>,
+  path: string,
+  existing: Iterable<string>,
+): { path: string; created: string[] } | undefined {
+  if (!path.trim() || holdsVariable(path)) return undefined
+  const name = variableNameFor(PATH_VARIABLE, new Set(existing))
+  repository.registerVariable(name, CONSTANT_VARIABLE_TYPE, { value: path, scope: 'global' })
+  return { path: `$${name}`, created: [name] }
+}
