@@ -99,6 +99,10 @@ export class RssConnection extends BaseConnection {
  * missing CORS header, on purpose. Asking again in `no-cors` mode tells
  * them apart: an opaque answer means the server is there and only the
  * permission is missing.
+ *
+ * Mixed content (an http feed on an https board) and a Content Security
+ * Policy whose connect-src leaves the feed out block the probe as well, so
+ * those read as `unreachable` - the address is not reachable from this page.
  */
 async function whyNoResponse(url: string): Promise<FeedFailure> {
   try {
