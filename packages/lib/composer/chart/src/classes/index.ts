@@ -34,6 +34,84 @@ export function seriesColor(index: number): string {
   return SERIES_COLORS[index % SERIES_COLORS.length]!
 }
 
+/** A period of a chart played through time: its rows by the label left once the member of time is taken out. */
+export interface ChartFrame {
+  label: string
+  /** The labels of every period, in one order, so a bar keeps its place from one period to the next. */
+  labels: string[]
+  /** One per label; undefined where the period has no row for it. */
+  items: (Record<string, unknown> | undefined)[]
+}
+
+interface Member {
+  Caption?: unknown
+  UName?: unknown
+  LName?: unknown
+}
+
+/**
+ * The periods of a composed table, where its sources said which member of a
+ * row is time and the row has something beside it: rows of Drink - Q1,
+ * Food - Q1, Drink - Q2 ... become a period per quarter, each with Drink and
+ * Food. None otherwise - a row of time alone is a category, drawn along the
+ * axis as it always was.
+ */
+export function chartFrames(table: any, labelColumn: string): ChartFrame[] | null {
+  const time = new Set<string>((table?.timeLevels ?? []).map(String))
+  const properties = table?.rowProperties as Record<string, unknown> | undefined
+  if (!time.size || !properties || !Array.isArray(table?.items)) return null
+  const tuples = table.items.map((item: Record<string, unknown>) => {
+    const held = properties[String(item[labelColumn] ?? '')]
+    return Array.isArray(held) ? (held as Member[]) : held ? [held as Member] : []
+  })
+  if (!tuples.length || tuples.some((members: Member[]) => members.length < 2)) return null
+  const width = Math.min(...tuples.map((members: Member[]) => members.length))
+  let at = -1
+  for (let place = 0; place < width && at < 0; place++) {
+    if (tuples.every((members: Member[]) => time.has(String(members[place]?.LName ?? '')))) at = place
+  }
+  if (at < 0) return null
+  /*
+   * A member is told by its unique name: Q1 of 1997 and Q1 of 1998 are two
+   * periods, and Dairy of Drink and of Food two bars. Where a caption stands
+   * for more than one member at its place, it is spelt out as its path.
+   */
+  const identity = (member: Member) => String(member?.UName ?? member?.Caption ?? '')
+  const meanings = new Map<string, Set<string>>()
+  for (const members of tuples as Member[][]) {
+    members.forEach((member, place) => {
+      const key = `${place}\u0000${String(member?.Caption ?? '').trim()}`
+      const names = meanings.get(key) ?? meanings.set(key, new Set()).get(key)!
+      names.add(identity(member))
+    })
+  }
+  const named = (member: Member, place: number) => {
+    const caption = String(member?.Caption ?? '').trim()
+    return (meanings.get(`${place}\u0000${caption}`)?.size ?? 0) > 1 && member?.UName ? memberPath(String(member.UName)) : caption
+  }
+  const labels: string[] = []
+  const periods = new Map<string, { label: string; rows: Map<string, Record<string, unknown>> }>()
+  table.items.forEach((item: Record<string, unknown>, index: number) => {
+    const members: Member[] = tuples[index]
+    const period = identity(members[at])
+    const label = members
+      .map((member, place) => (place === at ? '' : named(member, place)))
+      .filter((_, place) => place !== at)
+      .join(' - ')
+    if (!labels.includes(label)) labels.push(label)
+    const entry = periods.get(period) ?? periods.set(period, { label: named(members[at], at), rows: new Map() }).get(period)!
+    entry.rows.set(label, item)
+  })
+  if (periods.size < 2) return null
+  return [...periods.values()].map(({ label, rows }) => ({ label, labels, items: labels.map((each) => rows.get(each)) }))
+}
+
+/** A member's place in its hierarchy, from its unique name: [Time].[1997].[Q1] is 1997 › Q1. */
+function memberPath(uniqueName: string): string {
+  const parts = (uniqueName.match(/\[(?:[^\]]|\]\])*\]/g) ?? [uniqueName]).map((part) => part.replace(/^\[|\]$/g, '').replace(/\]\]/g, ']'))
+  return parts.length > 1 ? parts.slice(1).join(' › ') : parts[0]
+}
+
 export class ChartComposer extends BaseDatasource {
   /**
    * Dependencies arrive through the constructor - the factory in this
@@ -185,23 +263,48 @@ export class ChartComposer extends BaseDatasource {
     });
 
     resultingDataTable.rows = rows;
+
+    /*
+     * What the sources say about the members behind a row and which of them
+     * are time, so that a chart can be played through its periods. Kept as
+     * they come; the first source to name a caption names it.
+     */
+    const rowProperties: Record<string, unknown> = {};
+    const timeLevels = new Set<string>();
+    data.forEach((table: any) => {
+      for (const [caption, members] of Object.entries(table?.rowProperties ?? {})) {
+        if (!(caption in rowProperties)) rowProperties[caption] = members;
+      }
+      for (const level of table?.timeLevels ?? []) timeLevels.add(String(level));
+    });
+    if (Object.keys(rowProperties).length) resultingDataTable.rowProperties = rowProperties;
+    if (timeLevels.size) resultingDataTable.timeLevels = [...timeLevels];
     return resultingDataTable
   }
 
   private parseToChartData(data: any): any {
     const chartData = {} as any;
     chartData.labels = data.items.map((e: any) => e[this.labelColumn]);
-    chartData.datasets = this.usedSets.map((set, index) => {
+    chartData.datasets = this.datasetsOf(data.items);
+    const frames = chartFrames(data, this.labelColumn)
+      ?.map((frame) => ({ label: frame.label, labels: frame.labels, datasets: this.datasetsOf(frame.items) }))
+      // A period nobody has a value in - 1998 asked beside 1997 - is one the cube does not hold, not one where everything fell to zero.
+      .filter((frame) => frame.datasets.some((dataset) => dataset.data.some((value: number | null) => value !== null && Number.isFinite(value))));
+    if (frames && frames.length > 1) chartData.frames = frames;
+
+    return chartData;
+  }
+
+  private datasetsOf(items: any[]): any[] {
+    return this.usedSets.map((set, index) => {
       return {
         label: set,
-        // The value as a number - read, not changed: the items are the table's own.
-        data: data.items.map((e: any) => Number(e[set])),
+        // The value as a number - read, not changed: the items are the table's own. A row a period lacks is a gap.
+        data: items.map((e: any) => (e === undefined ? null : Number(e[set]))),
         backgroundColor: seriesColor(index),
         borderColor: seriesColor(index),
       }
     });
-
-    return chartData;
   }
 
   /**

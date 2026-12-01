@@ -198,5 +198,24 @@ from, so they still come from the hand-written component beside this.
       </fields>
     </fields>
 
+    <fields xsi:type="uimodel:GroupWidget" name="timeGroup" layout="VERTICAL" label="chart:Form.timeGroup">
+      <fields xsi:type="uimodel:CheckboxWidget"
+          name="timeline"
+          feature="http://org.eclipse.daanse.board.app.ui.vue.widget.chart#//ChartSettings/timeline"
+          label="chart:Form.timeline"/>
+      <fields xsi:type="uimodel:CheckboxWidget"
+          name="autoplay"
+          feature="http://org.eclipse.daanse.board.app.ui.vue.widget.chart#//ChartSettings/autoplay"
+          label="chart:Form.autoplay">
+        <visibilityCondition language="JS" body="self.timeline?.value !== false &amp;&amp; self.timeline?.value !== 'false'"/>
+      </fields>
+      <fields xsi:type="uimodel:NumberWidget"
+          name="frameDuration"
+          feature="http://org.eclipse.daanse.board.app.ui.vue.widget.chart#//ChartSettings/frameDuration"
+          label="chart:Form.frameDuration" min="200" max="20000" step="100">
+        <visibilityCondition language="JS" body="self.timeline?.value !== false &amp;&amp; self.timeline?.value !== 'false'"/>
+      </fields>
+    </fields>
+
   </components>
 </uimodel:UIModel>
