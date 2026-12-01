@@ -11,7 +11,7 @@
  *   Smart City Jena
  **********************************************************************/
 import { describe, expect, it } from 'vitest'
-import { joinResourceUrl, splitResourceUrl } from '../resourceUrl'
+import { joinResourceUrl, splitResourceUrl } from './resourceUrl'
 
 /*
  * A path and parameters as names and values, and the one string the model

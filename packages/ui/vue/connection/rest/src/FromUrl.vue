@@ -33,7 +33,7 @@ import { useTranslation } from 'org.eclipse.daanse.board.app.ui.vue.composables'
  * The source's own reading of its address - path and parameters - not a
  * second one: what is shown here is what its settings will show (#1456).
  */
-import { splitResourceUrl } from 'org.eclipse.daanse.board.app.ui.vue.datasource.rest/src/resourceUrl'
+import { splitResourceUrl } from 'org.eclipse.daanse.board.app.lib.datasource.rest'
 import ReachLine from './ReachLine.vue'
 import { classifyFailure, classifyStatus, type Reach } from './reachability'
 import {

@@ -22,7 +22,7 @@
  * the variables page - with the row's value, and puts its name in the row.
  */
 import type { VariableRepository } from 'org.eclipse.daanse.board.app.lib.api.variable'
-import type { UrlParameter } from './resourceUrl'
+import type { UrlParameter } from 'org.eclipse.daanse.board.app.lib.datasource.rest'
 
 /*
  * The plain variable that holds what it is given. The id the type is

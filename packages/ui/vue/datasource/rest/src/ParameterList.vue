@@ -21,7 +21,7 @@ Contributors:
 import { DButton, DField, DIcon } from 'org.eclipse.daanse.board.app.ui.vue.controls'
 import { useTranslation } from 'org.eclipse.daanse.board.app.ui.vue.composables'
 import { computed, getCurrentInstance } from 'vue'
-import type { UrlParameter } from './resourceUrl'
+import type { UrlParameter } from 'org.eclipse.daanse.board.app.lib.datasource.rest'
 import { candidates, variableIn } from './parameterVariables'
 
 /** A board variable a row's value is, as the row shows it. */

@@ -67,3 +67,11 @@ export { ReststorePackage, ReststoreFactory, IRestStoreConfigurationImpl }
 
 /* The rule the store fills an address's variables in by - see the file. */
 export { resolveResourceUrl } from './resolveResourceUrl'
+
+/*
+ * How a path with its parameters is read and written - the form of the
+ * REST source and the REST connection's create-from-URL form both show an
+ * address this way (#1456, #1502), so there is one reading of it.
+ */
+export { splitResourceUrl, joinResourceUrl } from './resourceUrl'
+export type { UrlParameter, ResourceAddress } from './resourceUrl'

@@ -26,9 +26,13 @@ import type { TinyEmitter } from 'tiny-emitter'
  * The rule the store fills an address's variables in by, so the address
  * shown is the one asked. Shared with the store's bundle, not copied.
  */
-import { resolveResourceUrl } from 'org.eclipse.daanse.board.app.lib.datasource.rest'
 import ParameterList, { type BoundVariable } from './ParameterList.vue'
-import { joinResourceUrl, splitResourceUrl, type UrlParameter } from './resourceUrl'
+import {
+  joinResourceUrl,
+  resolveResourceUrl,
+  splitResourceUrl,
+  type UrlParameter,
+} from 'org.eclipse.daanse.board.app.lib.datasource.rest'
 import { CONSTANT_VARIABLE_TYPE, makeVariables } from './parameterVariables'
 
 const { config, connections } = defineProps<{
