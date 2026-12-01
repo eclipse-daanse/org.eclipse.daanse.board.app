@@ -58,6 +58,16 @@ describe('the service root', () => {
   it('is the address without $metadata, query or trailing slash', () => {
     expect(serviceRootOf('https://services.odata.org/V4/Northwind/Northwind.svc/$metadata')).toBe('https://services.odata.org/V4/Northwind/Northwind.svc')
     expect(serviceRootOf('https://example.org/odata/?x=1')).toBe('https://example.org/odata')
+    expect(serviceRootOf('https://example.org/odata///#top')).toBe('https://example.org/odata')
+    expect(serviceRootOf('https://example.org/odata/$METADATA?$format=json')).toBe('https://example.org/odata')
+  })
+
+  it('is found at once in an address of thousands of slashes, question marks or hashes', () => {
+    const started = performance.now()
+    serviceRootOf(`https://example.org${'/'.repeat(100_000)}a`)
+    serviceRootOf(`https://example.org/${'#a'.repeat(100_000)}`)
+    serviceRootOf(`https://example.org/${'?a'.repeat(100_000)}`)
+    expect(performance.now() - started).toBeLessThan(500)
   })
 })
 
@@ -86,6 +96,14 @@ describe('an answer', () => {
     expect(errorMessageOf('{"error":{"message":{"lang":"en","value":"Bad filter"}}}')).toBe('Bad filter')
     expect(errorMessageOf('<m:error xmlns:m="x"><m:code/><m:message xml:lang="en">Nope</m:message></m:error>')).toBe('Nope')
     expect(errorMessageOf('Internal Server Error')).toBeNull()
+    expect(errorMessageOf('<error><message>Plain</message></error>')).toBe('Plain')
+  })
+
+  it('reads an answer of thousands of unclosed message tags at once', () => {
+    const started = performance.now()
+    expect(errorMessageOf('<message'.repeat(50_000))).toBeNull()
+    expect(errorMessageOf('<m:message '.repeat(50_000))).toBeNull()
+    expect(performance.now() - started).toBeLessThan(500)
   })
 })
 
