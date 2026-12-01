@@ -23,7 +23,7 @@ import {
   ConstantVariableSymbol,
   VariableWrapper,
 } from 'org.eclipse.daanse.board.app.lib.variables'
-import { WORKSPACE, WorkspaceImpl } from 'org.eclipse.daanse.board.app.lib.model.workspace'
+import { identifier as WORKSPACE_KEY, WORKSPACE, WorkspaceImpl } from 'org.eclipse.daanse.board.app.lib.model.workspace'
 import { VariableRepository } from 'org.eclipse.daanse.board.app.lib.repository.variable'
 import VariableInput from '../VariableInput.vue'
 
@@ -34,9 +34,10 @@ import VariableInput from '../VariableInput.vue'
  */
 function repository(existing: Record<string, string>) {
   const bus = new TinyEmitter()
+  const workspace = new WorkspaceImpl()
   const services = new Map<string, unknown>([
     ['TINY_EMITTER', bus],
-    [WORKSPACE, new WorkspaceImpl()],
+    [WORKSPACE, workspace],
     [
       CONSTANT_VARIABLE,
       (name: string, config: any) => {
@@ -52,8 +53,10 @@ function repository(existing: Record<string, string>) {
   for (const [name, value] of Object.entries(existing)) {
     variables.registerVariable(name, CONSTANT_VARIABLE, { value, scope: 'global' })
   }
+  board.set(variables, { bus, workspace })
   return variables
 }
+const board = new WeakMap<object, { bus: TinyEmitter; workspace: WorkspaceImpl }>()
 
 function inputFor(wrapper: VariableWrapper<string>, variables: VariableRepository) {
   /* Raw: mount() makes its props reactive, and an EObject in reactive()
@@ -64,7 +67,13 @@ function inputFor(wrapper: VariableWrapper<string>, variables: VariableRepositor
       default: ({ value, change }: { value: string; change: (given: unknown) => void }) =>
         h('input', { class: 'own', value, onInput: change }),
     },
-    global: { provide: { [VARIABLE_REPOSITORY as symbol]: variables } },
+    global: {
+      provide: {
+        [VARIABLE_REPOSITORY as symbol]: variables,
+        [WORKSPACE_KEY as symbol]: board.get(variables)!.workspace,
+        [Symbol.for('TINY_EMITTER') as symbol]: board.get(variables)!.bus,
+      },
+    },
   })
 }
 
@@ -113,5 +122,34 @@ describe('VariableInput', () => {
 
     expect(held.value).toBe('new')
     expect(held.isSet).toBe(false)
+  })
+
+  it('says "choose variable" while none is chosen', async () => {
+    const variables = repository({ city: 'Jena' })
+    const input = inputFor(new VariableWrapper<string>('typed'), variables)
+
+    await input.find('.toggle').trigger('click')
+    await flushPromises()
+
+    const select = input.find('select').element as HTMLSelectElement
+    expect(select.selectedOptions[0]?.text).toBe('Input.choose')
+  })
+
+  it('follows a value written to a variable, and a variable renamed, without being looked at', async () => {
+    const variables = repository({ city: 'Jena' })
+    const held = new VariableWrapper<string>()
+    held.setTo(variables.getVariable('city'))
+    const input = inputFor(held, variables)
+    await flushPromises()
+    const shown = () => input.findAll('option').map((each) => each.text())
+
+    variables.getVariable('city').value = 'Weimar'
+    await flushPromises()
+    expect(shown()).toContain('city (Weimar)')
+
+    variables.renameVariable('town', 'city')
+    await flushPromises()
+    expect(shown()).toContain('town (Weimar)')
+    expect(shown()).not.toContain('city (Weimar)')
   })
 })

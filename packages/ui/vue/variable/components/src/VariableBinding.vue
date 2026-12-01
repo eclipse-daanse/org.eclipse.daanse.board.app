@@ -25,14 +25,23 @@ Contributors:
  * opens with that as its first entry; choosing it asks the caller to, and
  * the caller binds the new variable.
  */
-import { computed, inject, onMounted, ref, watch } from 'vue'
-import { identifier, type VariableRepository } from 'org.eclipse.daanse.board.app.lib.api.variable'
-import { useTranslation } from 'org.eclipse.daanse.board.app.ui.vue.composables'
+import { computed, inject, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import {
+  identifier,
+  VARIABLE_CHANGED_EVENT,
+  type VariableRepository,
+} from 'org.eclipse.daanse.board.app.lib.api.variable'
+import { identifier as WORKSPACE, type Workspace } from 'org.eclipse.daanse.board.app.lib.model.workspace'
+import { useEList, useTranslation } from 'org.eclipse.daanse.board.app.ui.vue.composables'
+import type { TinyEmitter } from 'tiny-emitter'
 import { DIcon, DSelect } from 'org.eclipse.daanse.board.app.ui.vue.controls'
 
 /* Resolved in setup, the only place inject() works. Optional: without a
    repository there is nothing to list, and the switch still works. */
 const variableRepository = inject<VariableRepository | null>(identifier, null)
+const workspace = inject<Workspace | null>(WORKSPACE, null)
+/* lib.core's TINY_EMITTER, by its id: the constant would bring lib.core in. */
+const eventBus = inject<TinyEmitter | null>(Symbol.for('TINY_EMITTER'), null)
 
 /** Whether the list is shown instead of the own value. */
 const using = defineModel<boolean>('using', { required: true })
@@ -83,11 +92,16 @@ function describe(name: string): VariableOption {
 }
 
 /*
- * What a variable holds changes without the list hearing of it, so the
- * list is read again whenever it is about to be looked at: when it is
- * switched to, when the binding changes, when it takes the focus. Between
- * those an entry's "(value)" may be behind what the variable holds; that
- * is accepted - the list is not the place a value is read from.
+ * The list is read again whenever what it shows may have changed:
+ *
+ * - which variables there are, and what they are called, is the
+ *   workspace's model - followed through EMF, which hears a variable
+ *   added, removed or renamed (containment);
+ * - what one holds is its running object's, and changes without the
+ *   model changing; the bus is where a variable says so - VariableUpdated
+ *   for its settings, VARIABLE_CHANGED_EVENT for a value written to it;
+ * - and when it is switched to, the binding changes, or it takes the
+ *   focus, for a board that has neither.
  *
  * Choosing "new variable from this value" only asks the caller (`create`);
  * a caller that offers it is one that can make the variable and bind it.
@@ -96,7 +110,15 @@ function refresh() {
   listed.value = (variableRepository?.getAllVariables() ?? []).map(([name]) => describe(name))
 }
 
-onMounted(refresh)
+const VALUE_EVENTS = ['VariableUpdated', VARIABLE_CHANGED_EVENT]
+const modelled = useEList(workspace ?? undefined, (w: Workspace) => w.variables)
+
+onMounted(() => {
+  refresh()
+  VALUE_EVENTS.forEach((event) => eventBus?.on(event, refresh))
+})
+onBeforeUnmount(() => VALUE_EVENTS.forEach((event) => eventBus?.off(event, refresh)))
+watch(modelled, refresh)
 watch([using, bound], () => {
   if (using.value) refresh()
 })
@@ -111,9 +133,10 @@ const options = computed<VariableOption[]>(() => {
   return all
 })
 
-const chosen = computed<string>({
-  get: () => bound.value,
-  set(name: string) {
+/* Undefined where nothing is chosen, so the list shows "choose variable". */
+const chosen = computed<string | undefined>({
+  get: () => bound.value || undefined,
+  set(name: string | undefined) {
     if (name === CREATE) {
       emit('create')
       return
