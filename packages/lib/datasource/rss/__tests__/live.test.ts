@@ -11,15 +11,12 @@
  *   Smart City Jena
  * ********************************************************************/
 
-import { describe, test, expect, vi } from 'vitest';
+import { describe, test, expect } from 'vitest';
 import { container } from 'org.eclipse.daanse.board.app.lib.core';
 import { ConnectionRepository, identifier as connectionRepoSymbol } from 'org.eclipse.daanse.board.app.lib.repository.connection';
 import { DatasourceRepository, identifier as datasourceRepoSymbol } from 'org.eclipse.daanse.board.app.lib.repository.datasource';
 import { RssConnection, factorySymbol as rssConnectionFactorySymbol } from 'org.eclipse.daanse.board.app.lib.connection.rss';
 import { factorySymbol as rssStoreFactorySymbol, RssStore } from '../src/index';
-
-// Unmock rss-parser to allow real network requests
-vi.unmock('rss-parser/dist/rss-parser.js');
 
 describe.skipIf(!process.env.RUN_LIVE_TESTS)('RSS Datasource Live API Integration Tests', () => {
   test('fetches real RSS feed using RSS store', async () => {
@@ -54,7 +51,7 @@ describe.skipIf(!process.env.RUN_LIVE_TESTS)('RSS Datasource Live API Integratio
 
     // Register instance config
     connectionRepository.registerConnection('live-rss-conn', 'rss-live', {
-      url: 'rss.nytimes.com/services/xml/rss/nyt/HomePage.xml',
+      url: 'https://rss.nytimes.com/services/xml/rss/nyt/HomePage.xml',
       uid: 'live-rss-conn',
       type: 'rss-live',
       name: 'Live RSS Connection'
