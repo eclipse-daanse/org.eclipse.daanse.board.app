@@ -11,18 +11,16 @@
  *   Smart City Jena
  * ********************************************************************/
 
-import { describe, test, expect, vi } from 'vitest';
+import { describe, test, expect } from 'vitest';
 import { container } from 'org.eclipse.daanse.board.app.lib.core';
 import { RssConnection, factorySymbol } from '../src/index';
 
-// Unmock rss-parser to allow real network requests
-vi.unmock('rss-parser/dist/rss-parser.js');
 
 describe.skipIf(!process.env.RUN_LIVE_TESTS)('RssConnection Live API Integration Tests', () => {
-  test('fetches real RSS feed data via CORS proxy', async () => {
+  test('fetches a real feed from its own address', async () => {
     const factory = container.get<any>(factorySymbol);
     const conn = factory({
-      url: 'rss.nytimes.com/services/xml/rss/nyt/HomePage.xml',
+      url: 'https://rss.nytimes.com/services/xml/rss/nyt/HomePage.xml',
       uid: 'live-rss',
       type: 'rss',
       name: 'Live RSS'
@@ -36,7 +34,7 @@ describe.skipIf(!process.env.RUN_LIVE_TESTS)('RssConnection Live API Integration
       expect(Array.isArray(feed.items)).toBe(true);
       expect(feed.items.length).toBeGreaterThan(0);
     } catch (err: any) {
-      console.warn('Skipping live RSS connection test due to CORS proxy or network error:', err.message);
+      console.warn('Skipping live RSS connection test due to a network error:', err.message);
     }
   });
 });

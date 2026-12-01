@@ -11,7 +11,12 @@
  *   Smart City Jena
  **********************************************************************/
 
-import { RssConnection, type IRssConnectionConfiguration } from './classes'
+import {
+  RssConnection,
+  FeedUnreadable,
+  type FeedFailure,
+  type IRssConnectionConfiguration,
+} from './classes'
 import type { ActivationContext } from 'org.eclipse.daanse.board.app.lib.core'
 import { serviceId } from 'org.eclipse.daanse.board.app.lib.core'
 
@@ -50,6 +55,8 @@ export function deactivate({ services }: ActivationContext) {
 
 export {
   RssConnection,
+  FeedUnreadable,
+  type FeedFailure,
   IRssConnectionConfiguration,
   factorySymbol,
   RSS_CONNECTION_FACTORY,
