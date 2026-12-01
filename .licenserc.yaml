@@ -28,6 +28,7 @@ header:
     - '**/*.javajet'
     - '**/*.javajetinc'
     - '**/*.json'
+    - '**/*.har'
     - '**/*.csv'
     - '**/*.properties'
     - '**/*.maven'
