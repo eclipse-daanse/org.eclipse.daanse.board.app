@@ -20,7 +20,7 @@ Contributors:
  * there are, so one that fits is reused, and makes what the form proposes
  * with the same steps as the two create dialogs (makeModelled).
  */
-import { computed, inject, type Component } from 'vue'
+import { computed, inject, ref, watch, type Component } from 'vue'
 import {
   type ConnectionRepository,
   type FromUrlProposal,
@@ -75,6 +75,16 @@ const known = computed(() =>
   })),
 )
 
+/*
+ * The connection the form chose to reuse was removed meanwhile. The form
+ * follows the connections there are and now proposes a new one; nothing
+ * is made from the old proposal, and the person is told why.
+ */
+const lost = ref(false)
+watch(open, () => {
+  lost.value = false
+})
+
 function create(proposal: FromUrlProposal) {
   let connection: Connection | undefined
   if ('reuse' in proposal.connection) {
@@ -83,6 +93,7 @@ function create(proposal: FromUrlProposal) {
   } else {
     connection = makeConnection(connections, proposal.connection)
   }
+  lost.value = !connection
   if (!connection) return
   const source = makeDatasource(datasources, { ...proposal.datasource, connection })
   open.value = false
@@ -111,6 +122,7 @@ export function findFromUrl(
 
 <template>
   <DModal v-model="open" size="lg" :title="t('Tree.fromUrl')">
+    <p v-if="lost" class="from-url-lost" role="alert" data-lost>{{ t('Tree.fromUrlLost') }}</p>
     <component
       :is="offered.form"
       v-if="offered && open"
@@ -121,3 +133,14 @@ export function findFromUrl(
     />
   </DModal>
 </template>
+
+<style scoped>
+.from-url-lost {
+  margin: 0 0 12px;
+  padding: 8px 10px;
+  border-left: 3px solid var(--color-warn);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  color: var(--color-fg);
+}
+</style>
