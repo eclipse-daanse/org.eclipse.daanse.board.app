@@ -34,6 +34,7 @@ import { cellsOf, framesOf, type Part } from './parts'
 import type { Table } from './table'
 import { steadySankey } from './kinds/sankey'
 import { steadyTreemap } from './kinds/treemap'
+import { steadyAxes, steadyPies } from './kinds/plain'
 
 /** Kinds that draw time themselves, or are drawn by three.js. */
 export const TIMELESS: ReadonlySet<Kind> = new Set<Kind>(['race', 'calendar', 'stream', 'cube', 'candlestick', 'sankey3d'])
@@ -63,6 +64,10 @@ export interface Film {
 const STEADY: Partial<Record<Kind, (options: Option[]) => void>> = {
   sankey: steadySankey,
   treemap: steadyTreemap,
+  bar: steadyAxes,
+  line: steadyAxes,
+  area: steadyAxes,
+  pie: steadyPies,
 }
 
 /** The labels of parts in the order they first come, across all the lists of them. */

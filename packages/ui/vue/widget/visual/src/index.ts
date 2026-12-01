@@ -11,6 +11,11 @@
  *   Smart City Jena
  **********************************************************************/
 
+/* The generated package first: it reaches the factory, the factory every
+  class, and the compare settings extend VisualSettingsImpl. Entered from the
+  base class instead, the chain reaches the compare settings while their base
+  is not yet initialised - the order the control widgets need too. */
+import './gen/VisualwidgetsPackage'
 import { EVENT_ACTIONS_REGISTRY_ID, EVENT_REGISTRY_ID } from 'org.eclipse.daanse.board.app.lib.api.events'
 import type { EventActionsRegistry, EventRegistry } from 'org.eclipse.daanse.board.app.lib.api.events'
 import { component, inject, activate, deactivate } from '@eclipse-daanse/tsm'
@@ -22,9 +27,11 @@ import PartsIcon from './assets/parts.svg'
 import FlowsIcon from './assets/flows.svg'
 import TimeIcon from './assets/time.svg'
 import SpreadIcon from './assets/spread.svg'
+import CompareIcon from './assets/compare.svg'
 import { VisualWidgetEvents } from './events/VisualWidgetEvents'
 import { VisualWidgetInterface } from './api/VisualWidgetInterface'
 import { VisualSettingsImpl } from './gen/VisualSettingsImpl'
+import { VisualCompareSettingsImpl } from './gen/VisualCompareSettingsImpl'
 import { VisualwidgetsPackage } from './gen/VisualwidgetsPackage'
 import { VisualKind } from './gen/VisualKind'
 /* The forms for these settings, written as models beside the Ecore: every kind, and each family's. */
@@ -34,6 +41,7 @@ import partsFormXmi from '../model/ui-parts.xmi?raw'
 import flowsFormXmi from '../model/ui-flows.xmi?raw'
 import timeFormXmi from '../model/ui-time.xmi?raw'
 import spreadFormXmi from '../model/ui-spread.xmi?raw'
+import compareFormXmi from '../model/ui-compare.xmi?raw'
 /* The Ecore itself, for the sentences the generator drops. */
 import settingsEcore from '../model/model.ecore?raw'
 
@@ -57,6 +65,11 @@ void VisualwidgetsPackage.eINSTANCE
  * The widget of every kind stays as it was, so that boards made with it
  * still open; a family's widget can be switched to another family's kind
  * only by its board file, never by its form.
+ *
+ * One entry is not a family of kinds but a way of looking at any of them:
+ * the widget that compares puts two parts of the table against each other,
+ * drawn as any kind or written out as a table. Its settings are the visual
+ * widget's and a few more (VisualCompareSettings).
  */
 interface Family {
   type: string
@@ -67,6 +80,8 @@ interface Family {
   uri: string
   /** What a new one is drawn as. */
   kind: VisualKind
+  /** Whether it compares two parts of the table, rather than drawing it whole. */
+  compare?: boolean
 }
 
 const FAMILIES = {
@@ -76,6 +91,7 @@ const FAMILIES = {
   flows: { type: 'VisualFlowsWidget', name: 'Flows', nameKey: 'visual:Widget.flows', icon: FlowsIcon, form: flowsFormXmi, uri: '/visual-flows-settings.ui.xmi', kind: VisualKind.SANKEY },
   time: { type: 'VisualTimeWidget', name: 'Time chart', nameKey: 'visual:Widget.time', icon: TimeIcon, form: timeFormXmi, uri: '/visual-time-settings.ui.xmi', kind: VisualKind.CANDLESTICK },
   spread: { type: 'VisualSpreadWidget', name: 'Change and spread', nameKey: 'visual:Widget.spread', icon: SpreadIcon, form: spreadFormXmi, uri: '/visual-spread-settings.ui.xmi', kind: VisualKind.WATERFALL },
+  compare: { type: 'VisualCompareWidget', name: 'Compare', nameKey: 'visual:Widget.compare', icon: CompareIcon, form: compareFormXmi, uri: '/visual-compare-settings.ui.xmi', kind: VisualKind.BAR, compare: true },
 } satisfies Record<string, Family>
 
 /**
@@ -90,7 +106,7 @@ function componentOf(family: Family) {
     inheritAttrs: false,
     setup(_, { attrs }) {
       // The attributes the board hands a widget - its source, its id, its settings and their update - pass through as they are.
-      return () => h(VisualWidget as Component, { ...attrs, widgetType: family.type, startKind: family.kind })
+      return () => h(VisualWidget as Component, { ...attrs, widgetType: family.type, startKind: family.kind, compare: !!family.compare })
     },
   })
 }
@@ -126,7 +142,7 @@ abstract class VisualFamilyProvider implements WidgetProvider {
       uri: family.uri,
       ePackage: () => VisualwidgetsPackage.eINSTANCE,
       create: () => {
-        const settings = new VisualSettingsImpl()
+        const settings = family.compare ? new VisualCompareSettingsImpl() : new VisualSettingsImpl()
         settings.kind = family.kind
         return settings
       },
@@ -247,9 +263,26 @@ export class VisualSpreadWidgetProvider extends VisualFamilyProvider {
   }
 }
 
+/** Two parts of a table against each other: two periods, or two members, side by side and with their difference. */
+@component({ service: [WIDGET_SERVICE_ID], properties: { 'widget.type': FAMILIES.compare.type } })
+export class VisualCompareWidgetProvider extends VisualFamilyProvider {
+  constructor(@inject(EVENT_REGISTRY_ID) events: EventRegistry, @inject(EVENT_ACTIONS_REGISTRY_ID) actions: EventActionsRegistry) {
+    super(FAMILIES.compare, events, actions)
+  }
+  @activate()
+  register(): void {
+    this.start()
+  }
+  @deactivate()
+  unregister(): void {
+    this.stop()
+  }
+}
+
 export { VisualWidget, FAMILIES as VISUAL_FAMILIES }
-export { VisualSettingsImpl, VisualwidgetsPackage, visualSettingsFormXmi }
+export { VisualSettingsImpl, VisualCompareSettingsImpl, VisualwidgetsPackage, visualSettingsFormXmi }
 export type { VisualSettings } from './gen/VisualSettings'
+export type { VisualCompareSettings } from './gen/VisualCompareSettings'
 export { draw, type Look, type Drawing } from './drawing'
 
 /* Its texts - collected by lib.i18next, see src/i18n. */

@@ -112,6 +112,8 @@ export type Problem =
   | 'needsCandles'
   /** Flows in layers need a layer and two stages in each label. */
   | 'needsLayers'
+  /** A comparison needs two periods, or two members of the rows or the columns. */
+  | 'needsSides'
 
 /* ECharts' option is a large open object, and echarts-gl's half is not typed at all. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
