@@ -53,10 +53,19 @@ const connections = useEList(workspace, (w) => w.connections)
 /* A composer's settings pick the sources it reads from. */
 const dataSources = useEList(workspace, (w) => w.datasources)
 
-const typeIcon = computed(
-  () =>
-    datasourceRepository.getDatasourceIdentifiers(datasourceProxy.value.type)?.icon ?? 'database',
+/*
+ * What the source's type registered, followed rather than read once: on a
+ * reload into this page the editor mounts before the type's bundle has
+ * registered it, and a plain computed kept the nothing it found then - no
+ * preview, no settings, the id for a name (#1519).
+ */
+const identifiers = useRegistrations(datasourceRepository, () =>
+  datasourceProxy.value.type
+    ? datasourceRepository.getDatasourceIdentifiers(datasourceProxy.value.type)
+    : undefined,
 )
+
+const typeIcon = computed(() => identifiers.value?.icon ?? 'database')
 
 /* Every tag already in use, so the same thing is not filed twice. */
 const knownTags = computed(() => {
@@ -179,24 +188,18 @@ const saveDataSource = () => {
  * one thing to show.
  */
 const previewComponent = computed(() => {
-  const identifiers = datasourceRepository.getDatasourceIdentifiers(datasourceProxy.value.type)
+  const registered = identifiers.value
+  if (!registered) return null
 
-  if (!identifiers) {
-    return null
-  }
-
-  const declared = identifiers.Views?.find((each) => each.id === props.view)
-  return datasourceRepository.resolveIdentifier(declared?.component ?? identifiers.Preview)
+  const declared = registered.Views?.find((each) => each.id === props.view)
+  return datasourceRepository.resolveIdentifier(declared?.component ?? registered.Preview)
 })
 
 const settingsComponent = computed(() => {
-  const identifiers = datasourceRepository.getDatasourceIdentifiers(datasourceProxy.value.type)
+  const registered = identifiers.value
+  if (!registered) return null
 
-  if (!identifiers) {
-    return null
-  }
-
-  return datasourceRepository.resolveIdentifier(identifiers.Settings)
+  return datasourceRepository.resolveIdentifier(registered.Settings)
 })
 
 const updateConfig = (config: any) => {

@@ -87,9 +87,15 @@ onMounted(() => {
     : { tags: [] }
 })
 
-const typeIcon = computed(
-  () => connectionRepository.getConnectionIdentifiers(connectionProxy.value.type)?.icon ?? 'link',
+/* What the connection's type registered, followed: the type's bundle may
+  register it after this editor mounted, on a reload into its page (#1519). */
+const identifiers = useRegistrations(connectionRepository, () =>
+  connectionProxy.value.type
+    ? connectionRepository.getConnectionIdentifiers(connectionProxy.value.type)
+    : undefined,
 )
+
+const typeIcon = computed(() => identifiers.value?.icon ?? 'link')
 
 /* Every tag already in use, so the same thing is not filed twice. */
 const knownTags = computed(() => {
@@ -101,24 +107,18 @@ const knownTags = computed(() => {
 })
 
 const settingsComponent = computed(() => {
-  const identifiers = connectionRepository.getConnectionIdentifiers(connectionProxy.value.type)
+  const registered = identifiers.value
+  if (!registered) return null
 
-  if (!identifiers) {
-    return null
-  }
-
-  return connectionRepository.resolveIdentifier(identifiers.Settings)
+  return connectionRepository.resolveIdentifier(registered.Settings)
 })
 
 /* Absent for every type that has nothing to look at, which is most of them. */
 const previewComponent = computed(() => {
-  const identifiers = connectionRepository.getConnectionIdentifiers(connectionProxy.value.type)
+  const registered = identifiers.value
+  if (!registered?.Preview) return null
 
-  if (!identifiers?.Preview) {
-    return null
-  }
-
-  return connectionRepository.resolveIdentifier(identifiers.Preview)
+  return connectionRepository.resolveIdentifier(registered.Preview)
 })
 
 const saveConnection = () => {

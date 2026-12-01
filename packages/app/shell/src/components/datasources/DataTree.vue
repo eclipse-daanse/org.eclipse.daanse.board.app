@@ -113,8 +113,14 @@ const COMPOSED = '\u0000composed'
 const connectionTypes = useTypeTexts('connection')
 const sourceTypes = useTypeTexts('datasource')
 
+/* Followed, so a row drawn before its type registered is drawn again once
+  it has - on a reload, the types come after the tree (#1519). */
+const sourceKinds = useRegistrations(datasourceRepository, () => datasourceRepository.registeredDatasources)
+const registeredKinds = useRegistrations(connectionRepository, () => connectionRepository.registeredConnections)
+
 /** Whether a type composes other sources instead of reading an endpoint. */
 function isComposer(type: string | undefined): boolean {
+  void sourceKinds.value
   return !!type && datasourceRepository.getDatasourceIdentifiers(type)?.kind === 'composer'
 }
 
@@ -128,6 +134,7 @@ function isComposer(type: string | undefined): boolean {
  */
 function iconFor(held: any, kind: 'connection' | 'source'): string {
   if (held.icon) return held.icon
+  void (kind === 'connection' ? registeredKinds.value : sourceKinds.value)
   const type = held.type
   const registered =
     kind === 'connection'
@@ -261,8 +268,7 @@ const { open: creatingConnection } = useNewConnection()
 /* One pasted address, made into a connection and a source (#1502) -
   offered where a connection type brings the form for it. */
 const { open: creatingFromUrl } = useFromUrl()
-/* Followed, so a type whose bundle activates after the tree mounted is offered too. */
-const registeredKinds = useRegistrations(connectionRepository, () => connectionRepository.registeredConnections)
+/* registeredKinds, above, so a type whose bundle activates after the tree mounted is offered too. */
 const offersFromUrl = computed(() => {
   void registeredKinds.value
   return !!findFromUrl(connectionRepository)

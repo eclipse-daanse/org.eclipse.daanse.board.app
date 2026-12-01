@@ -41,6 +41,7 @@ import {
   formFields,
   useEList,
   useEObject,
+  useRegistrations,
   useTranslation,
 } from 'org.eclipse.daanse.board.app.ui.vue.composables'
 import DataTree, { type Selection } from '@/components/datasources/DataTree.vue'
@@ -227,7 +228,13 @@ const usage = computed(() => {
  * a credential - but a catalogue does: a SPARQL endpoint holds the datasets
  * one came to browse. So the type is asked, rather than assumed.
  */
+/* Followed, as are the source types below: on a reload into this page the
+  types register after it mounted (#1519). */
+const connectionKinds = useRegistrations(connectionRepository, () => connectionRepository.registeredConnections)
+const sourceKinds = useRegistrations(datasourceRepository, () => datasourceRepository.registeredDatasources)
+
 const showsPreview = computed(() => {
+  void connectionKinds.value
   const at = selected.value
   if (!at || at.type === 'DataSource') return false
   const type = (held.value as any)?.type
@@ -257,6 +264,7 @@ const tabs = computed(() => {
   const settings = { id: SETTINGS_TAB, label: t('WidgetSettings.settings') }
 
   if (selected.value?.type === 'DataSource') {
+    void sourceKinds.value
     const declared = sourceType.value
       ? datasourceRepository.getDatasourceIdentifiers(sourceType.value)?.Views
       : undefined
