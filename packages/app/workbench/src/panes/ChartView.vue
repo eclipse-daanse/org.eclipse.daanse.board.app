@@ -12,8 +12,13 @@ Contributors:
 -->
 
 <!--
-  The result as a chart - the board's own chart widget behind the board's
-  chart composer, fed the slice on screen: one series per column, the rows
+  The result as a chart - drawn by the board's Chart.js chart behind its
+  chart composer, or by the visual widget with its kinds (candlesticks,
+  flows, treemaps ...), whichever the bar above it says. Both play an
+  answer with time in its rows through a timeline, and the visual widget
+  repeats a chart per member of the rows when its settings ask.
+
+  Fed the slice on screen: one series per column, the rows
   along the axis. The composer reads the answer the workbench already holds
   (state/answer.ts), so opening the view or turning an axis asks the server
   nothing. The widget's own settings form - type, colours, series - sits
@@ -29,9 +34,9 @@ import { useEObject, useTranslation } from 'org.eclipse.daanse.board.app.ui.vue.
 import { SettingsForm } from 'org.eclipse.daanse.board.app.ui.vue.uimodel'
 import { DATASOURCE_REPOSITORY, type DatasourceRepository } from 'org.eclipse.daanse.board.app.lib.api.datasource'
 import { WIDGET_REPOSITORY, type WidgetRepository } from 'org.eclipse.daanse.board.app.lib.api.widget'
-import type { SliceMatrix } from 'org.eclipse.daanse.board.app.lib.datasource.xmla'
+import { timeLevels, type SliceMatrix } from 'org.eclipse.daanse.board.app.lib.datasource.xmla'
 import { ANSWER_TYPE, LABEL_COLUMN, answerTable } from '../state/answer'
-import { WORKBENCH } from '../state/workbench'
+import { WORKBENCH, type ChartWidgetKind } from '../state/workbench'
 
 const props = defineProps<{ matrix: SliceMatrix }>()
 
@@ -44,15 +49,27 @@ const SOURCE = 'workbench.chart.source'
 const COMPOSER = 'workbench.chart'
 const COMPOSER_TYPE = 'chart'
 
-const chart = computed(() => {
+/* The widgets the view can draw with, in the order they are offered; those the board lacks are left out. i18n-keys: workbench:Chart.widget.* */
+const KINDS: ChartWidgetKind[] = ['ChartWidget', 'VisualWidget', 'VisualCompareWidget']
+const widgetOf = (kind: ChartWidgetKind) => {
   try {
-    return widgets?.getWidget('ChartWidget') ?? null
+    return widgets?.getWidget(kind) ?? null
   } catch {
     return null
   }
-})
+}
+const offered = computed(() => KINDS.filter((kind) => widgetOf(kind)))
+const kind = computed<ChartWidgetKind>(() => (offered.value.includes(wb.chartWidget.value) ? wb.chartWidget.value : offered.value[0] ?? 'ChartWidget'))
+const chart = computed(() => widgetOf(kind.value))
 const form = computed(() => chart.value?.settingsForm ?? null)
-const settings = wb.chartSettings
+const held = { ChartWidget: wb.chartSettings, VisualWidget: wb.visualSettings, VisualCompareWidget: wb.compareSettings }
+/* Each widget keeps its own settings: switching to the other and back finds a chart as it was set up. */
+const settings = computed({
+  get: () => held[kind.value].value,
+  set: (next: any) => {
+    held[kind.value].value = next
+  },
+})
 /*
  * Read through a watched object, as the board's widget wrapper does: the
  * form may hand back a new instance, and a changed feature keeps the old
@@ -67,6 +84,9 @@ const ready = ref(0)
 const failed = ref<string | null>(null)
 const showSettings = ref(false)
 
+/* The levels of the cube that are time, so that a chart can play them as periods. */
+const time = computed(() => timeLevels({ levels: wb.metadata.value.levels, dimensions: wb.metadata.value.dimensions }))
+
 function forget(id: string) {
   try {
     datasources.removeDatasource(id)
@@ -76,6 +96,10 @@ function forget(id: string) {
 }
 
 let builds = 0
+/*
+ * The Chart.js chart reads series through the board's chart composer; the
+ * visual widget reads the table itself, as it does from any source.
+ */
 async function build() {
   failed.value = null
   if (!chart.value) return
@@ -85,22 +109,25 @@ async function build() {
   forget(COMPOSER)
   forget(SOURCE)
   const types = datasources.getDataSourceTypes()
-  if (!types.includes(COMPOSER_TYPE) || !types.includes(ANSWER_TYPE)) {
+  const composed = kind.value === 'ChartWidget'
+  if (!types.includes(ANSWER_TYPE) || (composed && !types.includes(COMPOSER_TYPE))) {
     failed.value = t('Chart.noComposer')
     return
   }
   try {
-    const table = answerTable(props.matrix, t('Chart.value'))
+    const table = answerTable(props.matrix, t('Chart.value'), time.value)
     datasources.registerDatasource(SOURCE, ANSWER_TYPE, { table })
-    datasources.registerDatasource(COMPOSER, COMPOSER_TYPE, {
-      uid: COMPOSER,
-      name: COMPOSER,
-      type: COMPOSER_TYPE,
-      connectedDatasources: [SOURCE],
-      composeBy: LABEL_COLUMN,
-      labelColumn: LABEL_COLUMN,
-      usedSets: table.headers.slice(1),
-    })
+    if (composed) {
+      datasources.registerDatasource(COMPOSER, COMPOSER_TYPE, {
+        uid: COMPOSER,
+        name: COMPOSER,
+        type: COMPOSER_TYPE,
+        connectedDatasources: [SOURCE],
+        composeBy: LABEL_COLUMN,
+        labelColumn: LABEL_COLUMN,
+        usedSets: table.headers.slice(1),
+      })
+    }
     if (!settings.value) settings.value = form.value?.create() ?? {}
     ready.value = ++builds
   } catch (error) {
@@ -108,7 +135,9 @@ async function build() {
   }
 }
 
-watch(() => props.matrix, build, { immediate: true })
+const source = computed(() => (kind.value === 'ChartWidget' ? COMPOSER : SOURCE))
+
+watch([() => props.matrix, kind, time], build, { immediate: true })
 // After the widget has unmounted, so it unsubscribes from a source that is still there.
 onUnmounted(() => {
   forget(COMPOSER)
@@ -123,11 +152,25 @@ onUnmounted(() => {
     <template v-else-if="ready && config">
       <div class="chart-view__bar">
         <span class="chart-view__hint">{{ t('Chart.hint') }}</span>
+        <div v-if="offered.length > 1" class="chart-view__kinds" role="radiogroup" :aria-label="t('Chart.drawnWith')">
+          <button
+            v-for="each in offered"
+            :key="each"
+            type="button"
+            role="radio"
+            class="chart-view__kind"
+            :class="{ 'chart-view__kind--on': each === kind }"
+            :aria-checked="each === kind"
+            @click="wb.chartWidget.value = each"
+          >
+            {{ t(`Chart.widget.${each}`) }}
+          </button>
+        </div>
         <DButton v-if="form" size="sm" intent="quiet" @click="showSettings = !showSettings">{{ showSettings ? t('Chart.hideSettings') : t('Chart.settings') }}</DButton>
       </div>
       <div class="chart-view__main">
         <div class="chart-view__chart">
-          <component :is="chart.component" :key="ready" :datasource-id="COMPOSER" id="workbench-chart" v-model:configv="config" />
+          <component :is="chart.component" :key="ready" :datasource-id="source" id="workbench-chart" v-model:configv="config" />
         </div>
         <aside v-if="showSettings && form" class="chart-view__settings">
           <SettingsForm
@@ -169,6 +212,28 @@ onUnmounted(() => {
   justify-content: space-between;
   padding: 2px 8px;
   border-bottom: 1px solid var(--color-divider);
+}
+
+.chart-view__kinds {
+  display: flex;
+  gap: 2px;
+  margin-left: auto;
+  margin-right: 8px;
+}
+
+.chart-view__kind {
+  padding: 2px 8px;
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-xs, 4px);
+  background: transparent;
+  color: var(--color-dim);
+  font-size: var(--text-xs);
+  cursor: pointer;
+}
+
+.chart-view__kind--on {
+  border-color: var(--color-accent);
+  color: var(--color-fg);
 }
 
 .chart-view__hint {

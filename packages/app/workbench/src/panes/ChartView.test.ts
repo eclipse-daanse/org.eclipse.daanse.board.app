@@ -17,7 +17,7 @@ import { DATASOURCE_REPOSITORY } from 'org.eclipse.daanse.board.app.lib.api.data
 import { WIDGET_REPOSITORY } from 'org.eclipse.daanse.board.app.lib.api.widget'
 import { useDatasourceRepository } from 'org.eclipse.daanse.board.app.ui.vue.composables'
 import { activate as activateChartComposer } from 'org.eclipse.daanse.board.app.lib.composer.chart'
-import { getSlice, parseCellset, type Cellset } from 'org.eclipse.daanse.board.app.lib.datasource.xmla'
+import { getSlice, parseCellset, type Cellset, type CellsetPosition, type SliceMatrix } from 'org.eclipse.daanse.board.app.lib.datasource.xmla'
 import sales from '../../../../lib/datasource/xmla/src/utils/__fixtures__/sales-4-axes.json'
 import workbenchEnglish from '../i18n/en.json'
 import { registerAnswerSource } from '../state/answer'
@@ -82,15 +82,43 @@ const ChartWidgetStub = defineComponent({
   },
 })
 
-/* The workbench as far as the chart view uses it: where its settings are kept. */
-function workbench() {
-  return { chartSettings: shallowRef<any>(null) }
+/* The visual widget as far as this test cares: the table it is fed, straight from the answer. */
+const VisualWidgetStub = defineComponent({
+  name: 'VisualWidgetStub',
+  props: { datasourceId: { type: String, required: true }, configv: { type: Object, required: false } },
+  setup(props) {
+    const data = ref<any>(null)
+    useDatasourceRepository(toRef(props, 'datasourceId'), 'DataTable', data)
+    return () => h('pre', { class: 'table' }, data.value ? JSON.stringify(data.value) : '')
+  },
+})
+
+/* The workbench as far as the chart view uses it: where its settings are kept, and the cube's levels. */
+function workbench(metadata: { levels: unknown[]; dimensions: unknown[] } = { levels: [], dimensions: [] }) {
+  return {
+    chartSettings: shallowRef<any>(null),
+    visualSettings: shallowRef<any>(null),
+    compareSettings: shallowRef<any>(null),
+    chartWidget: ref<'ChartWidget' | 'VisualWidget' | 'VisualCompareWidget'>('ChartWidget'),
+    metadata: shallowRef(metadata),
+  }
 }
 
-function mountChart(wb = workbench(), { datasources, executes } = board()) {
-  const settingsForm = { xmi: '<form/>', uri: '/chart.ui.xmi', ePackage: () => ({}), create: () => ({ chartType: { value: 'bar' } }), entryForms: [], ecore: '' }
-  const widgets = { getWidget: () => ({ component: ChartWidgetStub, settingsForm }) }
-  const matrix = getSlice(parseCellset(sales) as Cellset, { axis2: 0, axis3: 0 })
+const settingsForm = { xmi: '<form/>', uri: '/chart.ui.xmi', ePackage: () => ({}), create: () => ({ chartType: { value: 'bar' } }), entryForms: [], ecore: '' }
+const visualForm = { ...settingsForm, uri: '/visual.ui.xmi', create: () => ({ kind: 'TREEMAP' }) }
+/* A board with the chart widget only, or with the visual widget beside it. */
+const onlyChart = { getWidget: (type: string) => (type === 'ChartWidget' ? { component: ChartWidgetStub, settingsForm } : null) }
+const both = {
+  getWidget: (type: string) =>
+    type === 'ChartWidget' ? { component: ChartWidgetStub, settingsForm } : type === 'VisualWidget' ? { component: VisualWidgetStub, settingsForm: visualForm } : null,
+}
+const compareForm = { ...visualForm, create: () => ({ kind: 'TREEMAP', layout: 'SIDE_BY_SIDE_DIFF' }) }
+const all = {
+  getWidget: (type: string) => (type === 'VisualCompareWidget' ? { component: VisualWidgetStub, settingsForm: compareForm } : both.getWidget(type)),
+}
+
+function mountChart(wb = workbench(), { datasources, executes } = board(), widgets: { getWidget(type: string): unknown } = onlyChart, given?: SliceMatrix) {
+  const matrix = given ?? getSlice(parseCellset(sales) as Cellset, { axis2: 0, axis3: 0 })
   const view = mount(ChartView, {
     props: { matrix },
     global: {
@@ -136,6 +164,64 @@ describe('the chart view', () => {
     form.vm.$emit('update:modelValue', next)
     await flushPromises()
     expect(view.findComponent(ChartWidgetStub).props('configv')).toBe(next)
+  })
+
+  it('offers the visual widget beside the chart, and draws with the one chosen, from the table itself', async () => {
+    const wb = workbench()
+    const { view } = mountChart(wb, board(), both)
+    await flushPromises()
+    const kinds = view.findAll('[role="radio"]')
+    expect(kinds.map(each => each.text())).toEqual(['Chart', 'Visual'])
+    await kinds[1].trigger('click')
+    await flushPromises()
+    expect(wb.chartWidget.value).toBe('VisualWidget')
+    const table = JSON.parse(view.find('.table').text())
+    expect(table.headers.length).toBeGreaterThan(1)
+    // Each kept its own settings.
+    expect(wb.visualSettings.value).toEqual({ kind: 'TREEMAP' })
+    expect(wb.chartSettings.value).toEqual({ chartType: { value: 'bar' } })
+  })
+
+  it('offers the comparison beside them, which keeps settings of its own and reads the table itself', async () => {
+    const wb = workbench()
+    const { view } = mountChart(wb, board(), all)
+    await flushPromises()
+    const kinds = view.findAll('[role="radio"]')
+    expect(kinds.map(each => each.text())).toEqual(['Chart', 'Visual', 'Compare'])
+    await kinds[2].trigger('click')
+    await flushPromises()
+    expect(wb.chartWidget.value).toBe('VisualCompareWidget')
+    expect(JSON.parse(view.find('.table').text()).headers.length).toBeGreaterThan(1)
+    expect(wb.compareSettings.value).toEqual({ kind: 'TREEMAP', layout: 'SIDE_BY_SIDE_DIFF' })
+    expect(wb.visualSettings.value).toBeNull()
+  })
+
+  it('hands the members and the levels of time on, so that a chart can play the quarters', async () => {
+    const member = (caption: string, hierarchy: string, level: string) => ({
+      uniqueName: `${hierarchy}.[${caption}]`,
+      caption,
+      hierarchy,
+      levelName: level,
+      levelNumber: 1,
+      parentUniqueName: null,
+    })
+    const position = (index: number, members: ReturnType<typeof member>[]): CellsetPosition =>
+      ({ index, members, key: members.map(m => m.uniqueName).join(), label: members.map(m => m.caption).join(' - ') }) as CellsetPosition
+    const matrix: SliceMatrix = {
+      columns: [position(0, [member('Unit Sales', '[Measures]', '[Measures].[MeasuresLevel]')])],
+      rows: [
+        position(0, [member('Drink', '[Product]', '[Product].[Family]'), member('Q1', '[Time]', '[Time].[Quarter]')]),
+        position(1, [member('Drink', '[Product]', '[Product].[Family]'), member('Q2', '[Time]', '[Time].[Quarter]')]),
+      ],
+      cells: [[{ value: 1 } as any], [{ value: 2 } as any]],
+    }
+    const wb = workbench({ levels: [{ LEVEL_UNIQUE_NAME: '[Time].[Quarter]', LEVEL_TYPE: 0x0044 }], dimensions: [] })
+    wb.chartWidget.value = 'VisualWidget'
+    const { view } = mountChart(wb, board(), both, matrix)
+    await flushPromises()
+    const table = JSON.parse(view.find('.table').text())
+    expect(table.timeLevels).toEqual(['[Time].[Quarter]'])
+    expect(table.rowProperties['Drink - Q2'].map((m: { LName: string }) => m.LName)).toEqual(['[Product].[Family]', '[Time].[Quarter]'])
   })
 
   it('keeps what was set on the chart when the view comes back', async () => {

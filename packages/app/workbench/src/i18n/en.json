@@ -271,10 +271,16 @@
   "Chart": {
     "noWidget": "The chart widget is not loaded.",
     "failed": "The chart could not be built: {{error}}",
-    "hint": "The board's chart widget: one series per column of the answer, its rows along the axis.",
+    "hint": "The board's widgets: one series per column of the answer, its rows along the axis; time in the rows plays as a timeline.",
     "settings": "Chart settings",
     "hideSettings": "Hide the settings",
     "noComposer": "The board's chart composer is not loaded.",
-    "value": "Value"
+    "value": "Value",
+    "drawnWith": "Drawn with",
+    "widget": {
+      "ChartWidget": "Chart",
+      "VisualWidget": "Visual",
+      "VisualCompareWidget": "Compare"
+    }
   }
 }
