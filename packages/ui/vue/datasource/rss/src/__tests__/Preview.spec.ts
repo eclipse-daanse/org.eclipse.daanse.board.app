@@ -75,6 +75,17 @@ describe('the RSS preview', () => {
     warn.mockRestore()
   })
 
+  it('says nothing answered, and that an answer was no feed', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    getData.mockRejectedValueOnce(Object.assign(new Error('gone'), { reason: 'unreachable' }))
+    expect((await mounted()).find('[role="alert"]').text()).toBe(en.Preview.unreachable)
+
+    /* A parser error carries no reason. */
+    getData.mockRejectedValueOnce(new Error('Unable to parse XML.'))
+    expect((await mounted()).find('[role="alert"]').text()).toBe(en.Preview.unreadable)
+    warn.mockRestore()
+  })
+
   it('shows the entries of a feed that could be read', async () => {
     getData.mockResolvedValueOnce({ items: [{ title: 'Item 1', content: '<p>One</p>' }] })
 

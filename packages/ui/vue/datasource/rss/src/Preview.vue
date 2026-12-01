@@ -26,13 +26,6 @@ watch(props.dataSource, () => {
 }, { deep: true });
 
 /*
- * Watched for being rebuilt, not for being used.
- *
- * `deep` made this fire again whenever the store changed anything inside
- * itself while answering - so every read was two reads, 60ms apart,
- * against the same endpoint. What this is waiting for is a new store.
- */
-/*
  * Why the feed could not be read, where it could not.
  *
  * The connection says which of three it was (see FeedUnreadable in
@@ -58,6 +51,13 @@ const failureText = computed(() => {
   }
 });
 
+/*
+ * Watched for being rebuilt, not for being used.
+ *
+ * `deep` made this fire again whenever the store changed anything inside
+ * itself while answering - so every read was two reads, 60ms apart,
+ * against the same endpoint. What this is waiting for is a new store.
+ */
 watch(tempStore, async () => {
   failure.value = null;
   try {
