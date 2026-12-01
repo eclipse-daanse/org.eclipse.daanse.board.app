@@ -34,5 +34,12 @@
   },
   "Table": {
     "empty": "No rows"
+  },
+  "Timeline": {
+    "back": "Previous period",
+    "forward": "Next period",
+    "play": "Play",
+    "pause": "Pause",
+    "period": "Period"
   }
 }

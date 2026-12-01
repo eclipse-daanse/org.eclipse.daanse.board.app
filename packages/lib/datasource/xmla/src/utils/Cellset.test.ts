@@ -11,7 +11,7 @@
  *   Smart City Jena
  **********************************************************************/
 
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import {
   alignSlices,
   axisCount,
@@ -25,6 +25,9 @@ import {
   getSlice,
   isSignificant,
   isTimeAxis,
+  answerTimeLevels,
+  tableHierarchiesOf,
+  timeLevels,
   parseCellset,
   positionsOf,
   sliceByKeys,
@@ -213,6 +216,88 @@ describe('isTimeAxis', () => {
 
   it('says no when the metadata does not know the levels', () => {
     expect(isTimeAxis(positionsOf(cellset, 2), {})).toBe(false)
+  })
+})
+
+describe('timeLevels', () => {
+  it('names the levels of time, and only those', () => {
+    const time = timeLevels(salesMetadata)
+    const timeOnAxis = new Set(positionsOf(cellset, 2).flatMap(p => p.members.map(m => m.levelName)))
+    const storeOnAxis = new Set(positionsOf(cellset, 3).flatMap(p => p.members.map(m => m.levelName)))
+    for (const level of timeOnAxis) expect(time).toContain(level)
+    for (const level of storeOnAxis) expect(time).not.toContain(level)
+  })
+
+  it('takes every level of a dimension whose type is time', () => {
+    expect(
+      timeLevels({
+        levels: [
+          { LEVEL_UNIQUE_NAME: '[Fiscal].[Year]', LEVEL_TYPE: 0, DIMENSION_UNIQUE_NAME: '[Fiscal]' },
+          { LEVEL_UNIQUE_NAME: '[Store].[Country]', LEVEL_TYPE: 0, DIMENSION_UNIQUE_NAME: '[Store]' },
+        ],
+        dimensions: [
+          { DIMENSION_UNIQUE_NAME: '[Fiscal]', DIMENSION_TYPE: '1' },
+          { DIMENSION_UNIQUE_NAME: '[Store]', DIMENSION_TYPE: '3' },
+        ],
+      }),
+    ).toEqual(['[Fiscal].[Year]'])
+  })
+
+  it('names none without metadata', () => {
+    expect(timeLevels({})).toEqual([])
+  })
+})
+
+describe('answerTimeLevels', () => {
+  const answer = () =>
+    response(
+      [
+        [['[Measures].[Unit Sales]']],
+        [
+          ['[Product].[Drink]', { u: '[Time].[1997].[Q1]', caption: 'Q1' }],
+          ['[Product].[Food]', { u: '[Time].[1997].[Q1]', caption: 'Q1' }],
+        ],
+      ],
+      { 0: 1, 1: 2 },
+    )
+  const metadata = {
+    levels: [
+      { LEVEL_UNIQUE_NAME: '[Time].[L1]', LEVEL_TYPE: 0x0024, DIMENSION_UNIQUE_NAME: '[Time]' },
+      { LEVEL_UNIQUE_NAME: '[Time].[Month]', LEVEL_TYPE: 0x0044, DIMENSION_UNIQUE_NAME: '[Time]' },
+      { LEVEL_UNIQUE_NAME: '[Product].[L1]', LEVEL_TYPE: 0, DIMENSION_UNIQUE_NAME: '[Product]' },
+    ],
+  }
+
+  it('names the levels of time on the axes of the answer, asking for the metadata of its hierarchies', async () => {
+    const asked: string[][] = []
+    const levels = await answerTimeLevels(answer(), async hierarchies => {
+      asked.push(hierarchies)
+      return metadata
+    })
+    expect(asked).toEqual([['[Product]', '[Time]']])
+    // The month level is time too, but not on the axes: a member of the answer cannot be of it.
+    expect(levels).toEqual(['[Time].[L1]'])
+  })
+
+  it('names none when the metadata cannot be read', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    expect(await answerTimeLevels(answer(), () => Promise.reject(new Error('offline')))).toEqual([])
+    warn.mockRestore()
+  })
+
+  it('asks nothing for an answer of measures alone', async () => {
+    const load = vi.fn()
+    expect(await answerTimeLevels(response([[['[Measures].[Unit Sales]']]], { 0: 1 }), load)).toEqual([])
+    expect(load).not.toHaveBeenCalled()
+  })
+})
+
+describe('tableHierarchiesOf', () => {
+  it('names the hierarchies of the first two axes, not of pages and chapters', () => {
+    const names = tableHierarchiesOf(cellset)
+    expect(names).toContain('[Measures]')
+    expect(names.some(n => n.includes('Product'))).toBe(true)
+    expect(names.some(n => n.includes('Time'))).toBe(false)
   })
 })
 

@@ -14,7 +14,7 @@
 import { randomUUID } from 'org.eclipse.daanse.board.app.lib.core'
 import { getMdxRequest, queryAxes, type NavigationItem } from '../utils/MdxRequestConstructor'
 import { parseMdxRequest, parseRequestToTable } from '../utils/MdxRequestHelper'
-import { parseCellset, slicesOf, type Cellset } from '../utils/Cellset'
+import { answerTimeLevels, parseCellset, slicesOf, type Cellset } from '../utils/Cellset'
 import { pivotSlice, type PivotSliceParams } from '../utils/PivotSlice'
 import { DrilldownHandler, DrilldownPayload } from './DrilldownHandler'
 import { MetadataStore } from './MetadataStorage'
@@ -360,11 +360,20 @@ export class XmlaStore extends BaseDatasource {
       }
     } else if (type === 'DataTable') {
       response = this.parseToDataTable(mdxResponse)
+      if (response) response.timeLevels = await this.timeLevelsOf(mdxResponse)
     } else {
       throw new Error('Invalid data type')
     }
 
     return response
+  }
+
+  /** The levels of the answer that run through time, from the metadata of its hierarchies. */
+  private timeLevelsOf(mdxResponse: unknown): Promise<string[]> {
+    return answerTimeLevels(mdxResponse, async hierarchies => {
+      const metadata = await this.queryMetadata(hierarchies)
+      return { levels: metadata.getLevels() ?? [], dimensions: metadata.getDimensions() ?? [] }
+    })
   }
 
   /** Whether the server takes UPDATEABLE among the cell properties; eMondrian does not. */
