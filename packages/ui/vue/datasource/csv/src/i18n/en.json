@@ -35,5 +35,9 @@
   "Type": {
     "name": "CSV file",
     "summary": "Reads a CSV file from a path below the connection and answers it as a table."
+  },
+  "Recognised": {
+    "contentType": "CSV: the server sends {{type}}.",
+    "extension": "CSV: the address ends in .csv, and the answer is text."
   }
 }

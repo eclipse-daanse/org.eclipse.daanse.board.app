@@ -65,13 +65,15 @@
     "reused": "Die vorhandene Verbindung „{{name}}“ hat diese Basisadresse und wird verwendet.",
     "datasource": "Datenquelle",
     "datasourceName": "Name der Datenquelle",
-    "type": "Art",
     "parameter": "Parameter",
     "value": "Wert",
     "secrets": "Diese Parameter sehen aus wie Zugangsdaten: {{names}}. Sie würden als Klartext in der Datenquelle gespeichert und mit dem Board weitergegeben. Eine REST-Verbindung kann Zugangsdaten noch nicht getrennt halten.",
     "secretsAccept": "Trotzdem so anlegen",
     "answer": "Antwort",
     "cancel": "Abbrechen",
-    "create": "Anlegen"
+    "create": "Anlegen",
+    "kind": "Erkannt als",
+    "createAs": "Als {{type}} anlegen",
+    "asRest": "Allgemein: Basisadresse und Pfad selbst wählen, die Antwort als JSON lesen."
   }
 }

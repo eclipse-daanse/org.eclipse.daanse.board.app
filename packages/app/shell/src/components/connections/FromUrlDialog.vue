@@ -23,11 +23,14 @@ Contributors:
 import { computed, inject, ref, watch, type Component } from 'vue'
 import {
   type ConnectionRepository,
+  type FromUrlAnswer,
+  type FromUrlMatch,
   type FromUrlProposal,
   identifier as CONNECTION_REPOSITORY,
 } from 'org.eclipse.daanse.board.app.lib.api.connection'
 import {
   type DatasourceRepository,
+  type SourceRecogniser,
   identifier as DATASOURCE_REPOSITORY,
 } from 'org.eclipse.daanse.board.app.lib.api.datasource'
 import {
@@ -65,6 +68,26 @@ const sourceTypes = computed(() => {
     .filter((type) => datasources.getDatasourceIdentifiers(type)?.connections?.includes(kind))
     .map((type) => ({ type, label: nameOf(type) }))
 })
+
+/*
+ * Whether the pasted address is a service a type reads (#1512): every type
+ * that brings a recogniser is asked, and what they claim is offered, the
+ * surest first. A recogniser that fails costs its own type the offer.
+ */
+function recognise(answer: FromUrlAnswer): FromUrlMatch[] {
+  const found: FromUrlMatch[] = []
+  for (const type of datasources.registeredDatasources ?? []) {
+    const symbol = datasources.getDatasourceIdentifiers(type)?.Recognise
+    if (!symbol) continue
+    try {
+      const claim = datasources.resolveIdentifier<SourceRecogniser>(symbol)?.(answer)
+      if (claim && claim.score > 0) found.push({ ...claim, type, label: nameOf(type) })
+    } catch (error) {
+      console.warn(`recogniser of "${type}" failed:`, error)
+    }
+  }
+  return found.sort((a, b) => b.score - a.score)
+}
 
 const known = computed(() =>
   (held.value as Connection[]).map((each) => ({
@@ -128,6 +151,7 @@ export function findFromUrl(
       v-if="offered && open"
       :connections="known"
       :source-types="sourceTypes"
+      :recognise="recognise"
       @create="create"
       @cancel="open = false"
     />

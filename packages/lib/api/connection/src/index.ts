@@ -49,6 +49,36 @@ export interface FromUrlProposal {
     datasource: { type: string; name: string; config: Record<string, unknown> };
 }
 
+/**
+ * The answer to a pasted address, as "Create from URL" hands it to the
+ * data source types that might recognise it (#1512). The same shape as
+ * `RecognitionInput` in lib.api.datasource, which is what the shell passes on.
+ */
+export interface FromUrlAnswer {
+    address: string;
+    url: URL;
+    status: number;
+    contentType: string;
+    header(name: string): string | null;
+    body: string;
+    json?: unknown;
+}
+
+/**
+ * A data source type that recognised a pasted address, as the form shows
+ * it: the type, its name, how sure it is and why, and what to make (#1512).
+ * Without `connection`, the source reads a path below a REST connection on
+ * the base the person chooses, as a plain REST source does.
+ */
+export interface FromUrlMatch {
+    type: string;
+    label: string;
+    score: number;
+    reason: { key: string; values?: Record<string, string> };
+    connection?: { type: string; config: Record<string, unknown> };
+    datasource: { config: Record<string, unknown>; name?: string };
+}
+
 export interface ConnectionIdentifiers {
     Connection: symbol;
     Settings: symbol;
@@ -83,6 +113,8 @@ export interface ConnectionIdentifiers {
      * wherever connections are made, and creates what the form proposes
      * through the same repository calls as the two create dialogs. The
      * component emits `create` with a {@link FromUrlProposal} and `cancel`.
+     * It is given `recognise`, which asks the data source types whether
+     * the answer is a service of theirs, best match first (#1512).
      * Optional: a type without one is simply not offered there.
      */
     FromUrl?: symbol;

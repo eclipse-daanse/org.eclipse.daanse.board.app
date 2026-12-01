@@ -11,5 +11,9 @@
   },
   "Hints": {
     "resourceUrl": "The path of the feed below the address of the connection."
+  },
+  "Recognised": {
+    "contentType": "{{feed}} feed: the server says so.",
+    "element": "{{feed}} feed: the answer starts with the element of a feed."
   }
 }

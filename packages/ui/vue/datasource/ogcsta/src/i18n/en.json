@@ -78,5 +78,9 @@
   "Type": {
     "name": "SensorThings (OGC)",
     "summary": "Reads sensors, datastreams and observations from an OGC SensorThings service."
+  },
+  "Recognised": {
+    "path": "OGC SensorThings API: path {{path}}. The things and datastreams of the service are read, not only this collection.",
+    "root": "OGC SensorThings API: the address is the root of a service ({{path}})."
   }
 }

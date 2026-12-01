@@ -11,5 +11,9 @@
   },
   "Hints": {
     "resourceUrl": "Der Pfad des Feeds unter der Adresse der Verbindung."
+  },
+  "Recognised": {
+    "contentType": "{{feed}}-Feed: Der Server nennt die Antwort so.",
+    "element": "{{feed}}-Feed: Die Antwort beginnt mit dem Element eines Feeds."
   }
 }

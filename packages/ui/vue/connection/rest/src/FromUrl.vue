@@ -26,8 +26,8 @@ Contributors:
  * not answered with data - so nothing can be created from one.
  */
 import { computed, ref, shallowRef, watch } from 'vue'
-import type { FromUrlProposal } from 'org.eclipse.daanse.board.app.lib.api.connection'
-import { DButton, DCheckbox, DInput, DJsonTree, DSelect } from 'org.eclipse.daanse.board.app.ui.vue.controls'
+import type { FromUrlAnswer, FromUrlMatch, FromUrlProposal } from 'org.eclipse.daanse.board.app.lib.api.connection'
+import { DButton, DCheckbox, DInput, DJsonTree } from 'org.eclipse.daanse.board.app.ui.vue.controls'
 import { useTranslation } from 'org.eclipse.daanse.board.app.ui.vue.composables'
 /*
  * The source's own reading of its address - path and parameters - not a
@@ -39,13 +39,13 @@ import { classifyFailure, classifyStatus, type Reach } from './reachability'
 import {
   connectionAt,
   connectionName,
+  connectionOn,
   cutAt,
   cutPoints,
   parseAddress,
   proposeCut,
   secretParameters,
   sourceName,
-  sourceTypeFor,
   type KnownConnection,
 } from './fromUrl'
 
@@ -55,8 +55,13 @@ const props = withDefaults(
     connections?: readonly KnownConnection[]
     /** The source types that read through a REST connection, with their names. */
     sourceTypes?: readonly { type: string; label: string }[]
+    /**
+     * Asks the data source types whether an answer is a service of theirs,
+     * best match first (#1512). Without it, every address is a REST source.
+     */
+    recognise?: (answer: FromUrlAnswer) => FromUrlMatch[]
   }>(),
-  { connections: () => [], sourceTypes: () => [{ type: 'rest', label: 'rest' }] },
+  { connections: () => [], sourceTypes: () => [{ type: 'rest', label: 'rest' }], recognise: () => [] },
 )
 
 const emit = defineEmits<{
@@ -82,8 +87,18 @@ const read = shallowRef<{ address: string; url: URL; contentType: string | null 
 const cut = ref(0)
 const connectionLabel = ref('')
 const sourceLabel = ref('')
-const sourceType = ref('rest')
 const secretsAccepted = ref(false)
+
+/*
+ * What the address was recognised as, best first, and which one is chosen:
+ * an index into `matches`, or -1 for a plain REST source on a base the
+ * person cuts (#1512).
+ */
+const matches = shallowRef<FromUrlMatch[]>([])
+const choice = ref(-1)
+const chosen = computed(() => (choice.value >= 0 ? matches.value[choice.value] : undefined))
+/** A chosen match that brings its own connection; else the address is cut. */
+const service = computed(() => (chosen.value?.connection ? chosen.value : undefined))
 
 /* Which read is the current one; an address read again while one is under way. */
 let reading = 0
@@ -123,10 +138,30 @@ async function fetchAddress() {
       answerText.value = body.slice(0, 5000)
     }
     if (response.status < 200 || response.status >= 300) return
-    propose(parsed.address, parsed.url, response.headers?.get?.('content-type') ?? null)
+    const contentType = (response.headers?.get?.('content-type') ?? '').toLowerCase()
+    matches.value = recogniseAnswer({
+      address: parsed.address,
+      url: parsed.url,
+      status: response.status,
+      contentType,
+      header: (name) => response.headers?.get?.(name) ?? null,
+      body,
+      json: answer.value,
+    })
+    propose(parsed.address, parsed.url, contentType)
   } catch (error) {
     const found = await classifyFailure(error, parsed.address, READ_TIMEOUT_MS)
     if (mine === reading) reach.value = found
+  }
+}
+
+/* A type whose recogniser fails is not offered; the others still are. */
+function recogniseAnswer(input: FromUrlAnswer): FromUrlMatch[] {
+  try {
+    return props.recognise(input) ?? []
+  } catch (error) {
+    console.warn('recognising the address failed:', error)
+    return []
   }
 }
 
@@ -135,11 +170,19 @@ function propose(address: string, url: URL, contentType: string | null) {
   read.value = { address, url, contentType }
   cut.value = proposeCut(address, url, props.connections)
   connectionLabel.value = connectionName(url)
-  sourceLabel.value = sourceName(address.slice(cut.value)) ?? connectionLabel.value
-  sourceType.value = sourceTypeFor(
-    contentType,
-    props.sourceTypes.map((each) => each.type),
-  )
+  choose(matches.value.length ? 0 : -1)
+}
+
+/** The name a source is proposed under for a choice. */
+function proposedName(index: number): string {
+  const match = index >= 0 ? matches.value[index] : undefined
+  if (match?.datasource.name) return match.datasource.name
+  return sourceName(split.value?.path ?? '') ?? connectionLabel.value
+}
+
+function choose(index: number) {
+  choice.value = index
+  sourceLabel.value = proposedName(index)
 }
 
 /*
@@ -152,6 +195,7 @@ watch(pasted, (text) => {
   if (!read.value && !problem.value && !reach.value) return
   reading++
   read.value = undefined
+  matches.value = []
   answer.value = undefined
   answerText.value = undefined
   reach.value = undefined
@@ -176,7 +220,7 @@ const origin = computed(() => (read.value ? read.value.address.slice(0, pieces.v
 /** The base and the path at the current cut, and the connection that has that base. */
 const split = computed(() => {
   const at = read.value
-  if (!at) return undefined
+  if (!at || service.value) return undefined
   const { base } = cutAt(at.address, cut.value)
   const reused = connectionAt(base, props.connections)
   /* Cut after the reused connection's own base, so the two still make the address. */
@@ -184,6 +228,21 @@ const split = computed(() => {
   const path = at.address.slice(reusedBase.length)
   return { base: reusedBase, path, reused }
 })
+
+/** A recognised service's connection: its fixed base, and one already there on it. */
+const serviceConnection = computed(() => {
+  const match = service.value
+  if (!match?.connection) return undefined
+  const url = String(match.connection.config.url ?? '')
+  return { ...match.connection, url, reused: connectionOn(match.connection.type, url, props.connections) }
+})
+
+/** The settings a recognised source is made with, as they will be stored. */
+const settingsShown = computed(() =>
+  Object.entries(chosen.value?.datasource.config ?? {})
+    .filter(([, value]) => value !== undefined && value !== null && value !== '')
+    .map(([name, value]) => ({ name, value: typeof value === 'object' ? JSON.stringify(value) : String(value) })),
+)
 
 const parameters = computed(() => (split.value ? splitResourceUrl(split.value.path).parameters : []))
 
@@ -198,29 +257,48 @@ function moveCut(point: number) {
   }
 }
 
-const ready = computed(
-  () =>
+const ready = computed(() => {
+  if (!sourceLabel.value.trim()) return false
+  const fixed = serviceConnection.value
+  if (fixed) return !!fixed.reused || !!connectionLabel.value.trim()
+  return (
     !!split.value &&
     !!split.value.path &&
-    !!sourceLabel.value.trim() &&
     (!!split.value.reused || !!connectionLabel.value.trim()) &&
-    (!secrets.value.length || secretsAccepted.value),
-)
+    (!secrets.value.length || secretsAccepted.value)
+  )
+})
 
 function create() {
-  if (!ready.value || !split.value) return
+  if (!ready.value) return
+  const match = chosen.value
+  const fixed = serviceConnection.value
+  if (fixed && match) {
+    emit('create', {
+      connection: fixed.reused
+        ? { reuse: fixed.reused.uid }
+        : { type: fixed.type, name: connectionLabel.value.trim(), config: { ...fixed.config } },
+      datasource: { type: match.type, name: sourceLabel.value.trim(), config: { ...match.datasource.config } },
+    })
+    return
+  }
+  if (!split.value) return
   const { base, path, reused } = split.value
   emit('create', {
     connection: reused
       ? { reuse: reused.uid }
       : { type: 'rest', name: connectionLabel.value.trim(), config: { url: base } },
     datasource: {
-      type: sourceType.value,
+      type: match?.type ?? 'rest',
       name: sourceLabel.value.trim(),
-      config: { resourceUrl: path },
+      /* A type reading a path, like CSV, may bring settings of its own. */
+      config: { ...(match?.datasource.config ?? {}), resourceUrl: path },
     },
   })
 }
+
+/** What a plain REST source is called in the list of choices. */
+const restLabel = computed(() => props.sourceTypes.find((each) => each.type === 'rest')?.label ?? 'REST')
 
 defineExpose({ fetchAddress })
 </script>
@@ -248,6 +326,63 @@ defineExpose({ fetchAddress })
       <p v-if="reach !== 'checking' && !read" class="from-url__nothing" data-nothing>
         {{ t('FromUrl.nothing') }}
       </p>
+    </template>
+
+    <section v-if="read && matches.length" class="from-url__part" data-recognised>
+      <h3 class="from-url__heading">{{ t('FromUrl.kind') }}</h3>
+      <div class="from-url__choices" role="radiogroup" :aria-label="t('FromUrl.kind')">
+        <button
+          v-for="(match, index) in matches"
+          :key="match.type"
+          type="button"
+          role="radio"
+          class="from-url__choice"
+          :aria-checked="choice === index"
+          :data-choice="match.type"
+          @click="choose(index)"
+        >
+          <span class="from-url__choice-name">{{ index === 0 ? match.label : t('FromUrl.createAs', { type: match.label }) }}</span>
+          <span class="from-url__choice-why" data-why>{{ t(match.reason.key, match.reason.values) }}</span>
+        </button>
+        <button
+          type="button"
+          role="radio"
+          class="from-url__choice"
+          :aria-checked="choice === -1"
+          data-choice="rest"
+          @click="choose(-1)"
+        >
+          <span class="from-url__choice-name">{{ t('FromUrl.createAs', { type: restLabel }) }}</span>
+          <span class="from-url__choice-why">{{ t('FromUrl.asRest') }}</span>
+        </button>
+      </div>
+    </section>
+
+    <template v-if="read && serviceConnection">
+      <section class="from-url__part" data-service>
+        <h3 class="from-url__heading">{{ t('FromUrl.connection') }}</h3>
+        <dl class="from-url__result">
+          <dt>{{ t('FromUrl.base') }}</dt>
+          <dd><code data-base>{{ serviceConnection.url }}</code></dd>
+        </dl>
+        <p v-if="serviceConnection.reused" class="from-url__note" data-reused>
+          {{ t('FromUrl.reused', { name: serviceConnection.reused.name || serviceConnection.reused.uid }) }}
+        </p>
+        <DInput v-else v-model="connectionLabel" :label="t('FromUrl.connectionName')" stacked required />
+      </section>
+
+      <section class="from-url__part">
+        <h3 class="from-url__heading">{{ t('FromUrl.datasource') }}</h3>
+        <DInput v-model="sourceLabel" :label="t('FromUrl.datasourceName')" stacked required />
+        <table v-if="settingsShown.length" class="from-url__parameters" data-settings>
+          <tbody>
+            <tr v-for="each in settingsShown" :key="each.name">
+              <td><code>{{ each.name }}</code></td>
+              <td><code>{{ each.value }}</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
     </template>
 
     <template v-if="read && split">
@@ -288,14 +423,6 @@ defineExpose({ fetchAddress })
       <section class="from-url__part">
         <h3 class="from-url__heading">{{ t('FromUrl.datasource') }}</h3>
         <DInput v-model="sourceLabel" :label="t('FromUrl.datasourceName')" stacked required />
-        <DSelect
-          v-if="sourceTypes.length > 1"
-          v-model="sourceType"
-          :label="t('FromUrl.type')"
-          :options="sourceTypes as any"
-          value-key="type"
-          label-key="label"
-        />
         <table v-if="parameters.length" class="from-url__parameters" data-parameters>
           <thead>
             <tr>
@@ -305,6 +432,14 @@ defineExpose({ fetchAddress })
           </thead>
           <tbody>
             <tr v-for="(each, index) in parameters" :key="index">
+              <td><code>{{ each.name }}</code></td>
+              <td><code>{{ each.value }}</code></td>
+            </tr>
+          </tbody>
+        </table>
+        <table v-if="settingsShown.length" class="from-url__parameters" data-settings>
+          <tbody>
+            <tr v-for="each in settingsShown" :key="each.name">
               <td><code>{{ each.name }}</code></td>
               <td><code>{{ each.value }}</code></td>
             </tr>
@@ -477,6 +612,47 @@ button.from-url__piece:focus-visible {
   overflow: auto;
   font-size: var(--text-xs);
   white-space: pre-wrap;
+}
+
+.from-url__choices {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.from-url__choice {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 6px 10px;
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-md, 6px);
+  background: none;
+  color: var(--color-fg);
+  font-family: var(--font-sans);
+  text-align: left;
+  cursor: pointer;
+}
+
+.from-url__choice[aria-checked='true'] {
+  border-color: var(--color-primary);
+  box-shadow: inset 3px 0 0 var(--color-primary);
+}
+
+.from-url__choice:hover,
+.from-url__choice:focus-visible {
+  border-color: var(--color-primary);
+}
+
+.from-url__choice-name {
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.from-url__choice-why {
+  font-size: var(--text-xs);
+  color: var(--color-dim);
 }
 
 .from-url__actions {

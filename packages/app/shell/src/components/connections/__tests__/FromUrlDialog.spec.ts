@@ -35,7 +35,7 @@ import FromUrlDialog, { findFromUrl } from '../FromUrlDialog.vue'
 let proposal: unknown
 let received: any = {}
 const Form = defineComponent({
-  props: ['connections', 'sourceTypes'],
+  props: ['connections', 'sourceTypes', 'recognise'],
   emits: ['create', 'cancel'],
   setup(props, { emit }) {
     received = props
@@ -67,9 +67,30 @@ function setUp() {
     }),
     saveConnection: vi.fn(),
   }
+  /*
+   * Two types that recognise an address, as a SensorThings and an OData
+   * type would - one surer than the other - and one whose recogniser fails.
+   */
+  const recognisers: Record<string, (answer: any) => unknown> = {
+    sta: (answer) =>
+      answer.url.pathname.startsWith('/v1.1/')
+        ? { score: 0.6, reason: { key: 'sta:why' }, connection: { type: 'rest', config: { url: answer.url.origin } }, datasource: { config: {} } }
+        : undefined,
+    odata: (answer) =>
+      answer.json?.['@odata.context']
+        ? { score: 0.9, reason: { key: 'odata:why' }, connection: { type: 'rest', config: { url: answer.url.origin } }, datasource: { config: { entitySet: 'Things' } } }
+        : undefined,
+    broken: () => {
+      throw new Error('broken recogniser')
+    },
+  }
   const datasources = {
-    registeredDatasources: ['rest', 'csv', 'xmla'],
-    getDatasourceIdentifiers: (type: string) => ({ connections: type === 'xmla' ? ['xmla'] : ['rest'] }),
+    registeredDatasources: ['rest', 'csv', 'xmla', 'sta', 'odata', 'broken'],
+    getDatasourceIdentifiers: (type: string) =>
+      type in recognisers
+        ? { Recognise: Symbol.for(`FromUrlDialogSpec.${type}`) }
+        : { connections: type === 'xmla' ? ['xmla'] : ['rest'] },
+    resolveIdentifier: (symbol: symbol) => recognisers[symbol.description!.split('.')[1]],
     createDatasource: vi.fn((type: string, config: Record<string, unknown>) => {
       const made = new DatasourceImpl()
       made.uid = 'made-source'
@@ -159,5 +180,41 @@ describe('FromUrlDialog', () => {
     expect(datasources.createDatasource).not.toHaveBeenCalled()
     expect(wrapper.find('[data-lost]').exists()).toBe(true)
     expect(wrapper.emitted('created')).toBeUndefined()
+  })
+
+  it('asks every type that recognises, and hands the form the matches, surest first', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    setUp()
+    await flushPromises()
+
+    const address = 'https://example.org/v1.1/Things'
+    const matches = received.recognise({
+      address,
+      url: new URL(address),
+      status: 200,
+      contentType: 'application/json',
+      header: () => null,
+      body: '{}',
+      json: { '@odata.context': 'https://example.org/$metadata#Things' },
+    })
+
+    expect(matches.map((each: any) => each.type)).toEqual(['odata', 'sta'])
+    expect(matches[0]).toMatchObject({ score: 0.9, reason: { key: 'odata:why' }, datasource: { config: { entitySet: 'Things' } } })
+    /* The one that failed is left out, and said so. */
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('"broken"'), expect.any(Error))
+    warn.mockRestore()
+  })
+
+  it('makes the source a match proposed, with its own connection', async () => {
+    const { wrapper, connections, datasources } = setUp()
+    proposal = {
+      connection: { type: 'rest', name: 'Hamburg', config: { url: 'https://iot.hamburg.de' } },
+      datasource: { type: 'ogcsta', name: 'iot.hamburg.de', config: {} },
+    }
+    await flushPromises()
+    await wrapper.find('.propose').trigger('click')
+
+    expect(connections.createConnection).toHaveBeenCalledWith('rest', { url: 'https://iot.hamburg.de' })
+    expect(datasources.createDatasource).toHaveBeenCalledWith('ogcsta', { connection: 'made-connection' })
   })
 })

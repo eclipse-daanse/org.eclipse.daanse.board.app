@@ -15,13 +15,13 @@ import { describe, expect, it } from 'vitest'
 import {
   connectionAt,
   connectionName,
+  connectionOn,
   cutAt,
   cutPoints,
   parseAddress,
   proposeCut,
   secretParameters,
   sourceName,
-  sourceTypeFor,
 } from '../fromUrl'
 
 const METEO =
@@ -123,9 +123,13 @@ describe('names and kinds', () => {
     ])
   })
 
-  it('picks CSV for a CSV answer where that type is on offer, REST otherwise', () => {
-    expect(sourceTypeFor('text/csv; charset=utf-8', ['rest', 'csv'])).toBe('csv')
-    expect(sourceTypeFor('text/csv', ['rest'])).toBe('rest')
-    expect(sourceTypeFor('application/json', ['csv', 'rest'])).toBe('rest')
+  it('finds a connection of a type on an address, a closing slash more or less', () => {
+    const known = [
+      { uid: 'a', type: 'rest', config: { url: 'https://iot.hamburg.de/' } },
+      { uid: 'b', type: 'rss', config: { url: 'https://iot.hamburg.de' } },
+    ]
+    expect(connectionOn('rest', 'https://iot.hamburg.de', known)?.uid).toBe('a')
+    expect(connectionOn('rss', 'https://iot.hamburg.de/', known)?.uid).toBe('b')
+    expect(connectionOn('rest', 'https://example.org', known)).toBeUndefined()
   })
 })

@@ -43,5 +43,9 @@
   "Type": {
     "name": "OData",
     "summary": "Eine Entitätsmenge eines OData-v4-Dienstes, gefiltert, sortiert und auf die gewählten Felder beschränkt."
+  },
+  "Recognised": {
+    "context": "OData: Die Antwort nennt ihren Dienst und die Entitätsmenge „{{entitySet}}“ (@odata.context).",
+    "metadata": "OData: Die Adresse ist das $metadata-Dokument eines Dienstes."
   }
 }

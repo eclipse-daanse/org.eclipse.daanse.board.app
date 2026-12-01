@@ -28,9 +28,11 @@ const RssDatasourceIdentifier = Symbol.for('RssStoreFactory')
 import Preview from './Preview.vue'
 import Settings from './Settings.vue'
 import { NAMESPACE } from './i18n'
+import { recogniseRss } from './recognise'
 
 const previewSymbol = Symbol.for('RssPreview')
 const settingsSymbol = Symbol.for('RssSettings')
+const recogniseSymbol = Symbol.for('RssRecognise')
 
 /*
  * What the type is called, what it is for, and what each field the
@@ -41,6 +43,8 @@ const settingsSymbol = Symbol.for('RssSettings')
 export function activate({ services }: ActivationContext) {
   services.register('RssPreview', Preview)
   services.register('RssSettings', Settings)
+  /* Whether a pasted address is a feed (#1512). */
+  services.register('RssRecognise', recogniseRss)
 
   services
     .getRequired<DatasourceRepository>(DATASOURCE_REPOSITORY)
@@ -53,6 +57,7 @@ export function activate({ services }: ActivationContext) {
       Store: RssDatasourceIdentifier,
       Preview: previewSymbol,
       Settings: settingsSymbol,
+      Recognise: recogniseSymbol,
     })
 }
 
@@ -62,7 +67,9 @@ export function deactivate({ services }: ActivationContext) {
     .unregisterDatasourceType('rss')
   services.unregister('RssPreview')
   services.unregister('RssSettings')
+  services.unregister('RssRecognise')
 }
 
 /* Its texts - collected by lib.i18next, see src/i18n. */
 export { DatasourceRssTranslations } from './i18n'
+export { recogniseRss } from './recognise'

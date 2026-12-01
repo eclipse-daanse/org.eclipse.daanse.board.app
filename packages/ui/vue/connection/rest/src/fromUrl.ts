@@ -170,15 +170,15 @@ export function connectionAt(base: string, connections: readonly KnownConnection
 }
 
 /**
- * What a new connection is called: the host, without the `api.` or
- * `www.` in front and without its top-level domain, written as a name.
+ * What a new connection is called: the host, without the `api.`, `www.`,
+ * `iot.` or `data.` in front and without its top-level domain, as a name.
  * `api.open-meteo.com` -> `Open-Meteo`. A host that is an address or a
  * single label is kept as it is.
  */
 export function connectionName(url: URL): string {
   const host = url.hostname
   if (/^[\d.]+$/.test(host) || host.includes(':') || !host.includes('.')) return host
-  const labels = host.replace(/^(api|www)\./i, '').split('.')
+  const labels = host.replace(/^(api|www|iot|data)\./i, '').split('.')
   const name = labels.length > 1 ? labels[0] : host
   return name
     .split('-')
@@ -205,11 +205,15 @@ export function secretParameters(names: readonly string[]): string[] {
 }
 
 /**
- * Which kind of source reads an answer, from its content type: CSV where a
- * CSV type is on offer, the REST (JSON) type otherwise.
+ * A connection of `type` on `url`, if the workspace has one - for a
+ * recognised service, whose base is fixed (#1512). A closing slash more or
+ * less is the same address.
  */
-export function sourceTypeFor(contentType: string | null | undefined, offered: readonly string[]): string {
-  const type = (contentType ?? '').toLowerCase()
-  if ((type.includes('text/csv') || type.includes('application/csv')) && offered.includes('csv')) return 'csv'
-  return offered.includes('rest') ? 'rest' : (offered[0] ?? 'rest')
+export function connectionOn(
+  type: string,
+  url: string,
+  connections: readonly KnownConnection[],
+): KnownConnection | undefined {
+  const bare = (text: unknown) => String(text ?? '').replace(/\/+$/, '')
+  return connections.find((each) => each.type === type && bare(each.config?.url) === bare(url))
 }

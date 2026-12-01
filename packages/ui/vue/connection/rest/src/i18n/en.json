@@ -65,13 +65,15 @@
     "reused": "The existing connection “{{name}}” has this base address and is used.",
     "datasource": "Data source",
     "datasourceName": "Name of the data source",
-    "type": "Kind",
     "parameter": "Parameter",
     "value": "Value",
     "secrets": "These parameters look like credentials: {{names}}. They would be stored as plain text in the data source and passed on with the board. A REST connection cannot hold credentials separately yet.",
     "secretsAccept": "Create it like this anyway",
     "answer": "Answer",
     "cancel": "Cancel",
-    "create": "Create"
+    "create": "Create",
+    "kind": "Recognised as",
+    "createAs": "Create as {{type}}",
+    "asRest": "General: choose base address and path yourself, read the answer as JSON."
   }
 }

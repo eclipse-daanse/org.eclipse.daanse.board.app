@@ -192,3 +192,115 @@ describe('create from URL', () => {
     })
   })
 })
+
+/*
+ * What the data source types recognise (#1512). The shell asks them; here a
+ * stand-in answers as the SensorThings and CSV types would.
+ */
+describe('create from URL, recognised', () => {
+  const STA = 'https://iot.hamburg.de/v1.1/Things?$top=1'
+  const sta = {
+    type: 'ogcsta',
+    label: 'SensorThings (OGC)',
+    score: 0.95,
+    reason: { key: 'datasourceOgcsta:Recognised.path', values: { path: '/v1.1/Things' } },
+    connection: { type: 'rest', config: { url: 'https://iot.hamburg.de' } },
+    datasource: { config: {}, name: 'iot.hamburg.de' },
+  }
+  const csv = {
+    type: 'csv',
+    label: 'CSV',
+    score: 0.5,
+    reason: { key: 'datasourceCsv:Recognised.extension' },
+    datasource: { config: { separators: ';' } },
+  }
+
+  it('hands the answer to the types and shows the best match first, chosen, with why', async () => {
+    answering(200, '{"value":[{"@iot.id":3}]}')
+    const recognise = vi.fn(() => [sta, csv])
+    const wrapper = mount(FromUrl, { props: { recognise } })
+    await pasteAndRead(wrapper, STA)
+
+    const [input] = recognise.mock.calls[0] as any[]
+    expect(input.address).toBe(STA)
+    expect(input.url.pathname).toBe('/v1.1/Things')
+    expect(input.json).toEqual({ value: [{ '@iot.id': 3 }] })
+    expect(input.contentType).toBe('application/json')
+
+    const choices = wrapper.findAll('[data-choice]')
+    expect(choices.map((each) => each.attributes('data-choice'))).toEqual(['ogcsta', 'csv', 'rest'])
+    expect(choices[0].attributes('aria-checked')).toBe('true')
+    expect(wrapper.find('[data-why]').text()).toBe('datasourceOgcsta:Recognised.path')
+    /* A service brings its base: nothing to cut. */
+    expect(wrapper.find('[data-split]').exists()).toBe(false)
+    expect(wrapper.find('[data-base]').text()).toBe('https://iot.hamburg.de')
+  })
+
+  it('makes the recognised source on the service root', async () => {
+    answering(200, '{}')
+    const wrapper = mount(FromUrl, { props: { recognise: () => [sta] } })
+    await pasteAndRead(wrapper, STA)
+    await createButton(wrapper).trigger('click')
+
+    expect((wrapper.emitted('create')![0] as any[])[0]).toEqual({
+      connection: { type: 'rest', name: 'Hamburg', config: { url: 'https://iot.hamburg.de' } },
+      datasource: { type: 'ogcsta', name: 'iot.hamburg.de', config: {} },
+    })
+  })
+
+  it('reuses a connection of that type on the service root', async () => {
+    answering(200, '{}')
+    const wrapper = mount(FromUrl, {
+      props: {
+        recognise: () => [sta],
+        connections: [{ uid: 'hh', name: 'Hamburg IoT', type: 'rest', config: { url: 'https://iot.hamburg.de/' } }],
+      },
+    })
+    await pasteAndRead(wrapper, STA)
+
+    expect(wrapper.find('[data-reused]').exists()).toBe(true)
+    await createButton(wrapper).trigger('click')
+    expect((wrapper.emitted('create')![0] as any[])[0].connection).toEqual({ reuse: 'hh' })
+  })
+
+  it('makes a plain REST source instead where that is chosen, cut as before', async () => {
+    answering(200, '{}')
+    const wrapper = mount(FromUrl, { props: { recognise: () => [sta] } })
+    await pasteAndRead(wrapper, STA)
+    await wrapper.find('[data-choice="rest"]').trigger('click')
+
+    expect(wrapper.find('[data-split]').exists()).toBe(true)
+    await createButton(wrapper).trigger('click')
+    const [proposal] = wrapper.emitted('create')![0] as any[]
+    expect(proposal.datasource.type).toBe('rest')
+    expect(proposal.datasource.config).toEqual({ resourceUrl: proposal.datasource.config.resourceUrl })
+    expect(proposal.connection.config.url + proposal.datasource.config.resourceUrl).toBe(STA)
+  })
+
+  it('cuts the address for a type that reads a path, and keeps its own settings', async () => {
+    answering(200, 'a;b\n1;2', 'text/csv')
+    const wrapper = mount(FromUrl, { props: { recognise: () => [csv] } })
+    await pasteAndRead(wrapper, 'https://example.org/data/levels.csv')
+
+    expect(wrapper.find('[data-split]').exists()).toBe(true)
+    expect(wrapper.find('[data-settings]').text()).toContain('separators')
+    await createButton(wrapper).trigger('click')
+    const [proposal] = wrapper.emitted('create')![0] as any[]
+    expect(proposal.connection).toEqual({ type: 'rest', name: 'Example', config: { url: 'https://example.org/' } })
+    expect(proposal.datasource).toEqual({
+      type: 'csv',
+      name: 'levels.csv',
+      config: { separators: ';', resourceUrl: 'data/levels.csv' },
+    })
+  })
+
+  it('stays a REST source where nothing recognises the address', async () => {
+    answering(200, '{}')
+    const wrapper = mount(FromUrl, { props: { recognise: () => [] } })
+    await pasteAndRead(wrapper, METEO)
+
+    expect(wrapper.find('[data-recognised]').exists()).toBe(false)
+    await createButton(wrapper).trigger('click')
+    expect((wrapper.emitted('create')![0] as any[])[0].datasource.type).toBe('rest')
+  })
+})
