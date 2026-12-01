@@ -19,6 +19,7 @@
 
 import { describe, expect, it, vi } from 'vitest'
 import {
+  VisualCompareWidgetProvider,
   VisualFlowsWidgetProvider,
   VisualPartsWidgetProvider,
   VisualSpaceWidgetProvider,
@@ -26,8 +27,9 @@ import {
   VisualTimeWidgetProvider,
   VisualWidgetProvider,
 } from '../index'
-import { KINDS, kindOf } from '../drawing'
+import { KINDS, PLAIN, kindOf } from '../drawing'
 import { VisualKind } from '../gen/VisualKind'
+import { VisualCompareSettingsImpl } from '../gen/VisualCompareSettingsImpl'
 
 vi.mock('vue-router', () => ({ useRoute: () => ({ params: {} }) }))
 
@@ -61,9 +63,9 @@ describe('the families of the visual widget', () => {
     expect(provider.nameKey).toBe(`visual:Widget.${type.replace(/^Visual|Widget$/g, '').toLowerCase()}`)
   })
 
-  it('shares every kind out among the families, each to one', () => {
+  it('shares every kind out among the families, each to one - but the plain charts, which the board has a chart of its own for', () => {
     const shared = FAMILIES.flatMap((family) => family.kinds).map((kind) => kindOf(kind))
-    expect([...shared].sort()).toEqual([...KINDS].sort())
+    expect([...shared].sort()).toEqual(KINDS.filter((kind) => !PLAIN.has(kind)).sort())
     expect(new Set(shared).size).toBe(shared.length)
   })
 
@@ -71,6 +73,19 @@ describe('the families of the visual widget', () => {
     const provider = make(VisualWidgetProvider)
     expect(provider.type).toBe('VisualWidget')
     expect(offered(provider.settingsForm!.xmi)).toEqual([...KINDS])
+  })
+
+  it('compares two parts of a table drawn as any kind, with settings of its own', () => {
+    const provider = make(VisualCompareWidgetProvider)
+    expect(provider.type).toBe('VisualCompareWidget')
+    expect(provider.nameKey).toBe('visual:Widget.compare')
+    expect(offered(provider.settingsForm!.xmi)).toEqual([...KINDS])
+    const fresh = provider.settingsForm!.create() as VisualCompareSettingsImpl
+    expect(fresh).toBeInstanceOf(VisualCompareSettingsImpl)
+    expect(String(fresh.kind)).toBe('BAR')
+    // Neither played nor repeated: the form does not ask.
+    expect(provider.settingsForm!.xmi).not.toContain('name="repeatBy"')
+    expect(provider.settingsForm!.xmi).not.toContain('name="timeline"')
   })
 
   it('registers its events and actions under its own type', () => {

@@ -38,6 +38,7 @@ import { boxplot } from './kinds/boxplot'
 import { cube } from './kinds/cube'
 import { candlestick } from './kinds/candlestick'
 import { sankey3d } from './kinds/sankey3d'
+import { area, bar, line, pie } from './kinds/plain'
 
 export { HOME_VIEW, homeOf, SMALL, WORDS, type Drawing, type Look, type Option, type Problem, type Word } from './context'
 export { dayOf } from './kinds/calendar'
@@ -59,8 +60,15 @@ export const KINDS = [
   'cube',
   'candlestick',
   'sankey3d',
+  'bar',
+  'line',
+  'area',
+  'pie',
 ] as const
 export type Kind = (typeof KINDS)[number]
+
+/** The plain charts the board's Chart.js chart draws too: offered where any kind is, in no family of their own. */
+export const PLAIN: ReadonlySet<Kind> = new Set(['bar', 'line', 'area', 'pie'])
 
 /** The kinds drawn in a 3D box, which turn and take the lighting. */
 export const SPATIAL: ReadonlySet<Kind> = new Set(['bars3d', 'surface', 'scatter3d', 'cube', 'sankey3d'])
@@ -82,6 +90,10 @@ const DRAWERS: Record<Kind, (context: Context) => Drawing> = {
   cube,
   candlestick,
   sankey3d,
+  bar,
+  line,
+  area,
+  pie,
 }
 
 /** A kind by what is stored: the enum's name (BARS3D) or its literal (bars3d). */
