@@ -97,6 +97,12 @@ export interface SourceRecognition {
 /** Says whether an address is a service this type reads, and how. */
 export type SourceRecogniser = (input: RecognitionInput) => SourceRecognition | undefined;
 
+/** A type's claim as "Create from URL" offers it: which type, and its name. */
+export interface RecognisedSource extends SourceRecognition {
+    type: string;
+    label: string;
+}
+
 export interface StoreIdentifiers {
     Store: symbol;
     /**

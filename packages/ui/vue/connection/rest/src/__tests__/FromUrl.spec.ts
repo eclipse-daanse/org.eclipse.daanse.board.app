@@ -14,6 +14,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
+import { DSelect } from 'org.eclipse.daanse.board.app.ui.vue.controls'
 import FromUrl from '../FromUrl.vue'
 
 vi.mock('vue-json-pretty', () => ({
@@ -302,5 +303,36 @@ describe('create from URL, recognised', () => {
     expect(wrapper.find('[data-recognised]').exists()).toBe(false)
     await createButton(wrapper).trigger('click')
     expect((wrapper.emitted('create')![0] as any[])[0].datasource.type).toBe('rest')
+  })
+
+  const TYPES = [
+    { type: 'rest', label: 'REST (JSON)' },
+    { type: 'csv', label: 'CSV' },
+  ]
+
+  it('still lets a type be chosen by hand where nothing recognised the address', async () => {
+    answering(200, 'a;b\n1;2', 'text/plain')
+    const wrapper = mount(FromUrl, { props: { recognise: () => [], sourceTypes: TYPES } })
+    await pasteAndRead(wrapper, 'https://example.org/export/levels')
+
+    await wrapper.findComponent(DSelect).vm.$emit('update:modelValue', 'csv')
+    await createButton(wrapper).trigger('click')
+    const [proposal] = wrapper.emitted('create')![0] as any[]
+    expect(proposal.datasource).toMatchObject({ type: 'csv', config: { resourceUrl: 'export/levels' } })
+  })
+
+  it('takes the proposal of a recognised type chosen in the list', async () => {
+    answering(200, 'a;b\n1;2', 'text/csv')
+    const wrapper = mount(FromUrl, { props: { recognise: () => [csv], sourceTypes: TYPES } })
+    await pasteAndRead(wrapper, 'https://example.org/data/levels.csv')
+    await wrapper.find('[data-choice="rest"]').trigger('click')
+    expect(wrapper.findComponent(DSelect).props('modelValue')).toBe('rest')
+
+    await wrapper.findComponent(DSelect).vm.$emit('update:modelValue', 'csv')
+
+    expect(wrapper.find('[data-choice="csv"]').attributes('aria-checked')).toBe('true')
+    await createButton(wrapper).trigger('click')
+    const [proposal] = wrapper.emitted('create')![0] as any[]
+    expect(proposal.datasource.config).toEqual({ separators: ';', resourceUrl: 'data/levels.csv' })
   })
 })

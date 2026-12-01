@@ -74,6 +74,7 @@
     "create": "Create",
     "kind": "Recognised as",
     "createAs": "Create as {{type}}",
-    "asRest": "General: choose base address and path yourself, read the answer as JSON."
+    "asRest": "General: choose base address and path yourself, read the answer as JSON.",
+    "type": "Kind"
   }
 }

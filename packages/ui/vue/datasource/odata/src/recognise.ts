@@ -51,13 +51,15 @@ export function recogniseOData(input: RecognitionInput): SourceRecognition | und
     try {
       entitySet = parseMetadata(input.body).entitySets[0]?.name ?? ''
     } catch {
-      /* A document that does not parse still names an OData service. */
+      entitySet = ''
     }
+    /* Without an entity set the source would read nothing: not claimed. */
+    if (!entitySet) return undefined
     return {
       score: 0.9,
       reason: { key: 'datasourceOdata:Recognised.metadata' },
       connection: { type: 'rest', config: { url: root } },
-      datasource: { config: { entitySet }, name: entitySet || input.url.hostname },
+      datasource: { config: { entitySet }, name: entitySet },
     }
   }
   return undefined

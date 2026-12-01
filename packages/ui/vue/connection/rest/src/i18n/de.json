@@ -74,6 +74,7 @@
     "create": "Anlegen",
     "kind": "Erkannt als",
     "createAs": "Als {{type}} anlegen",
-    "asRest": "Allgemein: Basisadresse und Pfad selbst wählen, die Antwort als JSON lesen."
+    "asRest": "Allgemein: Basisadresse und Pfad selbst wählen, die Antwort als JSON lesen.",
+    "type": "Art"
   }
 }

@@ -78,6 +78,10 @@ describe('recognising an OData service', () => {
     expect(found?.datasource.config.entitySet).toBe('Categories')
   })
 
+  it('does not claim a $metadata document it cannot read an entity set from', () => {
+    expect(recogniseOData(input(`${ROOT}/$metadata`, '<edmx:Edmx Version="4.0"><broken'))).toBeUndefined()
+  })
+
   it('leaves a plain JSON API alone', () => {
     expect(recogniseOData(asJson('https://api.open-meteo.com/v1/forecast?latitude=50', { hourly: {} }))).toBeUndefined()
     expect(recogniseOData(asJson('https://iot.hamburg.de/v1.1/Things', { value: [{ '@iot.id': 3 }] }))).toBeUndefined()

@@ -23,13 +23,13 @@ Contributors:
 import { computed, inject, ref, watch, type Component } from 'vue'
 import {
   type ConnectionRepository,
-  type FromUrlAnswer,
-  type FromUrlMatch,
   type FromUrlProposal,
   identifier as CONNECTION_REPOSITORY,
 } from 'org.eclipse.daanse.board.app.lib.api.connection'
 import {
   type DatasourceRepository,
+  type RecognisedSource,
+  type RecognitionInput,
   type SourceRecogniser,
   identifier as DATASOURCE_REPOSITORY,
 } from 'org.eclipse.daanse.board.app.lib.api.datasource'
@@ -74,8 +74,8 @@ const sourceTypes = computed(() => {
  * that brings a recogniser is asked, and what they claim is offered, the
  * surest first. A recogniser that fails costs its own type the offer.
  */
-function recognise(answer: FromUrlAnswer): FromUrlMatch[] {
-  const found: FromUrlMatch[] = []
+function recognise(answer: RecognitionInput): RecognisedSource[] {
+  const found: RecognisedSource[] = []
   for (const type of datasources.registeredDatasources ?? []) {
     const symbol = datasources.getDatasourceIdentifiers(type)?.Recognise
     if (!symbol) continue

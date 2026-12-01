@@ -26,8 +26,12 @@ Contributors:
  * not answered with data - so nothing can be created from one.
  */
 import { computed, ref, shallowRef, watch } from 'vue'
-import type { FromUrlAnswer, FromUrlMatch, FromUrlProposal } from 'org.eclipse.daanse.board.app.lib.api.connection'
-import { DButton, DCheckbox, DInput, DJsonTree } from 'org.eclipse.daanse.board.app.ui.vue.controls'
+import type { FromUrlProposal } from 'org.eclipse.daanse.board.app.lib.api.connection'
+import type {
+  RecognisedSource as FromUrlMatch,
+  RecognitionInput as FromUrlAnswer,
+} from 'org.eclipse.daanse.board.app.lib.api.datasource'
+import { DButton, DCheckbox, DInput, DJsonTree, DSelect } from 'org.eclipse.daanse.board.app.ui.vue.controls'
 import { useTranslation } from 'org.eclipse.daanse.board.app.ui.vue.composables'
 /*
  * The source's own reading of its address - path and parameters - not a
@@ -88,6 +92,8 @@ const cut = ref(0)
 const connectionLabel = ref('')
 const sourceLabel = ref('')
 const secretsAccepted = ref(false)
+/* The type of a source on a cut address, where no match is chosen. */
+const restType = ref('rest')
 
 /*
  * What the address was recognised as, best first, and which one is chosen:
@@ -170,6 +176,7 @@ function propose(address: string, url: URL, contentType: string | null) {
   read.value = { address, url, contentType }
   cut.value = proposeCut(address, url, props.connections)
   connectionLabel.value = connectionName(url)
+  restType.value = 'rest'
   choose(matches.value.length ? 0 : -1)
 }
 
@@ -289,13 +296,28 @@ function create() {
       ? { reuse: reused.uid }
       : { type: 'rest', name: connectionLabel.value.trim(), config: { url: base } },
     datasource: {
-      type: match?.type ?? 'rest',
+      type: match?.type ?? restType.value,
       name: sourceLabel.value.trim(),
       /* A type reading a path, like CSV, may bring settings of its own. */
       config: { ...(match?.datasource.config ?? {}), resourceUrl: path },
     },
   })
 }
+
+/*
+ * Any type that reads through a REST connection can still be chosen by
+ * hand - recognition only preselects. Choosing one that was recognised
+ * takes its proposal; any other reads the cut path, as it always did.
+ */
+const pickedType = computed({
+  get: () => chosen.value?.type ?? restType.value,
+  set: (type: string) => {
+    const index = matches.value.findIndex((each) => each.type === type)
+    if (index >= 0) return choose(index)
+    restType.value = type
+    choose(-1)
+  },
+})
 
 /** What a plain REST source is called in the list of choices. */
 const restLabel = computed(() => props.sourceTypes.find((each) => each.type === 'rest')?.label ?? 'REST')
@@ -423,6 +445,15 @@ defineExpose({ fetchAddress })
       <section class="from-url__part">
         <h3 class="from-url__heading">{{ t('FromUrl.datasource') }}</h3>
         <DInput v-model="sourceLabel" :label="t('FromUrl.datasourceName')" stacked required />
+        <DSelect
+          v-if="sourceTypes.length > 1"
+          v-model="pickedType"
+          :label="t('FromUrl.type')"
+          :options="sourceTypes as any"
+          value-key="type"
+          label-key="label"
+          data-type
+        />
         <table v-if="parameters.length" class="from-url__parameters" data-parameters>
           <thead>
             <tr>
