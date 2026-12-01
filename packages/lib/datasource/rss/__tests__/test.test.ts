@@ -37,7 +37,7 @@ async function testStoreRegistration() {
   console.info('Running: testStoreRegistration');
 
   connectionRepository.registerConnection('rss-conn-test', 'rss', {
-    url: 'https://example.com/rss.xml',
+    url: 'https://example.com/',
     uid: 'rss-conn-test',
     type: 'rss',
     name: 'rss-conn-test',
@@ -45,6 +45,7 @@ async function testStoreRegistration() {
 
   datasourceRepository.registerDatasource('rss-store-test', 'rss', {
     connection: 'rss-conn-test',
+    resourceUrl: 'rss.xml',
     uid: 'rss-store-test',
     type: 'rss',
     name: 'rss-store-test',
@@ -61,7 +62,9 @@ async function testStoreGetData() {
   const connection = connectionRepository.getConnection('rss-conn-test');
 
   // Mock fetch to simulate feed download
-  const mockFetch = async () => {
+  const asked: unknown[] = [];
+  const mockFetch = async (request: unknown) => {
+    asked.push(request);
     return {
       title: 'Hacker News',
       items: [
@@ -78,6 +81,8 @@ async function testStoreGetData() {
   const objectResult = await store.getData('object');
   assert.strictEqual(objectResult.title, 'Hacker News', 'Should get raw object feed title');
   assert.strictEqual(objectResult.items.length, 2, 'Should get raw items');
+  /* The feed's path goes to the connection, which puts it after its address (#1513). */
+  assert.deepStrictEqual(asked[0], { url: 'rss.xml' }, 'Should ask for the path of the feed');
 
   const dtResult = await store.getData('DataTable');
   assert.ok(Array.isArray(dtResult.items), 'Parsed DataTable should have items array');

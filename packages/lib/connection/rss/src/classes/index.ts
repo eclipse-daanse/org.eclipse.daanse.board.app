@@ -22,6 +22,37 @@ export interface IRssConnectionConfiguration extends BaseConnectionConfig {
   url: string
 }
 
+/**
+ * Why a feed could not be read.
+ *
+ * - `cors`: the server answers, but does not let this page read the answer;
+ * - `status`: it answered with an error status;
+ * - `unreachable`: nothing answered at all.
+ *
+ * A preview reads `reason` to say which, rather than show nothing (#1513).
+ */
+export type FeedFailure = 'cors' | 'status' | 'unreachable'
+
+export class FeedUnreadable extends Error {
+  constructor(
+    readonly url: string,
+    readonly reason: FeedFailure,
+    readonly status?: number,
+  ) {
+    super(`The feed at ${url} could not be read: ${reason}${status ? ` ${status}` : ''}`)
+    this.name = 'FeedUnreadable'
+  }
+}
+
+/**
+ * Reads a feed from its own address.
+ *
+ * Feeds used to go through cors-anywhere.herokuapp.com, a public proxy that
+ * no longer answers without a manual unlock - and which saw every feed a
+ * board read (#1513). A feed is now asked for directly, as the REST
+ * connection asks; one whose server sends no CORS headers is reported as
+ * such instead of silently reading nothing.
+ */
 export class RssConnection extends BaseConnection {
   private url: string = ''
   private parser: Parser | null = null
@@ -37,11 +68,17 @@ export class RssConnection extends BaseConnection {
     this.parser = new Parser()
   }
 
-  fetch(config: IRequestParams): Promise<any> {
-    return this.parser.parseURL(
-      'https://cors-anywhere.herokuapp.com/' + this.url,
-    )
-    // return fetch(this.url.value + config.url);
+  /** `config.url` is the feed's path below the connection's address, where it has one. */
+  async fetch(config: IRequestParams): Promise<any> {
+    const url = this.url + ((config as { url?: string } | undefined)?.url ?? '')
+    let response: Response
+    try {
+      response = await fetch(url)
+    } catch {
+      throw new FeedUnreadable(url, await whyNoResponse(url))
+    }
+    if (!response.ok) throw new FeedUnreadable(url, 'status', response.status)
+    return this.parser!.parseString(await response.text())
   }
 
   setConfig(): void {
@@ -54,5 +91,20 @@ export class RssConnection extends BaseConnection {
     }
 
     return true
+  }
+}
+
+/*
+ * A browser throws the same TypeError for a network failure and for a
+ * missing CORS header, on purpose. Asking again in `no-cors` mode tells
+ * them apart: an opaque answer means the server is there and only the
+ * permission is missing.
+ */
+async function whyNoResponse(url: string): Promise<FeedFailure> {
+  try {
+    await fetch(url, { method: 'HEAD', mode: 'no-cors' })
+    return 'cors'
+  } catch {
+    return 'unreachable'
   }
 }

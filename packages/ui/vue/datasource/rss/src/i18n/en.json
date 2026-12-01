@@ -15,5 +15,12 @@
   "Recognised": {
     "contentType": "{{feed}} feed: the server says so.",
     "element": "{{feed}} feed: the answer starts with the element of a feed."
+  },
+  "Preview": {
+    "cors": "The server answers, but does not let this board read the feed (CORS).",
+    "corsWhy": "The server of the feed does not let pages from other addresses read it. It needs to send Access-Control-Allow-Origin, or the feed has to come through a proxy run for this board.",
+    "unreachable": "Nothing answered at the address of the feed.",
+    "status": "The server answered with status {{status}}.",
+    "unreadable": "The answer could not be read as a feed."
   }
 }
