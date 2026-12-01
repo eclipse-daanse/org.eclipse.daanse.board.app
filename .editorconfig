@@ -42,3 +42,12 @@ indent_style = unset
 indent_size = unset
 
 
+
+# A tutorial's network.har is recorded by Playwright and written as it
+# comes, without a final newline; it is replayed, not edited.
+[**/*.har]
+end_of_line = unset
+insert_final_newline = unset
+trim_trailing_whitespace = unset
+indent_style = unset
+indent_size = unset
