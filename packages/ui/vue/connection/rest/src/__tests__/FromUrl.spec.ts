@@ -212,13 +212,13 @@ describe('create from URL, recognised', () => {
     label: 'CSV',
     score: 0.5,
     reason: { key: 'datasourceCsv:Recognised.extension' },
-    datasource: { config: { separators: ';' } },
+    datasource: { config: { separators: [';'] } },
   }
 
   it('hands the answer to the types and shows the best match first, chosen, with why', async () => {
     answering(200, '{"value":[{"@iot.id":3}]}')
     const recognise = vi.fn(() => [sta, csv])
-    const wrapper = mount(FromUrl, { props: { recognise } })
+    const wrapper = mount(FromUrl, { props: { recognise, sourceTypes: TYPES } })
     await pasteAndRead(wrapper, STA)
 
     const [input] = recognise.mock.calls[0] as any[]
@@ -279,7 +279,7 @@ describe('create from URL, recognised', () => {
 
   it('cuts the address for a type that reads a path, and keeps its own settings', async () => {
     answering(200, 'a;b\n1;2', 'text/csv')
-    const wrapper = mount(FromUrl, { props: { recognise: () => [csv] } })
+    const wrapper = mount(FromUrl, { props: { recognise: () => [csv], sourceTypes: TYPES } })
     await pasteAndRead(wrapper, 'https://example.org/data/levels.csv')
 
     expect(wrapper.find('[data-split]').exists()).toBe(true)
@@ -290,7 +290,7 @@ describe('create from URL, recognised', () => {
     expect(proposal.datasource).toEqual({
       type: 'csv',
       name: 'levels.csv',
-      config: { separators: ';', resourceUrl: 'data/levels.csv' },
+      config: { separators: [';'], resourceUrl: 'data/levels.csv' },
     })
   })
 
@@ -331,7 +331,24 @@ describe('create from URL, recognised', () => {
     expect(wrapper.findAll('[data-choice]').map((each) => each.attributes('data-choice'))).toEqual(['csv', 'rest'])
     await createButton(wrapper).trigger('click')
     const [proposal] = wrapper.emitted('create')![0] as any[]
-    expect(proposal.datasource.config).toEqual({ separators: ';', resourceUrl: 'data/levels.csv' })
+    expect(proposal.datasource.config).toEqual({ separators: [';'], resourceUrl: 'data/levels.csv' })
+  })
+
+  it('does not offer a match that brings no connection where its type reads no path', async () => {
+    answering(200, '{}')
+    const pathless = { ...csv, type: 'wfs', label: 'WFS' }
+    const wrapper = mount(FromUrl, { props: { recognise: () => [pathless], sourceTypes: TYPES } })
+    await pasteAndRead(wrapper, 'https://example.org/data/levels')
+
+    expect(wrapper.findAll('[data-choice]').map((each) => each.attributes('data-choice'))).toEqual(['rest', 'csv'])
+  })
+
+  it('shows why a single match was recognised, also where it is the only choice', async () => {
+    answering(200, 'a;b\n1;2', 'text/csv')
+    const wrapper = mount(FromUrl, { props: { recognise: () => [csv], sourceTypes: [{ type: 'csv', label: 'CSV' }] } })
+    await pasteAndRead(wrapper, 'https://example.org/data/levels.csv')
+
+    expect(wrapper.find('[data-why]').exists()).toBe(true)
   })
 
   it('never makes a type that reads otherwise of a cut address', async () => {
