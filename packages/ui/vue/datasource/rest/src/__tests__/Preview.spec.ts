@@ -13,6 +13,7 @@
 
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import { reactive } from 'vue'
 import { mount, flushPromises } from '@vue/test-utils'
 import { identifier as datasourceRepository } from 'org.eclipse.daanse.board.app.lib.api.datasource'
 
@@ -21,6 +22,7 @@ vi.mock('vue-json-pretty', () => ({
   default: {
     name: 'VueJsonPretty',
     props: ['data', 'height', 'deep', 'virtual', 'selectedValue'],
+    emits: ['update:selectedValue'],
     template: '<div class="tree" :data-height="height" />',
   },
 }))
@@ -220,3 +222,96 @@ describe('while the source has not answered', () => {
   })
 })
 
+
+/*
+ * What the two panes are (#1454). Side by side and unnamed, the whole
+ * answer and the part handed on read as two copies of one thing, and
+ * nothing said that the circles in front of the rows choose between them.
+ */
+describe('what the panes say they are', () => {
+  function previewSelecting(path: string, narrowed: unknown = answer.entries) {
+    return mount(Preview, {
+      props: { dataSource: { type: 'rest', config: { selectedJSONValue: path } } },
+      global: {
+        provide: {
+          [datasourceRepository]: {
+            getDatasourceIdentifiers: () => ({ Store: Symbol.for('store'), Preview: null, Settings: null }),
+            resolveIdentifier: () => () => ({
+              getData: vi.fn(async () => narrowed),
+              getOriginalData: vi.fn(async () => answer),
+              destroy: vi.fn(),
+            }),
+          },
+        },
+      },
+    })
+  }
+
+  it('heads each pane, and says what a click on the left does', async () => {
+    const preview = previewOf()
+    await flushPromises()
+
+    const headings = preview.findAll('h3').map((each) => each.text())
+    expect(headings).toEqual(['Preview.whole', 'Preview.passedOn'])
+    expect(preview.text()).toContain('Preview.chooseHint')
+    for (const pane of preview.findAll('section')) {
+      expect(pane.find(`#${pane.attributes('aria-labelledby')}`).exists()).toBe(true)
+    }
+  })
+
+  it('names the path the widgets are handed', async () => {
+    const preview = previewSelecting('root.entries')
+    await flushPromises()
+
+    expect(preview.find('.preview__path code').text()).toBe('root.entries')
+  })
+
+  it('says the whole answer is handed on where nothing is chosen', async () => {
+    const preview = previewOf()
+    await flushPromises()
+
+    expect(preview.find('.preview__path code').exists()).toBe(false)
+    expect(preview.find('.preview__path').text()).toContain('Preview.selectedWhole')
+  })
+
+  const trees = (preview: ReturnType<typeof mount>) => preview.findAllComponents({ name: 'VueJsonPretty' })
+
+  it.each([
+    ['null', null],
+    ['an empty list', []],
+    ['an empty object', {}],
+  ])('says a chosen path holds nothing where it holds %s, instead of a blank pane', async (_, narrowed) => {
+    const preview = previewSelecting('root.nope', narrowed)
+    await flushPromises()
+
+    expect(trees(preview)).toHaveLength(1)
+    expect(preview.text()).toContain('Preview.selectedNothing')
+  })
+
+  it('does not say so where no path is chosen', async () => {
+    const preview = previewSelecting('', null)
+    await flushPromises()
+
+    expect(preview.text()).not.toContain('Preview.selectedNothing')
+  })
+
+  /*
+   * The click in the left pane, while the preview stands: the path above
+   * the right pane follows it, and the source reads again for the part it
+   * now hands on.
+   */
+  it('follows a selection made in the left pane', async () => {
+    const preview = mount(Preview, {
+      props: { dataSource: reactive({ type: 'rest', config: { selectedJSONValue: '' } }) },
+      global: { provide: { [datasourceRepository]: repository } },
+    })
+    await flushPromises()
+    const reads = store.getData.mock.calls.length
+
+    trees(preview)[0].vm.$emit('update:selectedValue', 'root.entries')
+    await flushPromises()
+
+    expect(preview.find('.preview__path code').text()).toBe('root.entries')
+    expect(store.getData.mock.calls.length).toBeGreaterThan(reads)
+  })
+})

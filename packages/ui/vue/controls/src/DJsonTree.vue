@@ -97,4 +97,91 @@ onBeforeUnmount(() => {
   min-height: 0;
   overflow: hidden;
 }
+
+/*
+ * The tree's own colours are for a white page: a selected or hovered row
+ * on a near-white fill, a white circle in front of each row, and values
+ * in greens and blues picked against white. On the dark ground the light
+ * text on that fill could not be read, and the circles looked like
+ * decoration rather than something to click (#1454). Every colour below
+ * comes from the theme, so both themes are measured ones.
+ */
+.json-tree :deep(.vjs-tree) {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--color-fg);
+}
+
+.json-tree :deep(.vjs-tree-node:hover) {
+  background-color: var(--color-raised);
+}
+
+.json-tree :deep(.vjs-tree-node.is-highlight),
+.json-tree :deep(.vjs-tree-node.is-highlight:hover) {
+  background-color: color-mix(in srgb, var(--color-accent) 22%, transparent);
+  box-shadow: inset 2px 0 0 var(--color-accent);
+  color: var(--color-fg);
+}
+
+.json-tree :deep(.vjs-tree-node-actions) {
+  background-color: var(--color-raised);
+}
+
+/* On a selected row it would sit as a grey patch on the accent tint. */
+.json-tree :deep(.vjs-tree-node.is-highlight .vjs-tree-node-actions) {
+  background-color: transparent;
+}
+
+/* A control, drawn as one: an outlined ring that answers the pointer. */
+.json-tree :deep(.vjs-check-controller-inner) {
+  background-color: var(--color-bg);
+  border: 1px solid var(--color-outline);
+}
+
+.json-tree :deep(.vjs-tree-node:hover .vjs-check-controller-inner),
+.json-tree :deep(.vjs-check-controller:focus-within .vjs-check-controller-inner) {
+  border-color: var(--color-accent);
+}
+
+.json-tree :deep(.vjs-check-controller.is-checked .vjs-check-controller-inner) {
+  background-color: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+.json-tree :deep(.vjs-check-controller-inner.is-radio::after),
+.json-tree :deep(.vjs-check-controller-inner.is-checkbox::after) {
+  border-color: var(--color-onAccent);
+}
+
+.json-tree :deep(.vjs-check-controller-inner.is-radio::after) {
+  background-color: var(--color-onAccent);
+}
+
+.json-tree :deep(.vjs-tree-brackets:hover),
+.json-tree :deep(.vjs-carets:hover),
+.json-tree :deep(.vjs-tree-node-actions-item:hover) {
+  color: var(--color-accent);
+}
+
+.json-tree :deep(.vjs-indent-unit.has-line) {
+  border-left-color: var(--color-divider);
+}
+
+.json-tree :deep(.vjs-comment) {
+  color: var(--color-dim);
+}
+
+.json-tree :deep(.vjs-value-string) {
+  color: var(--color-ok);
+}
+
+.json-tree :deep(.vjs-value-number),
+.json-tree :deep(.vjs-value-boolean) {
+  color: var(--color-kw);
+}
+
+.json-tree :deep(.vjs-value-null),
+.json-tree :deep(.vjs-value-undefined) {
+  color: var(--color-fn);
+}
 </style>

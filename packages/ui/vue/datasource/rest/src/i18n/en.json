@@ -9,7 +9,13 @@
   "Preview": {
     "loading": "Reading …",
     "failed": "Nothing came back from this address. Are the connection and the path right?",
-    "empty": "Something came back, and it was empty. Look in the connection at what the endpoint serves."
+    "empty": "Something came back, and it was empty. Look in the connection at what the endpoint serves.",
+    "chooseHint": "Choose on the left which part the widgets get: click the circle in front of a row.",
+    "whole": "Whole answer",
+    "passedOn": "Passed on from it",
+    "selected": "Selected:",
+    "selectedWhole": "the whole answer",
+    "selectedNothing": "Nothing at this path in the answer, or only an empty value. Choose another part on the left."
   },
   "Type": {
     "name": "REST (JSON)",

@@ -16,6 +16,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import VueJsonPretty from 'vue-json-pretty'
 import DJsonTree from '../DJsonTree.vue'
+import source from '../DJsonTree.vue?raw'
+import { readFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
 
 /*
  * Virtual scrolling draws the rows that fit in the height it is handed and
@@ -80,5 +83,44 @@ describe('DJsonTree', () => {
     const tree = wrapper.findComponent(VueJsonPretty)
     expect(tree.props('selectedValue')).toBe('root.a')
     expect(tree.props('selectableType')).toBe('single')
+  })
+})
+
+/*
+ * The tree brings colours for a white page. On the dark ground a selected
+ * row turned near-white under light text, and the selection circles were
+ * white discs nobody took for controls (#1454). jsdom applies no style
+ * sheet, so what is checked is the sheet itself: each of those states is
+ * drawn here, and from the theme's tokens, not from a colour of its own.
+ */
+describe('the colours the tree is drawn in', () => {
+  const style = source.slice(source.indexOf('<style'))
+
+  it.each([
+    '.vjs-tree-node:hover',
+    '.vjs-tree-node.is-highlight',
+    '.vjs-check-controller-inner',
+    '.vjs-check-controller.is-checked .vjs-check-controller-inner',
+  ])('draws %s itself', (selector) => {
+    expect(style).toContain(`:deep(${selector})`)
+  })
+
+  /* A class the library renames would leave these rules drawing nothing. */
+  const libraryStyles = readFileSync(
+    createRequire(import.meta.url).resolve('vue-json-pretty/lib/styles.css'),
+    'utf8',
+  )
+
+  it.each(['.vjs-tree-node', '.is-highlight', '.vjs-check-controller-inner', '.is-checked', '.vjs-tree-node-actions'])(
+    'targets %s, which the library still draws',
+    (name) => {
+      expect(libraryStyles).toContain(name)
+    },
+  )
+
+  it('takes every colour from the theme', () => {
+    const rules = style.replace(/\/\*[\s\S]*?\*\//g, '')
+    expect(rules).not.toMatch(/#[0-9a-f]{3,8}\b/i)
+    expect(rules).not.toMatch(/rgba?\(/i)
   })
 })

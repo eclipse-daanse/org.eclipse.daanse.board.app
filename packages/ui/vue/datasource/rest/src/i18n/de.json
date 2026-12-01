@@ -9,7 +9,13 @@
   "Preview": {
     "loading": "Wird gelesen …",
     "failed": "Von dieser Adresse kam nichts zurück. Stimmen Verbindung und Pfad?",
-    "empty": "Es kam etwas zurück, aber es war leer. Sieh in den Verbindungen nach, was der Endpunkt liefert."
+    "empty": "Es kam etwas zurück, aber es war leer. Sieh in den Verbindungen nach, was der Endpunkt liefert.",
+    "chooseHint": "Wähle links, welchen Teil die Widgets bekommen: Klick auf den Kreis vor einer Zeile.",
+    "whole": "Ganze Antwort",
+    "passedOn": "Davon weitergegeben",
+    "selected": "Gewählt:",
+    "selectedWhole": "die ganze Antwort",
+    "selectedNothing": "An diesem Pfad steht in der Antwort nichts, oder nur ein leerer Wert. Wähle links einen anderen Teil."
   },
   "Type": {
     "name": "REST (JSON)",

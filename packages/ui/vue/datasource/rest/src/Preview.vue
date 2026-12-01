@@ -131,6 +131,18 @@ const empty = computed(
   () => asked.value && !failed.value && isEmptyAnswer(originalData.value),
 );
 
+/* What the widgets are handed, named - the path the left pane points at. */
+const selectedPath = computed(() => props.dataSource.config?.selectedJSONValue);
+
+/*
+ * A chosen path that hands on nothing - no value there, null, or an empty
+ * list - says so, rather than drawing a blank tree. Without a path the
+ * whole answer is handed on, and that is never "nothing at this path".
+ */
+const nothingSelected = computed(
+  () => !!selectedPath.value && (data.value === null || data.value === undefined || isEmptyAnswer(data.value)),
+);
+
 </script>
 
 <template>
@@ -138,28 +150,106 @@ const empty = computed(
   <p v-else-if="failed" class="preview__note" role="alert">{{ t('Preview.failed') }}</p>
   <p v-else-if="empty" class="preview__note" role="status">{{ t('Preview.empty') }}</p>
 
-  <div
-    v-else-if="tempStore"
-    class="grid grid-cols-2 grid-rows-4 gap-4 overflow-hidden w-full h-full"
-  >
-    <!--
-      Opened two levels deep, and drawn a screenful at a time. A tree
-      that renders every node of every record hands the browser tens of
-      thousands of them before anyone has looked at one.
-    -->
-    <div class="row-span-4 col-span-1 overflow-hidden border border-gray-200 rounded-lg p-4">
-      <DJsonTree :data="originalData" v-model:selectedValue="props.dataSource.config.selectedJSONValue"
-        showSelectController highlightSelectedNode collapsedOnClickBrackets selectableType="single" editable />
-    </div>
-    <div v-if="!data" class="row-span-4 col-span-1 overflow-auto bg-gray-300 border border-gray-200 rounded-lg p-4">
-    </div>
-    <div v-else class="row-span-4 col-span-1 overflow-hidden border border-gray-200 rounded-lg p-4">
-      <DJsonTree :data="data" />
+  <div v-else-if="tempStore" class="preview">
+    <p class="preview__hint">{{ t('Preview.chooseHint') }}</p>
+    <div class="preview__panes">
+      <!--
+        Opened two levels deep, and drawn a screenful at a time. A tree
+        that renders every node of every record hands the browser tens of
+        thousands of them before anyone has looked at one.
+
+        Each pane says what it is (#1454): side by side and unnamed, the
+        whole answer and the part handed on looked like two copies of the
+        same thing.
+      -->
+      <section class="preview__pane" aria-labelledby="rest-preview-whole">
+        <h3 id="rest-preview-whole" class="preview__heading">{{ t('Preview.whole') }}</h3>
+        <div class="preview__tree">
+          <DJsonTree :data="originalData" v-model:selectedValue="props.dataSource.config.selectedJSONValue"
+            showSelectController highlightSelectedNode collapsedOnClickBrackets selectableType="single" editable />
+        </div>
+      </section>
+      <section class="preview__pane" aria-labelledby="rest-preview-passed">
+        <h3 id="rest-preview-passed" class="preview__heading">{{ t('Preview.passedOn') }}</h3>
+        <p class="preview__path">
+          {{ t('Preview.selected') }}
+          <code v-if="selectedPath" class="preview__code">{{ selectedPath }}</code>
+          <span v-else>{{ t('Preview.selectedWhole') }}</span>
+        </p>
+        <p v-if="nothingSelected" class="preview__note">
+          {{ t('Preview.selectedNothing') }}
+        </p>
+        <div v-else class="preview__tree">
+          <DJsonTree :data="data" />
+        </div>
+      </section>
     </div>
   </div>
 </template>
 
 <style scoped>
+.preview {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.preview__hint {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  color: var(--color-dim);
+}
+
+.preview__panes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  flex: 1;
+  min-height: 0;
+}
+
+.preview__pane {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+  padding: 12px;
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-lg);
+  background-color: var(--color-bg);
+}
+
+.preview__heading {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  font-weight: 600;
+  color: var(--color-fg);
+}
+
+.preview__path {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  color: var(--color-dim);
+}
+
+.preview__code {
+  font-family: var(--font-mono);
+  color: var(--color-fg);
+}
+
+.preview__tree {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
 .preview__note {
   margin: 0;
   padding: 12px;
