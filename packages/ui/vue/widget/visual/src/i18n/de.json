@@ -1,6 +1,12 @@
 {
   "Widget": {
-    "name": "Visualisierung"
+    "name": "Visualisierung",
+    "space": "3D-Diagramm",
+    "parts": "Teile eines Ganzen",
+    "flows": "Flüsse",
+    "time": "Zeitdiagramm",
+    "spread": "Veränderung und Streuung",
+    "compare": "Vergleich"
   },
   "Form": {
     "drawGroup": "Was gezeichnet wird",
@@ -17,10 +23,26 @@
     "motionGroup": "Bewegung",
     "autoRotate": "Langsam von selbst drehen",
     "topN": "Balken gleichzeitig",
-    "frameDuration": "Zeit je Schritt (ms)",
+    "frameDuration": "Zeit je Zeitraum (ms)",
     "displayGroup": "Anzeige",
     "showScale": "Werteskala zeigen",
-    "showLabels": "Namen zeigen"
+    "showLabels": "Namen zeigen",
+    "timeline": "Zeit als Zeitleiste abspielen",
+    "autoplay": "Von selbst abspielen",
+    "repeatBy": "Diagramm wiederholen für jedes",
+    "openColumn": "Eröffnung aus der Spalte",
+    "closeColumn": "Schluss aus der Spalte",
+    "lowColumn": "Tiefstwert aus der Spalte",
+    "highColumn": "Höchstwert aus der Spalte",
+    "compareGroup": "Was verglichen wird",
+    "compareBy": "Vergleichen",
+    "sideA": "A",
+    "sideB": "B",
+    "display": "Anzeigen als",
+    "layout": "Anordnung",
+    "diffType": "Differenz",
+    "threshold": "Schwelle",
+    "hideUnchanged": "Unveränderte ausblenden"
   },
   "Options": {
     "kind": {
@@ -36,7 +58,13 @@
       "waterfall": "Wasserfall",
       "chord": "Beziehungen im Kreis (Chord)",
       "boxplot": "Streuung (Boxplot)",
-      "cube": "Würfel"
+      "cube": "Würfel",
+      "candlestick": "Kerzen (Candlestick)",
+      "sankey3d": "Flüsse in Ebenen (3D-Sankey)",
+      "bar": "Balken",
+      "line": "Linien",
+      "area": "Flächen",
+      "pie": "Kreis"
     },
     "palette": {
       "aurora": "Polarlicht",
@@ -44,10 +72,36 @@
       "sunset": "Abendrot",
       "forest": "Wald",
       "mono": "Grautöne"
+    },
+    "repeatBy": {
+      "none": "Nichts - ein Diagramm",
+      "rows": "Element der Zeilen",
+      "columns": "Element der Spalten"
+    },
+    "compareBy": {
+      "time": "Zwei Zeiträume",
+      "rows": "Zwei Elemente der Zeilen",
+      "columns": "Zwei Elemente der Spalten"
+    },
+    "display": {
+      "chart": "Diagramm",
+      "table": "Tabelle"
+    },
+    "layout": {
+      "sideBySide": "Nebeneinander",
+      "sideBySideDiff": "Nebeneinander + Differenz",
+      "diffOnly": "Nur Differenz"
+    },
+    "diffType": {
+      "absolute": "Absolut (B − A)",
+      "percent": "Prozent ((B − A) / |A|)",
+      "both": "Beides"
     }
   },
   "Placeholder": {
-    "column": "erste Zahlenspalte"
+    "column": "erste Zahlenspalte",
+    "sideA": "der erste",
+    "sideB": "der letzte"
   },
   "Problem": {
     "noData": "Noch keine Daten. Geben Sie diesem Widget eine Quelle, die eine Tabelle liefert.",
@@ -56,12 +110,13 @@
     "needsGrid": "Eine Fläche braucht mindestens zwei Zeilen und zwei Zahlenspalten.",
     "needsThreeNumbers": "Punkte im Raum brauchen drei Zahlenspalten.",
     "needsValues": "Keine Zeile hat einen Wert über null, der sich zeichnen ließe.",
-    "needsValues": "Keine Zeile hat einen Wert über null, der sich zeichnen ließe.",
     "needsFlows": "Keine Zeile führt von einem zum anderen. Nehmen Sie zwei Beschriftungsspalten oder Beschriftungen mit Ebenen.",
     "needsDates": "Keine Beschriftung in der Tabelle lässt sich als Tag lesen.",
     "needsSteps": "Ein Strom braucht seine Schichten über mindestens zwei Schritte: mehrere Zahlenspalten oder Beschriftungen, deren letzte Ebene der Schritt ist.",
-    "needsFlows": "Keine Zeile führt von einem zum anderen. Nehmen Sie zwei Beschriftungsspalten oder Beschriftungen mit Ebenen.",
-    "needsThreeAxes": "Ein Würfel braucht drei Achsen: Beschriftungen mit zwei Ebenen und mehrere Zahlenspalten, oder Beschriftungen mit drei Ebenen und eine Wertespalte."
+    "needsThreeAxes": "Ein Würfel braucht drei Achsen: Beschriftungen mit zwei Ebenen und mehrere Zahlenspalten, oder Beschriftungen mit drei Ebenen und eine Wertespalte.",
+    "needsCandles": "Kerzen brauchen mindestens zwei Spalten mit Zahlen: womit ein Zeitraum eröffnet und womit er schließt.",
+    "needsLayers": "Flüsse in Ebenen brauchen Beschriftungen mit mindestens drei Stufen: die Ebene und zwei Stufen, zwischen denen es fließt.",
+    "needsSides": "Nichts zu vergleichen: Die Tabelle braucht zwei Zeiträume oder zwei Elemente der Zeilen oder Spalten."
   },
   "Hint": {
     "turn": "Ziehen zum Drehen, Scrollen zum Zoomen, Doppelklick zurück"
@@ -73,6 +128,22 @@
     "lowerQuartile": "Unteres Quartil",
     "median": "Median",
     "upperQuartile": "Oberes Quartil",
-    "highest": "Größter Wert"
+    "highest": "Größter Wert",
+    "open": "Eröffnung",
+    "close": "Schluss",
+    "low": "Tief",
+    "high": "Hoch"
+  },
+  "Repeat": {
+    "more": "{{count}} weitere nicht gezeigt"
+  },
+  "Compare": {
+    "sideA": "A: der linke Teil",
+    "sideB": "B: der rechte Teil",
+    "swap": "A und B tauschen",
+    "diff": "Differenz (B − A)",
+    "diffPercent": "Differenz (B − A) in %",
+    "a": "A",
+    "b": "B"
   }
 }

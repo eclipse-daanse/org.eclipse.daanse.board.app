@@ -40,7 +40,7 @@ describe('the kind', () => {
     expect(kindOf('bars3d')).toBe('bars3d')
     expect(kindOf('BARS_3D')).toBe('bars3d')
     expect(kindOf(undefined)).toBe('bars3d')
-    expect(kindOf('pie')).toBe('bars3d')
+    expect(kindOf('doughnut')).toBe('bars3d')
   })
 })
 

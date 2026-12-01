@@ -23,7 +23,7 @@
  */
 
 import type { DatasourceRepository, IDataRetrieveable } from 'org.eclipse.daanse.board.app.lib.api.datasource'
-import { numericValue, type SliceMatrix } from 'org.eclipse.daanse.board.app.lib.datasource.xmla'
+import { numericValue, type CellsetMember, type CellsetPosition, type SliceMatrix } from 'org.eclipse.daanse.board.app.lib.datasource.xmla'
 
 /** The service the datasource type resolves its store through. */
 export const ANSWER_SOURCE = 'WorkbenchAnswerSource'
@@ -36,7 +36,25 @@ export interface AnswerTable {
   headers: string[]
   rows: unknown[][]
   items: Record<string, unknown>[]
+  /**
+   * The members behind each row and column, by its caption, as an XMLA
+   * source hands them on: a chart reads the levels of a row from them, and
+   * which member is time.
+   */
+  rowProperties: Record<string, AnswerMember[]>
+  columnProperties: Record<string, AnswerMember[]>
+  /** The levels of the cube that run through time; a chart plays them as periods. */
+  timeLevels: string[]
 }
+
+/** A member as an XMLA source names it in a table. */
+export interface AnswerMember {
+  Caption: string
+  UName: string
+  LName: string
+}
+
+const memberOf = (member: CellsetMember): AnswerMember => ({ Caption: member.caption, UName: member.uniqueName, LName: member.levelName })
 
 /** Captions made unique: the composer keys rows and series by them. */
 function unique(labels: string[]): string[] {
@@ -50,9 +68,10 @@ function unique(labels: string[]): string[] {
 
 /**
  * The slice on screen as the composer's table. `valueLabel` names the one
- * series of an answer that has no rows.
+ * series of an answer that has no rows; `timeLevels`, from the cube's
+ * metadata, which of its levels are time.
  */
-export function answerTable(matrix: SliceMatrix, valueLabel: string): AnswerTable {
+export function answerTable(matrix: SliceMatrix, valueLabel: string, timeLevels: string[] = []): AnswerTable {
   const byRows = matrix.rows.length > 0
   const labels = unique(byRows ? matrix.rows.map(r => r.label) : matrix.columns.map(c => c.label))
   const series = byRows ? unique(matrix.columns.map(c => c.label)) : [valueLabel]
@@ -67,7 +86,16 @@ export function answerTable(matrix: SliceMatrix, valueLabel: string): AnswerTabl
     return item
   })
   const headers = [LABEL_COLUMN, ...series]
-  return { headers, items, rows: items.map(item => headers.map(h => item[h])) }
+  const properties = (captions: string[], positions: CellsetPosition[]) =>
+    Object.fromEntries(captions.map((caption, at) => [caption, (positions[at]?.members ?? []).map(memberOf)]))
+  return {
+    headers,
+    items,
+    rows: items.map(item => headers.map(h => item[h])),
+    rowProperties: properties(labels, byRows ? matrix.rows : matrix.columns),
+    columnProperties: byRows ? properties(series, matrix.columns) : {},
+    timeLevels,
+  }
 }
 
 /** Hands out its table; there is nothing to ask and nothing to poll. */
