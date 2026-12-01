@@ -361,23 +361,60 @@ export interface AxisMetadata {
  */
 export function isTimeAxis(positions: CellsetPosition[], metadata: AxisMetadata): boolean {
   if (!positions.length) return false
-  const levels = new Map((metadata.levels ?? []).map(l => [l.LEVEL_UNIQUE_NAME, l]))
+  const time = new Set(timeLevels(metadata))
+  return positions.every(position =>
+    position.members.length > 0 && position.members.every(member => time.has(member.levelName)),
+  )
+}
+
+/**
+ * The unique names of the levels that run through time: a level whose type
+ * says so, or any level of a dimension whose type does. What a table hands
+ * on, so that a chart can tell a year from a product without guessing from
+ * captions.
+ */
+export function timeLevels(metadata: AxisMetadata): string[] {
   const timeDimensions = new Set(
     (metadata.dimensions ?? [])
       .filter(d => Number(d.DIMENSION_TYPE) === MD_DIMTYPE_TIME)
       .map(d => d.DIMENSION_UNIQUE_NAME),
   )
-  return positions.every(position =>
-    position.members.length > 0 &&
-    position.members.every(member => {
-      const level = levels.get(member.levelName)
-      if (!level) return false
-      return (
+  return (metadata.levels ?? [])
+    .filter(
+      level =>
         (Number(level.LEVEL_TYPE) & MDLEVEL_TYPE_TIME) !== 0 ||
-        (level.DIMENSION_UNIQUE_NAME !== undefined && timeDimensions.has(level.DIMENSION_UNIQUE_NAME))
-      )
-    }),
-  )
+        (level.DIMENSION_UNIQUE_NAME !== undefined && timeDimensions.has(level.DIMENSION_UNIQUE_NAME)),
+    )
+    .map(level => level.LEVEL_UNIQUE_NAME)
+}
+
+/** The hierarchies on axes 0 and 1 of an answer: what a table of it is made of. */
+export function tableHierarchiesOf(cellset: Cellset): string[] {
+  return [...new Set(cellset.axes.slice(0, 2).flatMap(a => a.positions.flatMap(p => p.members.map(m => m.hierarchy))))]
+}
+
+/**
+ * The levels of an answer's table that run through time, for a chart that
+ * plays them as frames. `load` fetches the levels and dimensions of the
+ * hierarchies on its axes - for hand-written MDX those are known only from
+ * the answer. Without metadata there are none, and a chart draws as it
+ * always did.
+ */
+export async function answerTimeLevels(
+  mdxResponse: unknown,
+  load: (hierarchies: string[]) => Promise<AxisMetadata>,
+): Promise<string[]> {
+  const cellset = parseCellset(mdxResponse)
+  if (!cellset) return []
+  const hierarchies = tableHierarchiesOf(cellset).filter(h => h !== '[Measures]')
+  if (!hierarchies.length) return []
+  const present = new Set(cellset.axes.slice(0, 2).flatMap(a => a.positions.flatMap(p => p.members.map(m => m.levelName))))
+  try {
+    return timeLevels(await load(hierarchies)).filter(level => present.has(level))
+  } catch (error) {
+    console.warn('The levels of the answer could not be read; it is drawn without time', error)
+    return []
+  }
 }
 
 /* ----------------------------------------------------------- slice value */

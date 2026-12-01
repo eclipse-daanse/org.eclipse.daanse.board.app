@@ -23,6 +23,8 @@ import type { EClass, EObject } from '@emfts/core';
 import { VisualwidgetsPackage } from './VisualwidgetsPackage.js';
 import { VisualSettings } from './VisualSettings.js';
 import { VisualSettingsImpl } from './VisualSettingsImpl.js';
+import { VisualCompareSettings } from './VisualCompareSettings.js';
+import { VisualCompareSettingsImpl } from './VisualCompareSettingsImpl.js';
 
 /**
  * Factory for creating Visualwidgets model objects
@@ -52,12 +54,21 @@ export class VisualwidgetsFactory extends BasicEFactory {
   }
 
   /**
+   * Create a new VisualCompareSettings instance
+   */
+  createVisualCompareSettings(): VisualCompareSettings {
+    return new VisualCompareSettingsImpl();
+  }
+
+  /**
    * Create an instance of the given class
    */
   override create(eClass: EClass): EObject {
     switch (eClass.getName()) {
       case 'VisualSettings':
         return this.createVisualSettings();
+      case 'VisualCompareSettings':
+        return this.createVisualCompareSettings();
       default:
         throw new Error(`Unknown class: ${eClass.getName()}`);
     }
