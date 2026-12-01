@@ -34,8 +34,9 @@ import {
   useWorkspaceOrigin,
 } from '../../composables/useWorkspaceFile'
 import { summarizePage, type PageSummary } from '../../composables/pageSummary'
-import { useUnsavedChanges } from '../../composables/unsavedChanges'
+import { useUnsavedChanges, useUnsavedState } from '../../composables/unsavedChanges'
 import { useLastOpenedState } from '../../composables/useLastOpenedState'
+import { placeTypeOf as typeOf, usePlaceLabel } from '../../composables/placeLabel'
 import {
   identifier as WORKSPACE,
   type Workspace,
@@ -46,6 +47,7 @@ import {
   type RepositoryRegistryI,
   type Entity,
   identifier as RepoManagerId,
+  entryNameOf,
 } from 'org.eclipse.daanse.board.app.lib.api.persistence'
 import {
   chooseDirectory,
@@ -70,6 +72,7 @@ const workspace = inject<Workspace>(WORKSPACE)!
 const repoManager = inject<RepositoryRegistryI>(RepoManagerId)
 const { save, load, storeAs } = useWorkspaceFile()
 const { t } = useTranslation('shell')
+const { labelOf, defaultLabelOf, hintOf, rename } = usePlaceLabel(t)
 
 const places = ref<Repository[]>([])
 const entriesByPlace = ref<Record<string, Entity[]>>({})
@@ -94,8 +97,21 @@ function reason(error: unknown): string {
   return (error as Error)?.message ?? String(error)
 }
 
+/* What the entry is called: its name, or the name its uri carries - decoded, never "Wetter%20Jena" (#1450). */
 function label(entry: Entity): string {
-  return entry.name ?? String(entry.uri).split('/').pop() ?? String(entry.uri)
+  return entry.name ?? entryNameOf(new URL(String(entry.uri)))
+}
+
+/**
+ * The name a download is saved under: the entry's own, without its folder,
+ * and without the characters a file system refuses (#1450).
+ */
+function fileNameFor(entry: Entity): string {
+  /* A git place names its entries with the extension; it is not added twice. */
+  const last = (label(entry).split('/').pop() ?? '').replace(/\.json$/i, '')
+  // eslint-disable-next-line no-control-regex
+  const safe = last.replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').trim()
+  return `${safe || t('Boards.open.fallbackName')}.json`
 }
 
 function key(place: Repository): string {
@@ -106,12 +122,6 @@ function key(place: Repository): string {
  * The repository keeps one file per entry and insists on the .json suffix, so
  * the name has to go into the path rather than be appended to the uri.
  */
-/** The type is a static on the implementation class, so it is read off the prototype. */
-function typeOf(place: Repository | undefined): string {
-  const ctor = place ? (Object.getPrototypeOf(place)?.constructor as { type?: string }) : undefined
-  return ctor && 'type' in ctor ? String(ctor.type) : ''
-}
-
 function isWritable(place: Repository | undefined): boolean {
   return typeof (place as WritableRepository)?.create === 'function'
 }
@@ -128,20 +138,7 @@ function viewFor(place: Repository | undefined) {
 
 const placeView = computed(() => viewFor(selectedPlace.value))
 
-/*
- * What kind of place it is, in words. A kind not named here is shown by
- * its type, which is better than nothing and tells a developer what to add.
- *
- * i18n-keys: shell:Storage.kind.*
- */
-const KIND: Record<string, string> = {
-  gitRepositories: 'Storage.kind.git',
-  localRepositories: 'Storage.kind.local',
-  fileSystemRepositories: 'Storage.kind.folder',
-  restRepositories: 'Storage.kind.rest',
-}
-
-/* And as a sign in the list of places. */
+/* What kind of place it is, as a sign in the list of places. */
 const ICON: Record<string, string> = {
   gitRepositories: 'commit',
   localRepositories: 'web',
@@ -153,10 +150,29 @@ function iconOf(place: Repository | undefined): string {
   return ICON[typeOf(place)] ?? 'inventory_2'
 }
 
-function kindOf(place: Repository | undefined): string {
-  const type = typeOf(place)
-  return KIND[type] ? t(KIND[type]) : type
+/*
+ * Naming the selected place (#1452). Its label is the person's to choose,
+ * in this browser; emptying the field gives the place its default back.
+ */
+const renaming = ref(false)
+const newLabel = ref('')
+
+function startRename() {
+  if (!selectedPlace.value) return
+  newLabel.value = labelOf(selectedPlace.value)
+  renaming.value = true
 }
+
+function applyRename() {
+  if (selectedPlace.value && renaming.value) rename(selectedPlace.value, newLabel.value)
+  renaming.value = false
+}
+
+function cancelRename() {
+  renaming.value = false
+}
+
+watch(selectedPlace, cancelRename)
 
 /* ---------------------------------------------------------------- places */
 
@@ -421,7 +437,25 @@ const pending = computed(() => {
 
 /* --------------------------------------------------------------- actions */
 
+/*
+ * Loading replaces the open board. With work in it that is stored nowhere,
+ * that is asked first, on the screen, instead of happening (#1468).
+ */
+const unsaved = useUnsavedState()
+const confirmingLoad = ref(false)
+watch(selectedEntry, () => (confirmingLoad.value = false))
+
+function askToOpen(entry: Entity) {
+  /* Also the entry the board came from: loading it drops the work done since. */
+  if (unsaved.value) {
+    confirmingLoad.value = true
+    return
+  }
+  void open(entry)
+}
+
 async function open(entry: Entity) {
+  confirmingLoad.value = false
   failure.value = ''
   try {
     const stored = await selectedPlace.value?.getEntityByUri(entry.uri as unknown as URL)
@@ -430,7 +464,7 @@ async function open(entry: Entity) {
     remember(entry, label(entry))
     /* So a reload finds this board again; see useLastOpenedState. */
     const boardId = workspace.board?.id as string | undefined
-    if (boardId) rememberOpened({ boardId, name: label(entry), data, origin: origin.value })
+    if (boardId) rememberOpened({ boardId, name: label(entry), data, origin: origin.value, unsaved: false })
     emit('restored', ids)
   } catch (error) {
     failure.value = t('Storage.failure.load', { reason: reason(error) })
@@ -490,7 +524,7 @@ function download(entry: Entity) {
   const url = URL.createObjectURL(new Blob([payload], { type: 'application/json' }))
   const anchor = document.createElement('a')
   anchor.href = url
-  anchor.download = `${label(entry)}.json`
+  anchor.download = fileNameFor(entry)
   anchor.click()
   URL.revokeObjectURL(url)
 }
@@ -518,8 +552,8 @@ watch(() => repoManager, loadPlaces)
         >
           <DIcon class="place__icon" :name="iconOf(place)" size="sm" />
           <span class="place__text">
-            <span class="place__name">{{ place.name }}</span>
-            <span class="place__kind">{{ kindOf(place) }}</span>
+            <span class="place__name">{{ labelOf(place) }}</span>
+            <span class="place__kind">{{ hintOf(place) }}</span>
           </span>
           <span v-if="entriesByPlace[key(place)]" class="place__count">
             {{ entriesByPlace[key(place)]!.length }}
@@ -549,8 +583,8 @@ watch(() => repoManager, loadPlaces)
         <template v-if="selectedEntry">
           <header class="head">
             <div class="head__what">
-              <DButton class="head__back" intent="quiet" size="sm" :title="t('Storage.backTo', { place: selectedPlace?.name })" @click="backToPlace">
-                <DIcon name="arrow_back" size="sm" />{{ selectedPlace?.name }}
+              <DButton class="head__back" intent="quiet" size="sm" :title="t('Storage.backTo', { place: labelOf(selectedPlace) })" @click="backToPlace">
+                <DIcon name="arrow_back" size="sm" />{{ labelOf(selectedPlace) }}
               </DButton>
               <h1 class="head__name">
                 {{ label(selectedEntry) }}
@@ -558,7 +592,7 @@ watch(() => repoManager, loadPlaces)
               </h1>
             </div>
             <div class="actions" role="group" :aria-label="label(selectedEntry)">
-              <DButton intent="primary" size="sm" :disabled="!isRead(selectedEntry)" @click="open(selectedEntry)">
+              <DButton intent="primary" size="sm" :disabled="!isRead(selectedEntry)" @click="askToOpen(selectedEntry)">
                 <DIcon name="open_in_browser" size="sm" />{{ t('Storage.load') }}
               </DButton>
               <DButton
@@ -580,6 +614,14 @@ watch(() => repoManager, loadPlaces)
               </DButton>
             </div>
           </header>
+
+          <div v-if="confirmingLoad" class="confirm" role="alert">
+            <span>{{ t('Storage.unsavedLoad.text') }}</span>
+            <div class="confirm__actions">
+              <DButton size="sm" intent="danger" @click="open(selectedEntry)">{{ t('Storage.unsavedLoad.load') }}</DButton>
+              <DButton size="sm" @click="confirmingLoad = false">{{ t('common:Action.cancel') }}</DButton>
+            </div>
+          </div>
 
           <!-- Read on selection; until then a sketch of what is coming -->
           <template v-if="reading && !isRead(selectedEntry)">
@@ -643,10 +685,33 @@ watch(() => repoManager, loadPlaces)
         <template v-else-if="selectedPlace">
           <header class="head head--place">
             <div class="head__what">
-              <h1 class="head__name">{{ selectedPlace.name }}</h1>
+              <form v-if="renaming" class="head__rename" @submit.prevent="applyRename">
+                <DInput
+                  v-model="newLabel"
+                  size="sm"
+                  :label="t('Storage.rename.field')"
+                  :hint="t('Storage.rename.hint', { default: defaultLabelOf(selectedPlace) })"
+                  @keydown.esc.prevent="cancelRename"
+                />
+                <DButton type="submit" intent="primary" size="sm">{{ t('Storage.rename.done') }}</DButton>
+                <DButton size="sm" @click="cancelRename">{{ t('common:Action.cancel') }}</DButton>
+              </form>
+              <div v-else class="head__title">
+                <h1 class="head__name">{{ labelOf(selectedPlace) }}</h1>
+                <DButton
+                  class="head__renameButton"
+                  intent="quiet"
+                  size="sm"
+                  :title="t('Storage.rename.action')"
+                  :aria-label="t('Storage.rename.action')"
+                  @click="startRename"
+                >
+                  <DIcon name="edit" size="sm" />
+                </DButton>
+              </div>
               <p class="head__desc">
                 <DIcon :name="iconOf(selectedPlace)" size="xs" />
-                {{ kindOf(selectedPlace) }}
+                {{ hintOf(selectedPlace) }}
                 <template v-if="!busy">
                   · {{ t('Storage.entries', { count: (entriesByPlace[key(selectedPlace)] ?? []).length }) }}
                 </template>
@@ -937,6 +1002,19 @@ watch(() => repoManager, loadPlaces)
 
 .head__back {
   margin-left: -8px;
+}
+
+.head__title {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.head__rename {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
 }
 
 .head__name {
@@ -1300,6 +1378,27 @@ watch(() => repoManager, loadPlaces)
 }
 
 /* ---------------------------------------------------------------- failure */
+
+.confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  color: var(--color-fg);
+  background-color: color-mix(in srgb, var(--color-warn) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-warn) 40%, transparent);
+  border-radius: var(--radius-sm);
+}
+
+.confirm__actions {
+  display: flex;
+  gap: 8px;
+}
 
 .failure {
   display: flex;

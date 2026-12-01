@@ -1,16 +1,10 @@
 {
   "Settings": {
     "connection": "Verbindung",
-    "polling": "Regelmäßig neu laden",
-    "interval": "Abstand",
-    "path": "Pfad",
-    "pathHint": "Relativ zur Adresse der Verbindung.",
     "unreachable": "Nicht erreichbar"
   },
   "Csv": {
     "separator": "Trennzeichen",
-    "skipTop": "Zeilen oben überspringen",
-    "skipBottom": "Zeilen unten überspringen",
     "separators": {
       "comma": "Komma (,)",
       "semicolon": "Semikolon (;)",
@@ -22,14 +16,14 @@
   "Fields": {
     "resourceUrl": "Pfad",
     "pollingEnabled": "Regelmäßig neu laden",
-    "pollingInterval": "Abstand (ms)",
+    "pollingInterval": "Abstand",
     "skipRowsFromStart": "Zeilen oben überspringen",
     "skipRowsFromEnd": "Zeilen unten überspringen"
   },
   "Hints": {
     "resourceUrl": "Die Datei, die gelesen wird, relativ zur Adresse der Verbindung.",
     "pollingEnabled": "Ob diese Quelle von selbst neu liest.",
-    "pollingInterval": "Wie oft sie neu liest, in Millisekunden.",
+    "pollingInterval": "Wie oft sie neu liest.",
     "skipRowsFromStart": "Wie viele Zeilen oben keine Daten sind – ein Titel, eine Legende, eine zweite Kopfzeile.",
     "skipRowsFromEnd": "Wie viele Zeilen unten keine Daten sind – eine Summenzeile, eine Fußnote."
   },
@@ -37,5 +31,13 @@
     "failed": "Von dieser Adresse kam nichts zurück. Stimmen Verbindung und Pfad?",
     "empty": "Es kam etwas zurück, aber keine Zeilen. Vielleicht ist es kein CSV — sieh in den Verbindungen nach, was der Endpunkt liefert.",
     "loading": "Wird gelesen …"
+  },
+  "Type": {
+    "name": "CSV-Datei",
+    "summary": "Liest eine CSV-Datei von einem Pfad unter der Verbindung und liefert sie als Tabelle."
+  },
+  "Recognised": {
+    "contentType": "CSV: Der Server sendet {{type}}.",
+    "extension": "CSV: Die Adresse endet auf .csv, und die Antwort ist Text."
   }
 }

@@ -29,7 +29,11 @@
       "tileSize": "The edge of a tile in degrees of latitude (longitude in proportion); one request per tile.",
       "minZoom": "Further out nothing is read; the view would have too many tiles.",
       "maxViewportFeatures": "At most this many features in the view, those of the tiles near the middle first; 0: no limit."
-    }
+    },
+    "typeName": "The feature type as the service names it, e.g. baumbestand:strassenbaeume.",
+    "version": "The WFS version asked for: 2.0.0 or 1.1.0.",
+    "srsName": "The coordinate system of the answer. The map needs EPSG:4326.",
+    "pointTolerance": "How far around the middle of a tile a feature is found, in pixels. At least 72."
   },
   "Settings": {
     "reload": "Read the feature types again",
@@ -51,5 +55,12 @@
   "Preview": {
     "count": "{{count}} features",
     "failed": "The service answered with an error: {{message}}"
+  },
+  "Type": {
+    "name": "WFS (geodata)",
+    "summary": "Reads geo features from a WFS service and answers them for map and table."
+  },
+  "SettingsHelp": {
+    "columnTypes": "Type and unit of the properties. In the WFS mode the service gives them; with GetFeatureInfo you enter them here."
   }
 }

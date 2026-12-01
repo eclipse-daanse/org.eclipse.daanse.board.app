@@ -15,17 +15,23 @@ Contributors:
  * The fields of a configuration, as its model declares them.
  *
  * What a field is called and what it is for comes from the type's language
- * pack first - `<namespace>:Fields.<feature>` and `<namespace>:Hints.<feature>`.
- * The model's own words, its feature name made readable and its GenModel
- * `documentation`, are the fallback: a type nobody has translated still
- * explains itself, in the English the models are written in.
+ * pack first - `<namespace>:Fields.<feature>` and `<namespace>:Hints.<feature>`,
+ * a hint also as `Hints.<Class>.<feature>`, the key a generated settings
+ * form looks up for the same field. A field every source inherits - whether
+ * it re-reads, and how often - is named once, in the common pack
+ * (`common:Fields.*`, `common:Hints.*`), so no type has to repeat it. The
+ * model's own words, its feature name made readable and its GenModel
+ * `documentation`, are the last fallback: a type nobody has translated
+ * still explains itself, in the English the models are written in (#1448).
+ *
+ * i18n-keys: common:Fields.*, i18n-keys: common:Hints.*
  *
  * Fields the dialog asks for itself are left out: name, type and uid are
  * the connection's identity, not part of its configuration.
  */
 import { computed } from 'vue'
 import type { ClassDoc, FeatureDoc } from 'org.eclipse.daanse.board.app.ui.vue.composables'
-import { DField, DInput, DSelect, DSwitch } from 'org.eclipse.daanse.board.app.ui.vue.controls'
+import { DDurationInput, DField, DInput, DSelect, DSwitch } from 'org.eclipse.daanse.board.app.ui.vue.controls'
 import { formFields, useTranslation } from 'org.eclipse.daanse.board.app.ui.vue.composables'
 
 export interface Choice {
@@ -56,16 +62,19 @@ const { t } = useTranslation('shell')
 
 const fields = computed<FeatureDoc[]>(() => formFields(props.doc, props.omit))
 
-/** A text of the type's pack, or nothing when the pack does not hold it. */
-function fromPack(key: string): string | undefined {
-  if (!props.namespace) return undefined
-  const full = `${props.namespace}:${key}`
+/** A text of a pack, or nothing when the pack does not hold it. */
+function fromPack(namespace: string | undefined, key: string): string | undefined {
+  if (!namespace) return undefined
+  const full = `${namespace}:${key}`
   const text = t(full, { defaultValue: '' })
-  return text && text !== full ? text : undefined
+  return text && text !== full && text !== key ? text : undefined
 }
 
+/* The type's own pack first, then the words every type shares. */
+const fromPacks = (key: string) => fromPack(props.namespace, key) ?? fromPack('common', key)
+
 function label(feature: FeatureDoc): string {
-  const named = fromPack(`Fields.${feature.name}`)
+  const named = fromPacks(`Fields.${feature.name}`)
   if (named) return named
   /* resourceUrl -> Resource Url: the model's name, made readable. */
   const spaced = feature.name.replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/_/g, ' ')
@@ -73,13 +82,26 @@ function label(feature: FeatureDoc): string {
 }
 
 function hint(feature: FeatureDoc): string | undefined {
-  return fromPack(`Hints.${feature.name}`) ?? feature.documentation
+  const owner = props.doc?.name
+  return (
+    (owner ? fromPack(props.namespace, `Hints.${owner}.${feature.name}`) : undefined) ??
+    fromPacks(`Hints.${feature.name}`) ??
+    feature.documentation
+  )
 }
 
 function choicesOf(feature: FeatureDoc): Choice[] | undefined {
   const offered = props.choices[feature.name]
   return offered?.length ? offered : undefined
 }
+
+/*
+ * A source's re-read interval is kept in milliseconds - every type's model
+ * says so - and was asked for that way: "900000" for a quarter of an hour
+ * (#1456). It is asked for with a unit instead, and still stored in ms.
+ */
+const isDuration = (feature: FeatureDoc) =>
+  feature.type === 'number' && feature.name === 'pollingInterval'
 
 function asNumber(feature: FeatureDoc, value: string | number) {
   props.config[feature.name] = value === '' ? undefined : Number(value)
@@ -121,6 +143,16 @@ function asNumber(feature: FeatureDoc, value: string | number) {
         :placeholder="t('ModelFields.pick')"
         stacked
         @update:model-value="config[feature.name] = $event"
+      />
+      <DDurationInput
+        v-else-if="isDuration(feature)"
+        :model-value="config[feature.name] as number | undefined"
+        :label="label(feature)"
+        :hint="hint(feature)"
+        :required="!feature.optional"
+        :min="1000"
+        stacked
+        @update:model-value="config[feature.name] = $event ?? undefined"
       />
       <DInput
         v-else-if="feature.type === 'number'"

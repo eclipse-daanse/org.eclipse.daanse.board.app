@@ -13,7 +13,7 @@
 
 // @vitest-environment jsdom
 
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import {
   identifier as WORKSPACE,
@@ -29,6 +29,8 @@ import {
 import BoardsHome from '../BoardsHome.vue'
 import NewBoardDialog from '../NewBoardDialog.vue'
 import { useWorkspaceOrigin } from '../../../composables/useWorkspaceFile'
+import { startTracking, stopTracking, useUnsavedChanges } from '../../../composables/unsavedChanges'
+import { useStorageDialog } from '../../../composables/useStorageDialog'
 import en from '../../../i18n/en.json'
 
 const push = vi.fn()
@@ -104,11 +106,17 @@ function setUp({
 
   /* One place that can be written to, unless the case is a build with none. */
   const written: Array<Record<string, unknown>> = []
+  const updated: Array<Record<string, unknown>> = []
   const place = {
     uri: 'file:///states',
     name: 'Browser',
     create: async (entry: Record<string, unknown>) => {
       written.push(entry)
+    },
+    /* The state the open board came from, for saving it in place. */
+    getEntityByUri: async (uri: URL) => ({ name: 'Sparky', uri, data: '{}' }),
+    update: async (entry: Record<string, unknown>) => {
+      updated.push(entry)
     },
   } as unknown as Repository
 
@@ -148,7 +156,7 @@ function setUp({
     },
     attachTo: document.body,
   })
-  return { wrapper, workspace, written, registered }
+  return { wrapper, workspace, written, updated, registered }
 }
 
 /** The dialog teleports to the body, so it is read from there. */
@@ -238,7 +246,7 @@ describe('making a board', () => {
   })
 
   it('names the board and writes it where it was told', async () => {
-    const { wrapper, workspace, written, registered } = setUp({ board: false })
+    const { wrapper, workspace, written } = setUp({ board: false })
     await flushPromises()
 
     useWorkspaceOrigin().value = undefined
@@ -252,7 +260,6 @@ describe('making a board', () => {
     } as unknown as Repository)
     await flushPromises()
 
-    expect(registered).toHaveLength(1)
     expect(workspace.board!.name).toBe('Caradog')
     expect(written).toHaveLength(1)
     expect(String(written[0].uri)).toBe('file:///Caradog.json')
@@ -263,16 +270,232 @@ describe('making a board', () => {
 
   /* A board that cannot be kept anywhere is still a board. */
   it('makes the board even where nothing can be written to', async () => {
-    const { wrapper, workspace, written, registered } = setUp({ board: false, places: false })
+    const { wrapper, workspace, written } = setUp({ board: false, places: false })
     await flushPromises()
 
     useWorkspaceOrigin().value = undefined
     wrapper.findComponent(NewBoardDialog).vm.$emit('create', 'Caradog', undefined)
     await flushPromises()
 
-    expect(registered).toHaveLength(1)
     expect(workspace.board!.name).toBe('Caradog')
     expect(written).toHaveLength(0)
     expect(useWorkspaceOrigin().value).toBeUndefined()
+  })
+
+  /*
+   * A new board opened on an empty page in edit mode, with a palette of
+   * widgets and nothing for them to read (#1455). It is made without a
+   * page now, and opens on its overview, which says what to do first.
+   */
+  it('makes the board without a page and opens it on its overview', async () => {
+    const { wrapper, workspace, registered } = setUp({ board: false })
+    await flushPromises()
+    push.mockClear()
+
+    wrapper.findComponent(NewBoardDialog).vm.$emit('create', 'Caradog', undefined)
+    await flushPromises()
+
+    const board = workspace.board!
+    expect(board.id).toBeTruthy()
+    expect(board.pages.size()).toBe(0)
+    expect(registered).toHaveLength(0)
+    expect(push).toHaveBeenCalledWith(`/board/${board.id}`)
+  })
+})
+
+/*
+ * A new board while one is open (#1435). Nothing offered one: the start
+ * page showed "Board anlegen" only where no board was open.
+ */
+describe('a new board while one is open', () => {
+  afterEach(() => {
+    stopTracking()
+    useStorageDialog().hide()
+    useWorkspaceOrigin().value = undefined
+  })
+
+  /* Read off the component: dialogs of earlier cases stay in the body. */
+  const naming = (wrapper: ReturnType<typeof setUp>['wrapper']) =>
+    wrapper.findComponent(NewBoardDialog).props('open') as boolean
+  const newBoard = (wrapper: ReturnType<typeof setUp>['wrapper']) =>
+    wrapper.findAll('button').find((each) => each.text() === en.Boards.new.action)
+  const inConfirm = (wrapper: ReturnType<typeof setUp>['wrapper'], label: string) =>
+    wrapper.findAll('.confirm button').find((each) => each.text() === label)
+
+  /* Open, tracked, and changed since it was last stored. */
+  function withUnsavedWork(workspace: WorkspaceImpl) {
+    startTracking(workspace)
+    workspace.board!.name = 'Sparky, changed'
+    expect(useUnsavedChanges()!.dirty).toBe(true)
+  }
+
+  it('is offered beside the open board', async () => {
+    const { wrapper } = setUp({ connections: 1 })
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('Sparky')
+    expect(newBoard(wrapper)).toBeDefined()
+  })
+
+  it('asks for the name straight away when everything is stored', async () => {
+    const { wrapper, workspace } = setUp({ connections: 1 })
+    startTracking(workspace)
+    await flushPromises()
+
+    await newBoard(wrapper)!.trigger('click')
+    await flushPromises()
+
+    expect(wrapper.find('.confirm').exists()).toBe(false)
+    expect(naming(wrapper)).toBe(true)
+  })
+
+  it('asks first when the open board has unsaved work - store, discard, or not at all', async () => {
+    const { wrapper, workspace } = setUp({ connections: 1 })
+    withUnsavedWork(workspace)
+    await flushPromises()
+
+    await newBoard(wrapper)!.trigger('click')
+
+    const labels = wrapper.findAll('.confirm button').map((each) => each.text())
+    expect(labels).toEqual(['common:Action.save', en.Boards.new.discard, 'common:Action.cancel'])
+    /* Asked, and nothing named or replaced yet. */
+    expect(naming(wrapper)).toBe(false)
+    expect(workspace.board!.id).toBe('b1')
+  })
+
+  it('keeps everything as it was when cancelled', async () => {
+    const { wrapper, workspace } = setUp({ connections: 1 })
+    withUnsavedWork(workspace)
+    await flushPromises()
+
+    await newBoard(wrapper)!.trigger('click')
+    await inConfirm(wrapper, 'common:Action.cancel')!.trigger('click')
+
+    expect(wrapper.find('.confirm').exists()).toBe(false)
+    expect(naming(wrapper)).toBe(false)
+    expect(workspace.board!.id).toBe('b1')
+    expect(workspace.connections.size()).toBe(1)
+  })
+
+  /*
+   * A workspace holds one board, and what lies beside it - connections,
+   * sources, variables - is that board's. The new board starts from an
+   * empty state, not with the old one's connections under a new name.
+   */
+  it('replaces the open board with an empty one once the work is discarded', async () => {
+    const { wrapper, workspace } = setUp({ connections: 2, datasources: 1 })
+    withUnsavedWork(workspace)
+    useWorkspaceOrigin().value = {
+      placeUri: 'file:///states',
+      entryUri: 'file:///Sparky.json',
+      name: 'Sparky',
+    }
+    await flushPromises()
+    push.mockClear()
+
+    await newBoard(wrapper)!.trigger('click')
+    await inConfirm(wrapper, en.Boards.new.discard)!.trigger('click')
+    await flushPromises()
+    expect(naming(wrapper)).toBe(true)
+
+    wrapper.findComponent(NewBoardDialog).vm.$emit('create', 'Caradog', undefined)
+    await flushPromises()
+
+    const board = workspace.board!
+    expect(board.id).not.toBe('b1')
+    expect(board.name).toBe('Caradog')
+    expect(board.pages.size()).toBe(0)
+    expect(workspace.connections.size()).toBe(0)
+    expect(workspace.datasources.size()).toBe(0)
+    /* The old board's place is not the new one's. */
+    expect(useWorkspaceOrigin().value).toBeUndefined()
+    expect(push).toHaveBeenCalledWith(`/board/${board.id}`)
+  })
+
+  /* The start page is about the board that is open now. */
+  it('shows the new board on the start page once it has replaced the old one', async () => {
+    const { wrapper, workspace } = setUp({ connections: 1 })
+    startTracking(workspace)
+    await flushPromises()
+
+    await newBoard(wrapper)!.trigger('click')
+    wrapper.findComponent(NewBoardDialog).vm.$emit('create', 'Caradog', undefined)
+    await flushPromises()
+
+    expect(wrapper.find('.single__name').text()).toBe('Caradog')
+    expect(wrapper.text()).not.toContain('Sparky')
+    expect(wrapper.text()).toContain('0 connections')
+  })
+
+  /*
+   * Whether the new board is unsaved is whether it is stored: written to
+   * a place at once, it is clean; made nowhere, it is work not kept yet.
+   */
+  it('is clean once written to the place it was made in', async () => {
+    const { wrapper, workspace, written } = setUp({ connections: 1 })
+    startTracking(workspace)
+    await flushPromises()
+
+    await newBoard(wrapper)!.trigger('click')
+    wrapper.findComponent(NewBoardDialog).vm.$emit('create', 'Caradog', {
+      uri: 'file:///states',
+      name: 'Browser',
+      create: async (entry: Record<string, unknown>) => {
+        written.push(entry)
+      },
+    } as unknown as Repository)
+    await flushPromises()
+
+    expect(written).toHaveLength(1)
+    expect(useWorkspaceOrigin().value?.name).toBe('Caradog')
+    expect(useUnsavedChanges()!.dirty).toBe(false)
+  })
+
+  it('counts as unsaved when it was made without a place', async () => {
+    const { wrapper, workspace } = setUp({ connections: 1, places: false })
+    startTracking(workspace)
+    await flushPromises()
+
+    await newBoard(wrapper)!.trigger('click')
+    wrapper.findComponent(NewBoardDialog).vm.$emit('create', 'Caradog', undefined)
+    await flushPromises()
+
+    expect(useWorkspaceOrigin().value).toBeUndefined()
+    expect(useUnsavedChanges()!.dirty).toBe(true)
+  })
+
+  it('stores the open board where it came from, then asks for the new one', async () => {
+    const { wrapper, workspace, updated } = setUp({ connections: 1 })
+    withUnsavedWork(workspace)
+    useWorkspaceOrigin().value = {
+      placeUri: 'file:///states',
+      entryUri: 'file:///Sparky.json',
+      name: 'Sparky',
+    }
+    await flushPromises()
+
+    await newBoard(wrapper)!.trigger('click')
+    await inConfirm(wrapper, 'common:Action.save')!.trigger('click')
+    await flushPromises()
+
+    expect(updated).toHaveLength(1)
+    expect(String(updated[0].data)).toContain('Sparky, changed')
+    expect(useUnsavedChanges()!.dirty).toBe(false)
+    expect(naming(wrapper)).toBe(true)
+  })
+
+  /* Nowhere to write it yet: where to is asked, and the new board waits. */
+  it('asks where to store a board that has no place yet, and makes nothing meanwhile', async () => {
+    const { wrapper, workspace } = setUp({ connections: 1 })
+    withUnsavedWork(workspace)
+    await flushPromises()
+
+    await newBoard(wrapper)!.trigger('click')
+    await inConfirm(wrapper, 'common:Action.save')!.trigger('click')
+    await flushPromises()
+
+    expect(useStorageDialog().open.value).toBe(true)
+    expect(naming(wrapper)).toBe(false)
+    expect(workspace.board!.id).toBe('b1')
   })
 })

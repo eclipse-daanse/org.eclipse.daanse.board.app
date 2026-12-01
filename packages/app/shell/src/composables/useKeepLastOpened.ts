@@ -19,6 +19,7 @@ import {
 import { useEList } from 'org.eclipse.daanse.board.app.ui.vue.composables'
 import { useLastOpenedState } from './useLastOpenedState'
 import { useWorkspaceFile, useWorkspaceOrigin } from './useWorkspaceFile'
+import { useUnsavedState } from './unsavedChanges'
 
 /** Long enough that a burst of changes is written once. */
 const SETTLE = 800
@@ -42,6 +43,7 @@ export function useKeepLastOpened() {
   const { save } = useWorkspaceFile()
   const { remember } = useLastOpenedState()
   const origin = useWorkspaceOrigin()
+  const unsaved = useUnsavedState()
 
   /*
    * Three lists, because the adapter follows containment and these are
@@ -63,6 +65,7 @@ export function useKeepLastOpened() {
         name: (workspace.board?.name as string | undefined) ?? origin.value?.name,
         data: save(),
         origin: origin.value,
+        unsaved: unsaved.value,
       })
     } catch {
       /* Serializing a half-built board can throw; the next change tries
@@ -71,13 +74,26 @@ export function useKeepLastOpened() {
   }
 
   watch(
-    [connections, datasources, pages, origin],
+    /* Also when it was stored: otherwise a reload after Save came back "unsaved". */
+    [connections, datasources, pages, origin, unsaved],
     () => {
       if (pending) clearTimeout(pending)
       pending = setTimeout(keep, SETTLE)
     },
     { deep: true },
   )
+
+  /*
+   * Stored just now: written at once, not after the settle. A reload right
+   * after Save otherwise found the older record and showed the work as
+   * unsaved again (#1468).
+   */
+  watch(unsaved, (now) => {
+    if (now) return
+    if (pending) clearTimeout(pending)
+    pending = undefined
+    keep()
+  })
 
   return { keep }
 }

@@ -201,3 +201,16 @@ describe('the pivot view chosen in the widget settings', () => {
     expect(selectedMode(document.querySelector('.board')!)).toBe('Standard')
   })
 })
+
+describe('the title of the widget settings', () => {
+  it('names the widget by its type and shows no technical id (#1457)', async () => {
+    const { open, widget } = mountBoard()
+    await flushPromises()
+    open.value = true
+    await flushPromises()
+
+    const head = document.querySelector('.overlay .stage__head')!
+    expect(head.querySelector('.stage__name')?.textContent).toBe('PivotTable')
+    expect(head.textContent).not.toContain(widget.uid)
+  })
+})

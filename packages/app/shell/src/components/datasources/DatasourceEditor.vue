@@ -23,6 +23,8 @@ import {
 import { useEList, useRegistrations, useTranslation } from 'org.eclipse.daanse.board.app.ui.vue.composables'
 import { cloneDeep } from 'lodash'
 import { DButton, DIconPicker, DInput, DSelect } from 'org.eclipse.daanse.board.app.ui.vue.controls'
+import { useTypeTexts } from '../../composables/useTypeTexts'
+import TechnicalDetails from '../common/TechnicalDetails.vue'
 import TagInput from './TagInput.vue'
 
 const props = withDefaults(
@@ -51,10 +53,19 @@ const connections = useEList(workspace, (w) => w.connections)
 /* A composer's settings pick the sources it reads from. */
 const dataSources = useEList(workspace, (w) => w.datasources)
 
-const typeIcon = computed(
-  () =>
-    datasourceRepository.getDatasourceIdentifiers(datasourceProxy.value.type)?.icon ?? 'database',
+/*
+ * What the source's type registered, followed rather than read once: on a
+ * reload into this page the editor mounts before the type's bundle has
+ * registered it, and a plain computed kept the nothing it found then - no
+ * preview, no settings, the id for a name (#1519).
+ */
+const identifiers = useRegistrations(datasourceRepository, () =>
+  datasourceProxy.value.type
+    ? datasourceRepository.getDatasourceIdentifiers(datasourceProxy.value.type)
+    : undefined,
 )
+
+const typeIcon = computed(() => identifiers.value?.icon ?? 'database')
 
 /* Every tag already in use, so the same thing is not filed twice. */
 const knownTags = computed(() => {
@@ -68,6 +79,12 @@ const knownTags = computed(() => {
 const availableDatasources = useRegistrations(
   datasourceRepository,
   () => datasourceRepository.registeredDatasources,
+)
+
+/* The types by name, the id kept as the value a board stores (#1448). */
+const { nameOf } = useTypeTexts('datasource')
+const typeOptions = computed(() =>
+  availableDatasources.value.map((each: string) => ({ value: each, label: nameOf(each) })),
 )
 
 /*
@@ -171,24 +188,18 @@ const saveDataSource = () => {
  * one thing to show.
  */
 const previewComponent = computed(() => {
-  const identifiers = datasourceRepository.getDatasourceIdentifiers(datasourceProxy.value.type)
+  const registered = identifiers.value
+  if (!registered) return null
 
-  if (!identifiers) {
-    return null
-  }
-
-  const declared = identifiers.Views?.find((each) => each.id === props.view)
-  return datasourceRepository.resolveIdentifier(declared?.component ?? identifiers.Preview)
+  const declared = registered.Views?.find((each) => each.id === props.view)
+  return datasourceRepository.resolveIdentifier(declared?.component ?? registered.Preview)
 })
 
 const settingsComponent = computed(() => {
-  const identifiers = datasourceRepository.getDatasourceIdentifiers(datasourceProxy.value.type)
+  const registered = identifiers.value
+  if (!registered) return null
 
-  if (!identifiers) {
-    return null
-  }
-
-  return datasourceRepository.resolveIdentifier(identifiers.Settings)
+  return datasourceRepository.resolveIdentifier(registered.Settings)
 })
 
 const updateConfig = (config: any) => {
@@ -208,9 +219,16 @@ defineExpose({ unsaved, commit })
   <div class="editor">
     <template v-if="view === 'settings'">
       <div class="editor__fields">
-        <DInput v-model="datasourceProxy.uid" label="UID" readonly />
         <DInput v-model="datasourceProxy.name" :label="t('Editor.name')" />
-        <DSelect v-model="datasourceProxy.type" :label="t('Editor.type')" :options="availableDatasources" />
+        <DSelect v-model="datasourceProxy.type" :label="t('Editor.type')" :options="typeOptions" value-key="value" label-key="label" />
+        <!-- What the type needs comes right after what it is called: the
+          address or path is what a person opens the settings for (#1457) -->
+        <component
+          :is="settingsComponent"
+          :config="datasourceProxy.config"
+          :connections="connections"
+          :dataSources="dataSources"
+        />
         <DIconPicker
           v-model="datasourceProxy.icon"
           :label="t('Editor.icon')"
@@ -223,12 +241,7 @@ defineExpose({ unsaved, commit })
           :hint="t('Datasource.tagsHint')"
           :known="knownTags"
         />
-        <component
-          :is="settingsComponent"
-          :config="datasourceProxy.config"
-          :connections="connections"
-          :dataSources="dataSources"
-        />
+        <TechnicalDetails :uid="datasourceProxy.uid" />
       </div>
       <p v-if="notLive" class="editor__error" role="alert">{{ t('Editor.notLive') }}</p>
       <div class="editor__actions">

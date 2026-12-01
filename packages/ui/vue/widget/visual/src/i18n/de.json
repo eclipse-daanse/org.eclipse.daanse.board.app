@@ -22,6 +22,22 @@
     "showScale": "Werteskala zeigen",
     "showLabels": "Namen zeigen"
   },
+  "FormHelp": {
+    "kind": "Als was die Tabelle gezeichnet wird. Das Formular fragt nur nach dem, was diese Darstellung braucht.",
+    "title": "Steht über der Zeichnung. Leer: kein Titel.",
+    "palette": "Die Farben: eine Skala für die Werte und eine Reihe von Farben, um Dinge zu unterscheiden.",
+    "xColumn": "Für Punkte: die Spalte entlang der ersten Achse. Leer: die erste Zahlenspalte.",
+    "yColumn": "Für Punkte: die Spalte entlang der zweiten Achse. Leer: die zweite Zahlenspalte.",
+    "zColumn": "Für Punkte: die Spalte für die Höhe. Leer: die dritte Zahlenspalte.",
+    "sizeColumn": "Für Punkte: die Spalte, nach der sich die Größe eines Punkts richtet. Leer: alle Punkte gleich groß.",
+    "valueColumn": "Die Spalte, deren Zahlen Größe und Farbe der Zeichnung bestimmen, bei Darstellungen mit einem Wert je Zeile. Leer: die erste Zahlenspalte.",
+    "pathSeparator": "Wo eine Beschriftung in Ebenen zerfällt, bei Darstellungen mit Ebenen. Mit - wird aus 1997 - Q1 - Drink eine Beschriftung mit drei Ebenen. Auch die Beschriftungsspalten von links sind Ebenen.",
+    "autoRotate": "Die 3D-Darstellungen drehen sich langsam von selbst. Sonst drehst du sie durch Ziehen; ein Doppelklick bringt sie zurück in die Ausgangslage.",
+    "topN": "Wie viele Balken das Rennen gleichzeitig zeigt: die größten jedes Schritts.",
+    "frameDuration": "Wie lange das Rennen bei einem Schritt bleibt, in Millisekunden.",
+    "showScale": "Zeigt neben der Zeichnung die Skala vom kleinsten bis zum größten Wert. Ziehst du an ihren Griffen, wird ausgeblendet, was außerhalb liegt.",
+    "showLabels": "Die Teile der Zeichnung tragen ihre Namen, z. B. Ringe, Kacheln, Balken oder Zellen. Ohne Namen nennt der Tooltip jeden Teil."
+  },
   "Options": {
     "kind": {
       "bars3d": "Balken in 3D",

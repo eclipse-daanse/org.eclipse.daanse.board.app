@@ -14,6 +14,14 @@
     "sortable": "Columns can be sorted",
     "showHeader": "Show the header"
   },
+  "FormHelp": {
+    "pageSize": "How many rows a page shows. 0 shows all rows at once.",
+    "sortable": "A click on a column name sorts the rows by that column. Leave it off when a click on the header already triggers something else on the board.",
+    "showHeader": "Shows the row of column names. Turn it off when the columns speak for themselves.",
+    "markedRowColor": "The background of a row a rule has marked.",
+    "markedColumnColor": "The background of the cells of a column a rule has marked.",
+    "markedCellColor": "The background of a marked cell. The cell where a marked row crosses a marked column gets it too. Pick a stronger colour so it stands out."
+  },
   "Settings": {
     "columns": "Columns",
     "columnsHint": "Columns left unticked are not shown.",

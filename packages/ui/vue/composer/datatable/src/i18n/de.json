@@ -2,5 +2,9 @@
   "Settings": {
     "sources": "Quellen",
     "composeBy": "Zusammensetzen nach"
+  },
+  "Type": {
+    "name": "Zusammengesetzte Tabelle",
+    "summary": "Setzt die Tabellen mehrerer Quellen zu einer Tabelle zusammen."
   }
 }

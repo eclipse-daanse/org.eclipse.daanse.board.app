@@ -66,6 +66,13 @@
     "coverageLanePerSeries": "One lane per series",
     "coverageTimeField": "Time column (tables only)"
   },
+  "FormHelp": {
+    "rangeStripColor": "The colour of the selected range and of the rings on the handles. Empty: the accent colour of the theme.",
+    "coverageColor": "The colour in which the rail shows where data is available. Empty: a quiet colour of the theme.",
+    "coverageStyle": "Stretches with data marks the stretches that hold data. Density shows how much data each stretch holds, so gaps become visible.",
+    "coverageLanePerSeries": "Shows a lane of its own for each series instead of one shared lane.",
+    "coverageTimeField": "For sources that answer a table: the column that holds the time of each row. Other sources do not need it."
+  },
   "Options": {
     "step": {
       "minute": "One minute",

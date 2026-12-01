@@ -26,15 +26,23 @@ import type { ActivationContext } from 'org.eclipse.daanse.board.app.lib.core'
 // denotes the same symbol the factory package exports.
 const RssConnectionIdentifier = Symbol.for('RssConnectionFactory')
 import Settings from './Settings.vue'
+import { NAMESPACE } from './i18n'
 
 const settingsSymbol = Symbol.for('RssConnectionSettings')
 
+/*
+ * What the type is called, what it is for, and what each field the
+ * create wizard asks for means - read by the shell under the namespace the
+ * type registers with (#1448).
+ * i18n-keys: connectionRss:Type.*, i18n-keys: connectionRss:Fields.*, i18n-keys: connectionRss:Hints.*
+ */
 export function activate({ services }: ActivationContext) {
   services.register('RssConnectionSettings', Settings)
 
   services
     .getRequired<ConnectionRepository>(CONNECTION_REPOSITORY)
     .registerConnectionType('rss', {
+      namespace: NAMESPACE,
       icon: 'rss_feed',
       Model: MODEL_ECORE,
       Connection: RssConnectionIdentifier,
@@ -48,3 +56,6 @@ export function deactivate({ services }: ActivationContext) {
     .unregisterConnectionType('rss')
   services.unregister('RssConnectionSettings')
 }
+
+/* Its texts - collected by lib.i18next, see src/i18n. */
+export { ConnectionRssTranslations } from './i18n'

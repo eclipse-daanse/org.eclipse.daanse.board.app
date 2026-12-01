@@ -37,6 +37,7 @@ import {
   type Workspace,
   EventMappingImpl,
   BoardImpl,
+  WorkspaceImpl,
   liftTypedWeatherRegions,
   completeWeather,
   completeLighting,
@@ -64,6 +65,7 @@ import {
   type RepositoryRegistryI,
   type WritableRepository,
   identifier as RepoManagerId,
+  entryPathOf,
 } from 'org.eclipse.daanse.board.app.lib.api.persistence'
 import { decodeStored, isResource, readLegacyWorkspace } from './legacyWorkspace'
 import { useUnsavedChanges } from './unsavedChanges'
@@ -95,7 +97,7 @@ export function useWorkspaceOrigin() {
  */
 export function entryUriFor(place: { uri: unknown }, name: string): URL {
   const uri = new URL(String(place.uri))
-  uri.pathname = `/${name}.json`
+  uri.pathname = entryPathOf(name)
   return uri
 }
 
@@ -349,6 +351,28 @@ export function useWorkspaceFile() {
   }
 
   /**
+   * Replaces what is open with a new, empty board (#1435).
+   *
+   * A workspace holds one board. The connections, sources, variables and
+   * events beside it are the workspace's, not the board's - but they were
+   * made for what the board shows, and a new board starts a new state. So
+   * it is opened the way a stored state is - through apply, from an empty
+   * workspace - and the workspace's contents are cleared with the board
+   * they were made for. What was stored of that state stays where it was
+   * stored.
+   *
+   * It has no origin until it is stored somewhere, and until then it
+   * counts as unsaved: storing it is what makes it clean.
+   */
+  function startEmpty(name: string): string | undefined {
+    const fresh = new WorkspaceImpl()
+    fresh.board = boardFor(name)
+    apply(fresh)
+    origin.value = undefined
+    return workspace.board?.id as string | undefined
+  }
+
+  /**
    * Writes the workspace back over the state it came from.
    *
    * The origin is where that is - kept with the workspace rather than
@@ -434,5 +458,5 @@ export function useWorkspaceFile() {
     )
   }
 
-  return { save, load, saveInPlace, storeAs, writablePlaces }
+  return { save, load, startEmpty, saveInPlace, storeAs, writablePlaces }
 }

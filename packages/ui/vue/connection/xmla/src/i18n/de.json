@@ -1,9 +1,7 @@
 {
   "Xmla": {
-    "catalog": "Katalog",
     "catalogHint": "Einen der Kataloge des Servers wählen oder einen Namen eingeben.",
     "catalogRequired": "Ohne Katalog lässt sich die Verbindung nicht öffnen.",
-    "cube": "Würfel",
     "unreachable": "Server nicht erreichbar: {{reason}}",
     "security": {
       "label": "Anmeldung",
@@ -23,5 +21,9 @@
     "url": "Die Adresse, unter der der XMLA-Dienst antwortet.",
     "cubeName": "Der OLAP-Würfel, mit dem verbunden wird.",
     "catalogName": "Der Katalog, der den Würfel enthält."
+  },
+  "Type": {
+    "name": "XMLA (OLAP)",
+    "summary": "Ein OLAP-Server, der XMLA spricht. Datenquellen darauf fragen einen Würfel seines Katalogs ab."
   }
 }

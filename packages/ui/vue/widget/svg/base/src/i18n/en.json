@@ -9,9 +9,19 @@
     "stroke": "Line colour",
     "strokeWidth": "Line width"
   },
+  "FormRuleHelp": {
+    "className": "The CSS class in the graphic whose elements this rule applies to.",
+    "fill": "The fill colour of the elements, e.g. as a hex code (#ff0000) or a colour name (red).",
+    "stroke": "The colour of the lines and outlines of the elements.",
+    "strokeWidth": "How thick the lines are, e.g. 2px or 1."
+  },
   "Form": {
     "src": "Address of the graphic",
     "classesConfig": "Class rules"
+  },
+  "FormHelp": {
+    "src": "Path or URL of the SVG file the widget shows.",
+    "classesConfig": "Rules per CSS class: they set the fill colour, line colour and line width of the elements with that class."
   },
   "Action": {
     "level": "Zoom level"

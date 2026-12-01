@@ -126,6 +126,14 @@ function splitHref(href: string): { nsURI: string; name: string } | undefined {
  * over the same file, and there is nothing to gain from parsing it again.
  */
 export function registerModelDocs(ecore: string): string | undefined {
+  /*
+   * The file is the type's own model, shipped in its bundle. It is parsed as
+   * XML, never as HTML: no script in it runs and no node of it reaches the
+   * page - only attribute values are read, and the forms show them as text.
+   * A model file has no document type declaration, so one with a DTD is not
+   * a model, and refusing it leaves no entity to expand.
+   */
+  if (/<!DOCTYPE/i.test(ecore)) return undefined
   let document: Document
   try {
     document = new DOMParser().parseFromString(ecore, 'application/xml')

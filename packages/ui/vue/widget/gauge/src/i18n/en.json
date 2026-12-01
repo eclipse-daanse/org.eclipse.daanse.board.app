@@ -22,10 +22,31 @@
     "label": "Caption",
     "textColor": "Text colour"
   },
+  "FormHelp": {
+    "value": "What the gauge shows. $value is replaced with the data of the assigned data source: $value alone inserts all of it, $value.percent one of its fields.",
+    "min": "The value where the arc starts.",
+    "max": "The value where the arc is full.",
+    "shape": "A full circle, a three-quarter circle open at the bottom, or a half circle.",
+    "thickness": "How thick the arc is, as a share of the radius from 0 to 100.",
+    "color": "The colour of the arc below the first threshold.",
+    "trackColor": "The colour of the part of the arc the value has not reached.",
+    "thresholds": "Values from which the arc takes another colour, lowest first. Without any, the gauge keeps one colour.",
+    "showBands": "Draws the whole track in the threshold colours, so the ranges are visible whatever the value is.",
+    "showValue": "Writes the number in the middle of the gauge.",
+    "decimals": "How many decimal places the number shows.",
+    "unit": "Written after the number, such as % or kWh.",
+    "label": "A caption under the number, such as what is measured.",
+    "textColor": "The colour of the number and the caption. Left empty, both use the board's text colour."
+  },
   "FormThreshold": {
     "at": "From value",
     "color": "Colour",
     "label": "Name"
+  },
+  "FormThresholdHelp": {
+    "at": "The value this threshold starts at, on the same scale as the lower and upper bound.",
+    "color": "The colour the arc takes from this threshold on.",
+    "label": "A name for this range, only for whoever edits the gauge. It is not drawn."
   },
   "Options": {
     "shape": {

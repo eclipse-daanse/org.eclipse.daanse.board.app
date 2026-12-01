@@ -41,12 +41,16 @@ import {
   identifier as WORKSPACE,
   type Workspace,
 } from 'org.eclipse.daanse.board.app.lib.model.workspace'
-import { useEList, useTranslation } from 'org.eclipse.daanse.board.app.ui.vue.composables'
+import { useEList, useRegistrations, useTranslation } from 'org.eclipse.daanse.board.app.ui.vue.composables'
 import { DButton, DIcon, DInput, DModal } from 'org.eclipse.daanse.board.app.ui.vue.controls'
 import { useDatasourceUsage } from '@/composables/useDatasourceUsage'
 import NewConnectionDialog from '../connections/NewConnectionDialog.vue'
+import FromUrlDialog, { findFromUrl } from '../connections/FromUrlDialog.vue'
+import { useFromUrl } from '@/composables/useFromUrl'
 import NewDatasourceDialog from './NewDatasourceDialog.vue'
 import { useNewDatasource } from '@/composables/useNewDatasource'
+import { useNewConnection } from '@/composables/useNewConnection'
+import { useTypeTexts } from '../../composables/useTypeTexts'
 import TreeMenu, { type MenuItem } from './TreeMenu.vue'
 
 /** A source as the tree shows it. */
@@ -105,8 +109,18 @@ const collapsed = ref<Set<string>>(new Set())
   rather than from an endpoint. */
 const COMPOSED = '\u0000composed'
 
+/* A row says what a thing is by the type's name, not its id (#1448). */
+const connectionTypes = useTypeTexts('connection')
+const sourceTypes = useTypeTexts('datasource')
+
+/* Followed, so a row drawn before its type registered is drawn again once
+  it has - on a reload, the types come after the tree (#1519). */
+const sourceKinds = useRegistrations(datasourceRepository, () => datasourceRepository.registeredDatasources)
+const registeredKinds = useRegistrations(connectionRepository, () => connectionRepository.registeredConnections)
+
 /** Whether a type composes other sources instead of reading an endpoint. */
 function isComposer(type: string | undefined): boolean {
+  void sourceKinds.value
   return !!type && datasourceRepository.getDatasourceIdentifiers(type)?.kind === 'composer'
 }
 
@@ -120,6 +134,7 @@ function isComposer(type: string | undefined): boolean {
  */
 function iconFor(held: any, kind: 'connection' | 'source'): string {
   if (held.icon) return held.icon
+  void (kind === 'connection' ? registeredKinds.value : sourceKinds.value)
   const type = held.type
   const registered =
     kind === 'connection'
@@ -150,7 +165,7 @@ const groups = computed(() => {
   const sourcesOf = (connectionId: string | undefined): Row[] =>
     dataSources.value
       .filter((source) => source.connection?.uid === connectionId)
-      .filter((source: any) => matches(source.name, source.type, source.uid, ...tagsOf(source)))
+      .filter((source: any) => matches(source.name, source.type, sourceTypes.nameOf(source.type), source.uid, ...tagsOf(source)))
       .map((source: any) => ({
         uid: source.uid,
         name: source.name,
@@ -170,7 +185,7 @@ const groups = computed(() => {
     sources: sourcesOf(connection.uid),
     /* A connection stays visible while its own name matches, even with no
       source under it - otherwise searching would hide where to add one. */
-    itself: matches(connection.name, connection.type, connection.uid, ...tagsOf(connection)),
+    itself: matches(connection.name, connection.type, connectionTypes.nameOf(connection.type), connection.uid, ...tagsOf(connection)),
     icon: iconFor(connection, 'connection'),
     tags: tagsOf(connection),
   }))
@@ -188,7 +203,7 @@ const groups = computed(() => {
   /* No connection, or one that is gone: the reference is the tell. */
   const unattached = dataSources.value
     .filter((source) => !source.connection || !attached.has(source.connection.uid))
-    .filter((source: any) => matches(source.name, source.type, source.uid, ...tagsOf(source)))
+    .filter((source: any) => matches(source.name, source.type, sourceTypes.nameOf(source.type), source.uid, ...tagsOf(source)))
 
   /* A composer reads from other sources, so having no connection is its
     normal state - not the same thing as a source that lost one. Listing
@@ -247,7 +262,17 @@ function select(type: Selection['type'], itemId: string) {
  * per accidental click. The dialog asks for the type first, because the
  * type's model is what says which fields exist and what they are for.
  */
-const creatingConnection = ref(false)
+/* Shared, so a new board's overview can ask for it; see useNewConnection. */
+const { open: creatingConnection } = useNewConnection()
+
+/* One pasted address, made into a connection and a source (#1502) -
+  offered where a connection type brings the form for it. */
+const { open: creatingFromUrl } = useFromUrl()
+/* registeredKinds, above, so a type whose bundle activates after the tree mounted is offered too. */
+const offersFromUrl = computed(() => {
+  void registeredKinds.value
+  return !!findFromUrl(connectionRepository)
+})
 /* Shared, because a catalogue hit opens the same dialog from the other
   side of the screen; see useNewDatasource. */
 const {
@@ -381,6 +406,16 @@ const removingUsage = computed(() => {
       <DButton intent="quiet" size="sm" :title="t('Tree.newConnection')" @click="creatingConnection = true">
         <DIcon name="add_link" size="sm" />
       </DButton>
+      <DButton
+        v-if="offersFromUrl"
+        intent="quiet"
+        size="sm"
+        :title="t('Tree.fromUrl')"
+        data-from-url
+        @click="creatingFromUrl = true"
+      >
+        <DIcon name="input" size="sm" />
+      </DButton>
       <DButton intent="quiet" size="sm" :title="t('Tree.newSource')" @click="showNewDatasource()">
         <DIcon name="add" size="sm" />
       </DButton>
@@ -429,7 +464,7 @@ const removingUsage = computed(() => {
             >
               <DIcon :name="group.icon ?? 'link'" size="sm" class="row__icon" />
               <span class="row__name">{{ group.name }}</span>
-              <span v-if="group.type" class="row__what">{{ group.type }}</span>
+              <span v-if="group.type" class="row__what">{{ connectionTypes.nameOf(group.type) }}</span>
               <span
                 v-for="tag in (group.tags ?? []).slice(0, TAGS_SHOWN)"
                 :key="tag"
@@ -467,7 +502,7 @@ const removingUsage = computed(() => {
                 <button type="button" class="row__body" @click="select('DataSource', source.uid)">
                   <DIcon :name="source.icon" size="sm" class="row__icon" />
                   <span class="row__name">{{ source.name }}</span>
-                  <span class="row__what">{{ source.type }}</span>
+                  <span class="row__what">{{ sourceTypes.nameOf(source.type) }}</span>
                   <span
                     v-for="tag in source.tags.slice(0, TAGS_SHOWN)"
                     :key="tag"
@@ -501,6 +536,7 @@ const removingUsage = computed(() => {
   <TreeMenu :at="menuAt" :items="menuItems" @choose="onMenuChoice" @close="closeMenu" />
 
   <NewConnectionDialog v-model="creatingConnection" @created="onConnectionCreated" />
+  <FromUrlDialog v-if="offersFromUrl" v-model="creatingFromUrl" @created="onDataSourceCreated" />
   <NewDatasourceDialog
     v-model="creatingDataSource"
     :for-connection="creatingFor"

@@ -21,12 +21,19 @@ import {
 const WeatherComposerIdentifier = Symbol.for('WeatherComposer')
 import Preview from './Preview.vue'
 import Settings from './Settings.vue'
+import { NAMESPACE } from './i18n'
 
 const previewSymbol = Symbol.for('WeatherComposerPreview')
 const settingsSymbol = Symbol.for('WeatherComposerSettings')
 
 // Create factory function for WeatherComposer
 
+/*
+ * What the type is called, what it is for, and what each field the
+ * create wizard asks for means - read by the shell under the namespace the
+ * type registers with (#1448).
+ * i18n-keys: composerWeather:Type.*, i18n-keys: composerWeather:Fields.*, i18n-keys: composerWeather:Hints.*
+ */
 export function activate({ services }: ActivationContext) {
   services.register('WeatherComposerPreview', Preview)
   services.register('WeatherComposerSettings', Settings)
@@ -34,6 +41,7 @@ export function activate({ services }: ActivationContext) {
   services
     .getRequired<DatasourceRepository>(DATASOURCE_REPOSITORY)
     .registerDatasourceType('weather', {
+      namespace: NAMESPACE,
       answers: ['WeatherData'],
       icon: 'cloud',
       kind: 'composer',

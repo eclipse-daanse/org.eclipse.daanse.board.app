@@ -93,7 +93,7 @@ describe('XMLA Connection Settings.vue', () => {
   it('renders standard fields URL, Catalog and Security', () => {
     const wrapper = mountWith({ url: '', catalogName: '', security: 'None' });
 
-    expect(fieldNamed(wrapper, 'URL')?.exists()).toBe(true);
+    expect(fieldNamed(wrapper, 'Address')?.exists()).toBe(true);
     expect(fieldNamed(wrapper, 'Catalogue')?.exists()).toBe(true);
     expect(fieldNamed(wrapper, 'Authentication')?.exists()).toBe(true);
     expect(fieldNamed(wrapper, 'User')).toBeUndefined();
@@ -154,7 +154,7 @@ describe('XMLA Connection Settings.vue', () => {
     const wrapper = mount(Settings, { props: { config }, global: { provide: { i18n } } });
 
     for (const typed of ['h', 'ht', 'https://example.org/xmla']) {
-      await fieldNamed(wrapper, 'URL')!.setValue(typed);
+      await fieldNamed(wrapper, 'Address')!.setValue(typed);
     }
     expect(XmlaConnection.getCatalogs).not.toHaveBeenCalled();
 

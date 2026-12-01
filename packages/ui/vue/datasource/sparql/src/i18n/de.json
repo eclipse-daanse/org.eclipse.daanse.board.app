@@ -31,5 +31,15 @@
   },
   "Query": {
     "tab": "Abfrage"
+  },
+  "Type": {
+    "name": "SPARQL-Abfrage",
+    "summary": "Schickt eine SPARQL-Abfrage an einen Endpunkt und liefert das Ergebnis als Tabelle."
+  },
+  "Fields": {
+    "query": "Abfrage"
+  },
+  "Hints": {
+    "query": "Die SPARQL-Abfrage, die gesendet wird."
   }
 }

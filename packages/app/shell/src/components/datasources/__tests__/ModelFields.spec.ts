@@ -113,7 +113,8 @@ describe('ModelFields', () => {
       },
     })
 
-    const select = wrapper.find('select')
+    /* The interval's unit is a select too; the cube's is the other one. */
+    const select = wrapper.find('select:not(.duration__unit)')
     expect(select.exists()).toBe(true)
     expect(select.attributes('required')).toBeDefined()
     expect(select.findAll('option').map((o) => o.text())).toEqual(
@@ -129,7 +130,7 @@ describe('ModelFields', () => {
     const wrapper = mount(ModelFields, {
       props: { doc: describeModel(XMLA_STORE), config: {}, omit: ['connection'], choices: { cube: [] } },
     })
-    expect(wrapper.find('select').exists()).toBe(false)
+    expect(wrapper.find('select:not(.duration__unit)').exists()).toBe(false)
   })
 
   it('marks the CSV resource path as required', () => {
@@ -140,5 +141,26 @@ describe('ModelFields', () => {
     expect(tag).toBeDefined()
     const input = wrapper.find(`#${tag!.attributes('for')}`)
     expect(input.attributes('required')).toBeDefined()
+  })
+})
+
+/*
+ * A source's interval is kept in milliseconds and was asked for that way -
+ * "900000" for a quarter of an hour (#1456). The wizard asks for a number
+ * and a unit, and still stores milliseconds.
+ */
+describe('ModelFields - the re-read interval', () => {
+  it('asks for it with a unit and stores milliseconds', async () => {
+    const config: Record<string, unknown> = { pollingInterval: 5000 }
+    const wrapper = mount(ModelFields, {
+      props: { doc: describeModel(XMLA_STORE), config, omit: ['connection'] },
+    })
+
+    const amount = wrapper.find('.duration__amount')
+    expect((amount.element as HTMLInputElement).value).toBe('5')
+
+    await amount.setValue('15')
+    await wrapper.find('select.duration__unit').setValue('min')
+    expect(config.pollingInterval).toBe(900_000)
   })
 })

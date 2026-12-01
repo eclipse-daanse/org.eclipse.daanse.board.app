@@ -41,6 +41,7 @@ import {
   formFields,
   useEList,
   useEObject,
+  useRegistrations,
   useTranslation,
 } from 'org.eclipse.daanse.board.app.ui.vue.composables'
 import DataTree, { type Selection } from '@/components/datasources/DataTree.vue'
@@ -51,6 +52,7 @@ import { useDatasourceUsage } from '@/composables/useDatasourceUsage'
 import { leavingADraft, type Draft } from '@/composables/leavingADraft'
 import { useNewDatasource } from '@/composables/useNewDatasource'
 import { useNewWidget } from '@/composables/useNewWidget'
+import { useTypeTexts } from '@/composables/useTypeTexts'
 import {
   identifier as DATASOURCE_REPOSITORY,
   type DatasourceRepository,
@@ -200,13 +202,17 @@ const held = useEObject(() => {
     : dataSources.value.find((d) => d.uid === at.itemId)
 })
 
-/** "xmla · ssas-demo" - what it is, and what it reads through. */
+/* What a type is called, rather than the id it registers under (#1448). */
+const connectionTypes = useTypeTexts('connection')
+const sourceTypes = useTypeTexts('datasource')
+
+/** "XMLA · ssas-demo" - what it is, and what it reads through. */
 const subtitle = computed(() => {
   const item: any = held.value
   if (!item) return ''
-  if (selected.value?.type === 'Connection') return item.type ?? ''
+  if (selected.value?.type === 'Connection') return connectionTypes.nameOf(item.type)
   /* The reference, not an id in the configuration. */
-  return [item.type, item.connection?.name].filter(Boolean).join(' · ')
+  return [sourceTypes.nameOf(item.type), item.connection?.name].filter(Boolean).join(' · ')
 })
 
 const usage = computed(() => {
@@ -222,7 +228,13 @@ const usage = computed(() => {
  * a credential - but a catalogue does: a SPARQL endpoint holds the datasets
  * one came to browse. So the type is asked, rather than assumed.
  */
+/* Followed, as are the source types below: on a reload into this page the
+  types register after it mounted (#1519). */
+const connectionKinds = useRegistrations(connectionRepository, () => connectionRepository.registeredConnections)
+const sourceKinds = useRegistrations(datasourceRepository, () => datasourceRepository.registeredDatasources)
+
 const showsPreview = computed(() => {
+  void connectionKinds.value
   const at = selected.value
   if (!at || at.type === 'DataSource') return false
   const type = (held.value as any)?.type
@@ -252,6 +264,7 @@ const tabs = computed(() => {
   const settings = { id: SETTINGS_TAB, label: t('WidgetSettings.settings') }
 
   if (selected.value?.type === 'DataSource') {
+    void sourceKinds.value
     const declared = sourceType.value
       ? datasourceRepository.getDatasourceIdentifiers(sourceType.value)?.Views
       : undefined
@@ -351,6 +364,7 @@ onBeforeRouteLeave(() => mayLeave())
             :key="selected.itemId"
             :item-id="selected.itemId"
             :view="tab === 'preview' ? 'preview' : 'settings'"
+            @create-datasource="showNewDatasource"
             @close="selected = undefined"
           />
           <!-- One editor for both tabs: the query built in the preview

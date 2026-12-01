@@ -6,9 +6,16 @@
   "FormFit": {
     "fit": "Einpassen"
   },
+  "FormFitHelp": {
+    "fit": "Wie das Video in den Rahmen des Widgets passt: ausfüllen und beschneiden, ganz zeigen, verzerren, nur verkleinern oder in Originalgröße."
+  },
   "Form": {
     "videoUrl": "Adresse",
     "videoFitSettings": "Darstellung"
+  },
+  "FormHelp": {
+    "videoUrl": "Pfad oder URL der Videodatei.",
+    "videoFitSettings": "Wie das Video in den Rahmen des Widgets eingepasst wird."
   },
   "Options": {
     "fit": {

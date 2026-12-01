@@ -53,8 +53,73 @@ export interface StoreView {
     component: symbol;
 }
 
+/**
+ * What a recogniser is shown of one pasted address and its answer (#1512).
+ *
+ * Read once by "Create from URL" and handed to every registered type, so a
+ * type can say whether the address is a service it reads.
+ */
+export interface RecognitionInput {
+    /** The address as pasted, without its fragment. */
+    address: string;
+    /** The same, parsed. */
+    url: URL;
+    status: number;
+    /** The answer's Content-Type, lower case, or empty. */
+    contentType: string;
+    /** A response header, where the server lets the browser see it. */
+    header(name: string): string | null;
+    /** The answer as text. */
+    body: string;
+    /** The answer parsed as JSON, where it is JSON. */
+    json?: unknown;
+}
+
+/** A type's claim on an address: how sure it is, why, and what to make. */
+export interface SourceRecognition {
+    /** How sure, 0 to 1. The shell shows the highest first. */
+    score: number;
+    /**
+     * Why, as a translation key in the type's namespace - "path /v1.1/Things" -
+     * and the values it names.
+     */
+    reason: { key: string; values?: Record<string, string> };
+    /**
+     * The connection to read through. Absent: a REST connection on the
+     * base the person cuts the address at, and the source reads the rest
+     * of it as its `resourceUrl` - what a plain REST source does.
+     */
+    connection?: { type: string; config: Record<string, unknown> };
+    /** The source's settings, beside the connection the shell sets. */
+    datasource: { config: Record<string, unknown>; name?: string };
+}
+
+/** Says whether an address is a service this type reads, and how. */
+export type SourceRecogniser = (input: RecognitionInput) => SourceRecognition | undefined;
+
+/** A type's claim as "Create from URL" offers it: which type, and its name. */
+export interface RecognisedSource extends SourceRecognition {
+    type: string;
+    label: string;
+}
+
 export interface StoreIdentifiers {
     Store: symbol;
+    /**
+     * A recogniser for "Create from URL" (#1512): whether a pasted address
+     * is a service of this type, and the source to make of it. Resolved
+     * to a {@link SourceRecogniser}. Optional: a type without one is
+     * offered there only by choice.
+     */
+    Recognise?: symbol;
+    /**
+     * Whether a source of this type reads a path below its connection,
+     * stored as `resourceUrl` - a REST or a CSV source (#1515). "Create
+     * from URL" offers such a type for an address cut into base and path;
+     * a type that is not one (SensorThings, OData, ...) is offered there
+     * only where it recognised the address, with settings of its own.
+     */
+    readsPath?: boolean;
     /**
      * The shapes this type's stores answer in `getData(type)`.
      *

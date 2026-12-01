@@ -1,9 +1,6 @@
 {
   "Settings": {
-    "connection": "Connection",
-    "polling": "Reload regularly",
-    "intervalMs": "Interval (ms)",
-    "cube": "Cube"
+    "connection": "Connection"
   },
   "Xmla": {
     "build": "Build query",
@@ -18,7 +15,7 @@
   "Fields": {
     "cube": "Cube",
     "pollingEnabled": "Reload regularly",
-    "pollingInterval": "Interval (ms)",
+    "pollingInterval": "Interval",
     "useVisualEditor": "Build the query visually",
     "mdx": "MDX query",
     "useMdx": "Send the written MDX"
@@ -26,9 +23,13 @@
   "Hints": {
     "cube": "The cube the query reads from, inside the catalogue the connection names.",
     "pollingEnabled": "Whether this source re-reads on its own.",
-    "pollingInterval": "How often it re-reads, in milliseconds.",
+    "pollingInterval": "How often it re-reads.",
     "useVisualEditor": "Whether the query is put together in the designer rather than written as MDX.",
     "mdx": "The query in MDX, if you write it yourself.",
     "useMdx": "Whether the written MDX is sent instead of the query built in the designer."
+  },
+  "Type": {
+    "name": "OLAP query (XMLA)",
+    "summary": "Queries a cube through an XMLA connection, built in the designer or written as MDX."
   }
 }

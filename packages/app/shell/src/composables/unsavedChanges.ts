@@ -25,6 +25,7 @@
  * exactly as it re-renders nothing.
  */
 
+import { readonly, ref, type Ref } from 'vue'
 import { EContentAdapter, NotificationType, type EObject, type Notification } from '@emfts/core'
 
 export interface UnsavedChanges {
@@ -32,6 +33,11 @@ export interface UnsavedChanges {
   readonly dirty: boolean
   /** The workspace now matches what is stored - after loading or storing it. */
   markSaved(): void
+  /**
+   * The workspace holds what is not stored, although nothing changed here -
+   * a board restored after a reload with the work it had then (#1468).
+   */
+  markUnsaved(): void
   /**
    * Runs work that touches the workspace without changing what it holds,
    * such as serializing it, without counting that as a change.
@@ -88,9 +94,17 @@ function isTouch(notification: Notification): boolean {
 }
 
 /** Starts clean: what the workspace holds at this point counts as stored. */
-export function trackUnsavedChanges(root: EObject): UnsavedChanges {
+export function trackUnsavedChanges(
+  root: EObject,
+  onChange: (dirty: boolean) => void = () => {},
+): UnsavedChanges {
   let dirty = false
   let paused = 0
+  const set = (value: boolean) => {
+    if (dirty === value) return
+    dirty = value
+    onChange(value)
+  }
 
   let disposed = false
 
@@ -100,7 +114,7 @@ export function trackUnsavedChanges(root: EObject): UnsavedChanges {
       if (paused > 0 || disposed) return
       if (notification.getEventType() === NotificationType.REMOVING_ADAPTER) return
       if (isTouch(notification)) return
-      dirty = true
+      set(true)
     }
 
     /*
@@ -122,7 +136,10 @@ export function trackUnsavedChanges(root: EObject): UnsavedChanges {
       return dirty
     },
     markSaved() {
-      dirty = false
+      set(false)
+    },
+    markUnsaved() {
+      set(true)
     },
     untracked<T>(work: () => T): T {
       paused += 1
@@ -167,16 +184,30 @@ export function guardBeforeUnload(
  */
 let current: UnsavedChanges | undefined
 
+/*
+ * The same answer for views to render. The tracker hears the change through
+ * EMF and sets this; nothing else writes it - it is a mirror of `dirty`, not
+ * a second account of what changed.
+ */
+const unsaved = ref(false)
+
 /** Begins tracking the workspace; called once the shell has set it up. */
 export function startTracking(workspace: EObject): UnsavedChanges {
   current?.dispose()
-  current = trackUnsavedChanges(workspace)
+  unsaved.value = false
+  current = trackUnsavedChanges(workspace, (dirty) => (unsaved.value = dirty))
   return current
 }
 
 export function stopTracking(): void {
   current?.dispose()
   current = undefined
+  unsaved.value = false
+}
+
+/** Whether the workspace holds unsaved changes, for a view to show (#1468). */
+export function useUnsavedState(): Readonly<Ref<boolean>> {
+  return readonly(unsaved)
 }
 
 /** The shell's tracker, or nothing while the shell is not active. */

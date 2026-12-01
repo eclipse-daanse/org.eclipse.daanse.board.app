@@ -22,10 +22,31 @@
     "label": "Bildunterschrift",
     "textColor": "Textfarbe"
   },
+  "FormHelp": {
+    "value": "Was die Rundanzeige zeigt. $value wird durch die Daten der zugewiesenen Datenquelle ersetzt: $value allein setzt alles ein, $value.percent eines ihrer Felder.",
+    "min": "Der Wert, bei dem der Bogen beginnt.",
+    "max": "Der Wert, bei dem der Bogen voll ist.",
+    "shape": "Ein Vollkreis, ein unten offener Dreiviertelkreis oder ein Halbkreis.",
+    "thickness": "Wie dick der Bogen ist, als Anteil am Radius von 0 bis 100.",
+    "color": "Die Farbe des Bogens unter dem ersten Schwellwert.",
+    "trackColor": "Die Farbe des Teils des Bogens, den der Wert nicht erreicht.",
+    "thresholds": "Werte, ab denen der Bogen eine andere Farbe annimmt, der kleinste zuerst. Ohne Schwellwerte bleibt die Rundanzeige einfarbig.",
+    "showBands": "Zeichnet die ganze Spur in den Farben der Schwellwerte. So sind die Bereiche immer sichtbar, egal welchen Wert die Anzeige hat.",
+    "showValue": "Schreibt die Zahl in die Mitte der Rundanzeige.",
+    "decimals": "Wie viele Nachkommastellen die Zahl zeigt.",
+    "unit": "Steht hinter der Zahl, etwa % oder kWh.",
+    "label": "Eine Bildunterschrift unter der Zahl, etwa was gemessen wird.",
+    "textColor": "Die Farbe der Zahl und der Bildunterschrift. Bleibt das Feld leer, gilt die Textfarbe des Boards."
+  },
   "FormThreshold": {
     "at": "Ab Wert",
     "color": "Farbe",
     "label": "Bezeichnung"
+  },
+  "FormThresholdHelp": {
+    "at": "Der Wert, ab dem dieser Schwellwert gilt, auf derselben Skala wie die untere und obere Grenze.",
+    "color": "Die Farbe des Bogens ab diesem Schwellwert.",
+    "label": "Ein Name für diesen Bereich, nur zur Orientierung beim Bearbeiten. Er wird nicht gezeichnet."
   },
   "Options": {
     "shape": {

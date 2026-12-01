@@ -29,7 +29,11 @@
       "tileSize": "Die Kante einer Kachel in Grad Breite (Länge im Verhältnis); eine Anfrage je Kachel.",
       "minZoom": "Weiter herausgezoomt wird nichts gelesen; der Ausschnitt hätte zu viele Kacheln.",
       "maxViewportFeatures": "Höchstens so viele Features im Ausschnitt, die der Kacheln nahe der Mitte zuerst; 0: keine Grenze."
-    }
+    },
+    "typeName": "Der Feature-Typ, wie der Dienst ihn nennt, z. B. baumbestand:strassenbaeume.",
+    "version": "Die WFS-Version, die angefragt wird: 2.0.0 oder 1.1.0.",
+    "srsName": "Das Koordinatensystem der Antwort. Die Karte braucht EPSG:4326.",
+    "pointTolerance": "Wie weit um die Kachelmitte ein Feature gefunden wird, in Pixeln. Mindestens 72."
   },
   "Settings": {
     "reload": "Feature-Typen neu lesen",
@@ -51,5 +55,12 @@
   "Preview": {
     "count": "{{count}} Features",
     "failed": "Der Dienst antwortete mit einem Fehler: {{message}}"
+  },
+  "Type": {
+    "name": "WFS (Geodaten)",
+    "summary": "Liest Geoobjekte aus einem WFS-Dienst und liefert sie für Karte und Tabelle."
+  },
+  "SettingsHelp": {
+    "columnTypes": "Typ und Einheit der Eigenschaften. Im WFS-Modus liest der Dienst sie selbst; bei GetFeatureInfo trägst du sie hier ein."
   }
 }

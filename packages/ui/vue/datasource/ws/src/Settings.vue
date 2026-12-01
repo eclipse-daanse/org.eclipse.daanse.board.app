@@ -33,6 +33,6 @@ const connectionsFiltered = computed(() => {
   <!-- eslint-disable-next-line vue/no-mutating-props -->
   <DSelect v-model="config.connection" :label="t('Settings.connection')" :options="connectionsFiltered" label-key="name"
     value-key="uid" />
-  <DSwitch v-model="config.accumulate" :label="t('Ws.accumulate')" />
-  <DInput v-model="config.topic" :label="t('Ws.topic')"/>
+  <DSwitch v-model="config.accumulate" :label="t('Fields.accumulate')" />
+  <DInput v-model="config.topic" :label="t('Fields.topic')" :hint="t('Hints.topic')"/>
 </template>

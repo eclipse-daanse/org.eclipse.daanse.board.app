@@ -27,11 +27,18 @@ const RestDatasourceIdentifier = Symbol.for('RestStoreFactory')
 import Preview from './Preview.vue'
 import MapView from './MapView.vue'
 import Settings from './Settings.vue'
+import { NAMESPACE } from './i18n'
 
 const previewSymbol = Symbol.for('RestPreview')
 const mapSymbol = Symbol.for('RestMapView')
 const settingsSymbol = Symbol.for('RestSettings')
 
+/*
+ * What the type is called, what it is for, and what each field the
+ * create wizard asks for means - read by the shell under the namespace the
+ * type registers with (#1448).
+ * i18n-keys: datasourceRest:Type.*, i18n-keys: datasourceRest:Fields.*, i18n-keys: datasourceRest:Hints.*
+ */
 export function activate({ services }: ActivationContext) {
   services.register('RestPreview', Preview)
   services.register('RestMapView', MapView)
@@ -40,9 +47,12 @@ export function activate({ services }: ActivationContext) {
   services
     .getRequired<DatasourceRepository>(DATASOURCE_REPOSITORY)
     .registerDatasourceType('rest', {
+      namespace: NAMESPACE,
       answers: ['DataTable', 'object', 'string'],
       icon: 'api',
       connections: ['rest'],
+      /* Reads a path below that connection (#1515). */
+      readsPath: true,
       Model: MODEL_ECORE,
       Store: RestDatasourceIdentifier,
       Preview: previewSymbol,

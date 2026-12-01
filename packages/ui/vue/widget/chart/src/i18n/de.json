@@ -50,6 +50,23 @@
     "backgroundColorHint": "Balken, Torte, gefüllte Fläche",
     "valueFormula": "Formel"
   },
+  "FormSeriesHelp": {
+    "label": "Der Name dieser Reihe im Diagramm. Bleibt das Feld leer, gilt der Name aus der Datenquelle.",
+    "seriesIndex": "Für welche Reihe der Daten diese Einstellungen gelten. Gezählt wird ab 0.",
+    "chartType": "Wie diese Reihe gezeichnet wird: Balken, Linie, Radar, Torte, Ring oder Polarfläche. Bleibt das Feld leer, gilt der Typ des Diagramms.",
+    "xAxisId": "Die X-Achse, die diese Reihe nutzt, etwa x, x1 oder x2.",
+    "yAxisId": "Die Y-Achse, die diese Reihe nutzt, etwa y, y1 oder y2.",
+    "yAxisTitle": "Der Titel der Y-Achse dieser Reihe, etwa Temperatur (°C).",
+    "borderColor": "Die Farbe der Linie und der Ränder dieser Reihe, etwa #FF6384 oder rgba(255,99,132,1).",
+    "borderWidth": "Die Linienstärke in Pixeln.",
+    "borderDash": "Ob die Linie durchgezogen, gestrichelt oder gepunktet ist.",
+    "fill": "Füllt die Fläche unter der Linie.",
+    "backgroundColor": "Die Füllfarbe dieser Reihe, etwa rgba(75, 192, 192, 0.2).",
+    "showPoints": "Zeigt die Datenpunkte auf der Linie.",
+    "pointColor": "Die Farbe der Punkte.",
+    "pointSize": "Der Radius der Punkte in Pixeln.",
+    "valueFormula": "Ein JavaScript-Ausdruck für jeden Wert dieser Reihe. Der Rohwert heißt value. Beispiel: (value - 32) * 5 / 9 rechnet Fahrenheit in Celsius um."
+  },
   "Form": {
     "typeGroup": "Diagrammtyp",
     "chartType": "Typ",
@@ -84,6 +101,32 @@
     "lineTension": "Linienkrümmung (0 = gerade, 0,35 = weich)",
     "xTicksHorizontal": "Beschriftung der x-Achse waagerecht",
     "xTicksLimit": "Höchstens so viele Beschriftungen der x-Achse (0 = so viele wie passen)"
+  },
+  "FormHelp": {
+    "chartType": "Wie die Reihen gezeichnet werden: Balken, Linie, Radar, Torte, Ring oder Polarfläche. Eine Reihe mit eigenem Typ behält ihn.",
+    "barOrientation": "Ob die Balken senkrecht stehen oder waagerecht liegen.",
+    "stacked": "Stapelt die Balken aller Reihen übereinander.",
+    "seriesSettings": "Einstellungen für einzelne Reihen, etwa Typ, Achse oder Farben. Eine Reihe ohne Eintrag nutzt die Einstellungen unten.",
+    "borderColor": "Die Farbe der Linien und Balkenränder, etwa #FF6384 oder rgba(255,99,132,1).",
+    "borderWidth": "Die Linienstärke in Pixeln.",
+    "borderDash": "Ob die Linie durchgezogen, gestrichelt oder gepunktet ist.",
+    "lineTension": "Wie stark eine Linie zwischen ihren Punkten gebogen ist: 0 zeichnet gerade Linien, etwa 0,35 eine weiche Kurve. Gilt für jede Linienreihe.",
+    "fill": "Füllt die Fläche unter der Linie.",
+    "backgroundColor": "Die Füllfarbe, etwa rgba(75, 192, 192, 0.2).",
+    "showPoints": "Zeigt die Datenpunkte auf der Linie.",
+    "pointColor": "Die Farbe der Punkte.",
+    "pointSize": "Der Radius der Punkte in Pixeln.",
+    "showHorizontalGrid": "Zeigt waagerechte Gitterlinien.",
+    "horizontalGridColor": "Die Farbe der waagerechten Gitterlinien.",
+    "horizontalGridWidth": "Die Stärke der waagerechten Gitterlinien.",
+    "showVerticalGrid": "Zeigt senkrechte Gitterlinien.",
+    "verticalGridColor": "Die Farbe der senkrechten Gitterlinien.",
+    "verticalGridWidth": "Die Stärke der senkrechten Gitterlinien.",
+    "xAxisTitle": "Der Titel der X-Achse, etwa Zeit oder Datum.",
+    "yAxisTitle": "Der Titel der Y-Achse, etwa Temperatur (°C) oder Niederschlag (mm).",
+    "xTicksHorizontal": "Hält die Beschriftungen der x-Achse waagerecht. Was nicht passt, fällt weg. Ist das aus, werden enge Beschriftungen gedreht.",
+    "xTicksLimit": "Höchstens so viele Beschriftungen der x-Achse. Bei 0 erscheinen so viele, wie passen.",
+    "dateDisplayFormat": "Wie Datum und Uhrzeit an der X-Achse geschrieben werden, etwa dd.MM.yyyy, yyyy-MM-dd HH:mm oder HH:mm:ss."
   },
   "Options": {
     "borderDash": {

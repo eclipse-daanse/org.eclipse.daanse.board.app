@@ -36,6 +36,8 @@ export interface IRssParseResult {
 @injectable()
 export class RssStore extends BaseDatasource {
   private connection: any
+  /* The feed's path below the connection's address; empty where the address is the feed. */
+  private resourceUrl = ''
 
   @inject(CONNECTION_REPOSITORY)
   private connectionRepository!: ConnectionRepository
@@ -44,6 +46,7 @@ export class RssStore extends BaseDatasource {
     super.init(configuration)
 
     this.connection = configuration.connection
+    this.resourceUrl = configuration.resourceUrl ?? ''
   }
 
   async getOriginalData() {
@@ -53,7 +56,7 @@ export class RssStore extends BaseDatasource {
     const connection = this.connectionRepository.getConnection(
       this.connection,
     ) as IConnection
-    const req = await connection.fetch({} as any)
+    const req = await connection.fetch({ url: this.resourceUrl } as any)
     return req
   }
 
@@ -64,7 +67,7 @@ export class RssStore extends BaseDatasource {
     const connection = this.connectionRepository.getConnection(
       this.connection,
     ) as IConnection
-    const req = await connection.fetch({} as any)
+    const req = await connection.fetch({ url: this.resourceUrl } as any)
     if (type === 'object') {
       return req
     } else if (type === 'string') {

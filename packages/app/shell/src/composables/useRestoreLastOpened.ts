@@ -11,8 +11,10 @@
  *   Smart City Jena
  **********************************************************************/
 
+import { shownEntryName } from 'org.eclipse.daanse.board.app.lib.api.persistence'
 import { useLastOpenedState } from './useLastOpenedState'
 import { useWorkspaceFile, useWorkspaceOrigin } from './useWorkspaceFile'
+import { useUnsavedChanges } from './unsavedChanges'
 
 /**
  * Coming up with what this browser had open.
@@ -49,10 +51,21 @@ export function useRestoreLastOpened() {
     if (wanted && last.boardId !== wanted) return false
 
     try {
-      load(last.data, last.name)
+      /* A name remembered before #1450 may still be encoded - "Wetter%20Jena". */
+      load(last.data, last.name === undefined ? undefined : shownEntryName(last.name))
       /* And where it was written to, so saving stays a write rather
         than a question about where. */
-      origin.value = last.origin
+      origin.value = last.origin ? { ...last.origin, name: shownEntryName(last.origin.name) } : undefined
+      /*
+       * load() counts what it loaded as stored. What a reload brings back is
+       * the work as it was, which is stored only if it was saved (#1468).
+       * Only a state that says it was saved counts as saved: a board without
+       * an origin is stored nowhere, and a state remembered before the flag
+       * existed cannot say - taking it as saved is how the work was lost.
+       * Unsaved also arms the leave guard, so a board stored nowhere asks on
+       * every reload until it is saved somewhere; that is what it is.
+       */
+      if (last.unsaved !== false || !last.origin) useUnsavedChanges()?.markUnsaved()
       return true
     } catch {
       /*

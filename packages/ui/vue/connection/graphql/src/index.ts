@@ -26,15 +26,23 @@ import type { ActivationContext } from 'org.eclipse.daanse.board.app.lib.core'
 // denotes the same symbol the factory package exports.
 const GraphqlConnectionIdentifier = Symbol.for('GraphQLConnectionFactory')
 import Settings from './Settings.vue'
+import { NAMESPACE } from './i18n'
 
 const settingsSymbol = Symbol.for('GraphqlConnectionSettings')
 
+/*
+ * What the type is called, what it is for, and what each field the
+ * create wizard asks for means - read by the shell under the namespace the
+ * type registers with (#1448).
+ * i18n-keys: connectionGraphql:Type.*, i18n-keys: connectionGraphql:Fields.*, i18n-keys: connectionGraphql:Hints.*
+ */
 export function activate({ services }: ActivationContext) {
   services.register('GraphqlConnectionSettings', Settings)
 
   services
     .getRequired<ConnectionRepository>(CONNECTION_REPOSITORY)
     .registerConnectionType('graphql', {
+      namespace: NAMESPACE,
       icon: 'hub',
       Model: MODEL_ECORE,
       Connection: GraphqlConnectionIdentifier,
@@ -48,3 +56,6 @@ export function deactivate({ services }: ActivationContext) {
     .unregisterConnectionType('graphql')
   services.unregister('GraphqlConnectionSettings')
 }
+
+/* Its texts - collected by lib.i18next, see src/i18n. */
+export { ConnectionGraphqlTranslations } from './i18n'

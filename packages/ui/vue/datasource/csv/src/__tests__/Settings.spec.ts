@@ -105,7 +105,7 @@ describe('CSV Datasource Settings.vue', () => {
     const english: Record<string, string> = {
       'datasourceCsv:Csv.separators.comma': 'Comma (,)',
       'datasourceCsv:Csv.separators.semicolon': 'Semicolon (;)',
-      'datasourceCsv:Settings.path': 'Path',
+      'datasourceCsv:Fields.resourceUrl': 'Path',
     }
     const i18n = { language: 'en', t: (key: string) => english[key] ?? key }
     const config = { connection: '', resourceUrl: '', separators: [','], skipRowsFromStart: 0, skipRowsFromEnd: 0, pollingEnabled: false }

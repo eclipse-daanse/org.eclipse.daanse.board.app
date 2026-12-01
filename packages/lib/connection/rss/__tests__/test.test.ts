@@ -12,27 +12,18 @@
  **********************************************************************/
 
 import assert from 'assert';
-import { describe, test, vi, beforeEach, expect } from 'vitest';
+import { describe, test, vi, afterEach, expect } from 'vitest';
 import { DefaultServiceRegistry } from '@eclipse-daanse/tsm';
-import Parser from 'rss-parser/dist/rss-parser.js';
-import { activate, factorySymbol as rssFactorySymbol, RssConnection } from '../src/index';
+import { activate, factorySymbol as rssFactorySymbol, FeedUnreadable, RssConnection } from '../src/index';
 
-// Mock rss-parser/dist/rss-parser.js
-const mockParseURL = vi.fn().mockResolvedValue({
-  title: 'Mocked Feed',
-  items: [{ title: 'Item 1', link: 'http://example.com/1' }]
-});
-
-vi.mock('rss-parser/dist/rss-parser.js', () => {
-  return {
-    default: function() {
-      return {
-        parseURL: mockParseURL
-      };
-    }
-  };
-});
-
+/* A feed as a server sends it, trimmed to what the parser has to read. */
+const FEED = `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel>
+  <title>Recorded Feed</title>
+  <link>https://example.com/</link>
+  <item><title>Item 1</title><link>https://example.com/1</link></item>
+  <item><title>Item 2</title><link>https://example.com/2</link></item>
+</channel></rss>`;
 
 /*
  * The package registers its factory when it is activated; the Inversify
@@ -48,8 +39,8 @@ function factoryOf() {
 }
 
 describe('RSS Connection Unit/Integration Tests', () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
+  afterEach(() => {
+    vi.unstubAllGlobals();
   });
 
   test('factory is bound and registers correctly in container', () => {
@@ -69,16 +60,61 @@ describe('RSS Connection Unit/Integration Tests', () => {
     assert.strictEqual(invalid, false, 'Config without URL should fail validation');
   });
 
-  test('fetch calls rss-parser and prepends proxy', async () => {
-    const factory = factoryOf();
-    const config = { url: 'example.com/rss.xml', uid: 'rss-test-3', type: 'rss', name: 'RSS 3' };
-    const connection = factory(config);
+  /* #1513: no public proxy in between - the feed's own address, and the path a source adds. */
+  test('fetches the feed from its own address and parses it', async () => {
+    const fetch = vi.fn(async () => new Response(FEED, { status: 200 }));
+    vi.stubGlobal('fetch', fetch);
+    const connection = factoryOf()({ url: 'https://example.com/', uid: 'rss-test-3', type: 'rss', name: 'RSS 3' } as never) as RssConnection;
 
-    const data = await connection.fetch({});
-    expect(mockParseURL).toHaveBeenCalledWith('https://cors-anywhere.herokuapp.com/example.com/rss.xml');
-    assert.deepStrictEqual(data, {
-      title: 'Mocked Feed',
-      items: [{ title: 'Item 1', link: 'http://example.com/1' }]
-    }, 'Fetch should return mocked feed data');
+    const feed = await connection.fetch({ url: 'rss.xml' } as never);
+
+    expect(fetch).toHaveBeenCalledOnce();
+    expect(fetch.mock.calls[0]).toEqual(['https://example.com/rss.xml']);
+    expect(feed.title).toBe('Recorded Feed');
+    expect(feed.items.map((item: { title: string }) => item.title)).toEqual(['Item 1', 'Item 2']);
+  });
+
+  test('uses a whole address a source holds as it is, not after its own', async () => {
+    const fetch = vi.fn(async () => new Response(FEED, { status: 200 }));
+    vi.stubGlobal('fetch', fetch);
+    const connection = factoryOf()({ url: 'https://example.com/rss.xml', uid: 'rss-test-7', type: 'rss', name: 'RSS 7' } as never) as RssConnection;
+
+    await connection.fetch({ url: 'https://example.com/rss.xml' } as never);
+
+    expect(fetch.mock.calls[0]).toEqual(['https://example.com/rss.xml']);
+  });
+
+  test('says it is CORS when the server answers but not to this page', async () => {
+    /* The browser's TypeError for the read, an opaque answer for the no-cors probe. */
+    vi.stubGlobal('fetch', vi.fn(async (_url: string, init?: RequestInit) => {
+      if (init?.mode === 'no-cors') return { ok: false, status: 0, type: 'opaque' };
+      throw new TypeError('Failed to fetch');
+    }));
+    const connection = factoryOf()({ url: 'https://no-cors.example.com/feed', uid: 'rss-test-4', type: 'rss', name: 'RSS 4' } as never) as RssConnection;
+
+    const failure = await connection.fetch({} as never).catch((error: unknown) => error);
+
+    expect(failure).toBeInstanceOf(FeedUnreadable);
+    expect((failure as FeedUnreadable).reason).toBe('cors');
+  });
+
+  test('says it is unreachable when nothing answers at all', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => {
+      throw new TypeError('Failed to fetch');
+    }));
+    const connection = factoryOf()({ url: 'https://nowhere.example.com/feed', uid: 'rss-test-5', type: 'rss', name: 'RSS 5' } as never) as RssConnection;
+
+    const failure = await connection.fetch({} as never).catch((error: unknown) => error);
+
+    expect((failure as FeedUnreadable).reason).toBe('unreachable');
+  });
+
+  test('passes on the status of an answer that is an error', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('gone', { status: 404 })));
+    const connection = factoryOf()({ url: 'https://example.com/old-feed', uid: 'rss-test-6', type: 'rss', name: 'RSS 6' } as never) as RssConnection;
+
+    const failure = await connection.fetch({} as never).catch((error: unknown) => error);
+
+    expect(failure).toMatchObject({ reason: 'status', status: 404 });
   });
 });

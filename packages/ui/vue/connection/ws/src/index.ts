@@ -26,15 +26,23 @@ import type { ActivationContext } from 'org.eclipse.daanse.board.app.lib.core'
 // denotes the same symbol the factory package exports.
 const WSConnectionIdentifier = Symbol.for('WSConnectionFactory')
 import Settings from './Settings.vue'
+import { NAMESPACE } from './i18n'
 
 const settingsSymbol = Symbol.for('WsConnectionSettings')
 
+/*
+ * What the type is called, what it is for, and what each field the
+ * create wizard asks for means - read by the shell under the namespace the
+ * type registers with (#1448).
+ * i18n-keys: connectionWs:Type.*, i18n-keys: connectionWs:Fields.*, i18n-keys: connectionWs:Hints.*
+ */
 export function activate({ services }: ActivationContext) {
   services.register('WsConnectionSettings', Settings)
 
   services
     .getRequired<ConnectionRepository>(CONNECTION_REPOSITORY)
     .registerConnectionType('ws', {
+      namespace: NAMESPACE,
       icon: 'bolt',
       Model: MODEL_ECORE,
       Connection: WSConnectionIdentifier,
@@ -48,3 +56,6 @@ export function deactivate({ services }: ActivationContext) {
     .unregisterConnectionType('ws')
   services.unregister('WsConnectionSettings')
 }
+
+/* Its texts - collected by lib.i18next, see src/i18n. */
+export { ConnectionWsTranslations } from './i18n'

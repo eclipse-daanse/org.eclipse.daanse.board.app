@@ -17,6 +17,8 @@ import {
   identifier,
 } from 'org.eclipse.daanse.board.app.lib.api.connection'
 import { DButton, DIconPicker, DInput, DSelect } from 'org.eclipse.daanse.board.app.ui.vue.controls'
+import { useTypeTexts } from '../../composables/useTypeTexts'
+import TechnicalDetails from '../common/TechnicalDetails.vue'
 import TagInput from '../datasources/TagInput.vue'
 import { useRegistrations, useTranslation } from 'org.eclipse.daanse.board.app.ui.vue.composables'
 
@@ -34,7 +36,22 @@ const props = withDefaults(
   { view: 'settings' },
 )
 
-const emit = defineEmits(['close'])
+/*
+ * `createDatasource` is a preview's: what it shows, asked to become a data
+ * source on this connection. The editor adds which connection that is and
+ * carries it up to the page that holds the dialog, as DatasourceEditor
+ * does for a catalogue hit (#1161).
+ */
+const emit = defineEmits<{
+  close: []
+  createDatasource: [
+    proposal: { connection: string; type?: string; name?: string; config?: Record<string, unknown> },
+  ]
+}>()
+
+function createDatasource(proposal: { type?: string; name?: string; config?: Record<string, unknown> }) {
+  emit('createDatasource', { ...proposal, connection: props.itemId })
+}
 const { t } = useTranslation('shell')
 
 const connectionProxy = ref({} as any)
@@ -44,6 +61,12 @@ const connectionRepository = inject<ConnectionRepository>(identifier)!
 const availableConnections = useRegistrations(
   connectionRepository,
   () => connectionRepository.registeredConnections,
+)
+
+/* The types by name, the id kept as the value a board stores (#1448). */
+const { nameOf } = useTypeTexts('connection')
+const typeOptions = computed(() =>
+  availableConnections.value.map((each: string) => ({ value: each, label: nameOf(each) })),
 )
 
 /*
@@ -64,9 +87,15 @@ onMounted(() => {
     : { tags: [] }
 })
 
-const typeIcon = computed(
-  () => connectionRepository.getConnectionIdentifiers(connectionProxy.value.type)?.icon ?? 'link',
+/* What the connection's type registered, followed: the type's bundle may
+  register it after this editor mounted, on a reload into its page (#1519). */
+const identifiers = useRegistrations(connectionRepository, () =>
+  connectionProxy.value.type
+    ? connectionRepository.getConnectionIdentifiers(connectionProxy.value.type)
+    : undefined,
 )
+
+const typeIcon = computed(() => identifiers.value?.icon ?? 'link')
 
 /* Every tag already in use, so the same thing is not filed twice. */
 const knownTags = computed(() => {
@@ -78,24 +107,18 @@ const knownTags = computed(() => {
 })
 
 const settingsComponent = computed(() => {
-  const identifiers = connectionRepository.getConnectionIdentifiers(connectionProxy.value.type)
+  const registered = identifiers.value
+  if (!registered) return null
 
-  if (!identifiers) {
-    return null
-  }
-
-  return connectionRepository.resolveIdentifier(identifiers.Settings)
+  return connectionRepository.resolveIdentifier(registered.Settings)
 })
 
 /* Absent for every type that has nothing to look at, which is most of them. */
 const previewComponent = computed(() => {
-  const identifiers = connectionRepository.getConnectionIdentifiers(connectionProxy.value.type)
+  const registered = identifiers.value
+  if (!registered?.Preview) return null
 
-  if (!identifiers?.Preview) {
-    return null
-  }
-
-  return connectionRepository.resolveIdentifier(identifiers.Preview)
+  return connectionRepository.resolveIdentifier(registered.Preview)
 })
 
 const saveConnection = () => {
@@ -118,9 +141,11 @@ const saveConnection = () => {
   <div class="editor" :class="{ 'editor--preview': view === 'preview' }">
     <template v-if="view === 'settings'">
       <div class="editor__fields">
-        <DInput v-model="connectionProxy.uid" label="UID" readonly />
         <DInput v-model="connectionProxy.name" :label="t('Editor.name')" />
-        <DSelect v-model="connectionProxy.type" :label="t('Editor.type')" :options="availableConnections" />
+        <DSelect v-model="connectionProxy.type" :label="t('Editor.type')" :options="typeOptions" value-key="value" label-key="label" />
+        <!-- What the type needs comes right after what it is called: the
+          address or path is what a person opens the settings for (#1457) -->
+        <component :is="settingsComponent" :config="connectionProxy.config" />
         <DIconPicker
           v-model="connectionProxy.icon"
           :label="t('Editor.icon')"
@@ -133,7 +158,7 @@ const saveConnection = () => {
           :hint="t('Connection.tagsHint')"
           :known="knownTags"
         />
-        <component :is="settingsComponent" :config="connectionProxy.config" />
+        <TechnicalDetails :uid="connectionProxy.uid" />
       </div>
       <div class="editor__actions">
         <DButton intent="quiet" @click="$emit('close')">{{ t('common:Action.close') }}</DButton>
@@ -146,7 +171,7 @@ const saveConnection = () => {
       address would only fail to answer. -->
     <template v-else>
       <div class="editor__preview">
-        <component :is="previewComponent" :item-id="itemId" />
+        <component :is="previewComponent" :item-id="itemId" @create-datasource="createDatasource" />
       </div>
     </template>
   </div>

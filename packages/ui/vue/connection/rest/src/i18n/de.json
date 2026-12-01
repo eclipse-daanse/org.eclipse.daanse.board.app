@@ -2,18 +2,80 @@
   "Rest": {
     "invalidUrl": "Keine gültige http-, https- oder data-Adresse",
     "minTtl": "Mindestens {{ms}} ms",
-    "unchecked": "Noch nicht geprüft",
-    "reachable": "Erreichbar ({{status}})",
-    "unreachable": "Nicht erreichbar ({{status}})",
-    "error": "Fehler",
     "cache": "Antworten zwischenspeichern",
     "ttl": "Haltbarkeit",
     "ttlHint": "Wie lange eine Antwort wiederverwendet wird, bevor neu gefragt wird."
   },
   "Fields": {
-    "url": "Adresse"
+    "url": "Basisadresse"
   },
   "Hints": {
     "url": "Die Basisadresse der API; eine Datenquelle fragt einen Pfad darunter ab."
+  },
+  "Reach": {
+    "unchecked": "Noch nicht geprüft",
+    "checking": "Wird geprüft …",
+    "check": "Verbindung prüfen",
+    "ok": "Erreichbar ({{status}})",
+    "answers": "Server erreichbar",
+    "answersWhy": "Die Basisadresse selbst liefert keine Daten (HTTP {{status}}) – das ist bei vielen APIs normal. Eine Datenquelle fragt einen Pfad darunter ab.",
+    "cors": "Server antwortet, erlaubt diesem Board aber keinen Zugriff (CORS)",
+    "corsWhy": "Der Server erlaubt Browserseiten anderer Adressen nicht, seine Antworten zu lesen. Abhilfe schafft eine Freigabe auf dem Server (Access-Control-Allow-Origin) oder ein Proxy.",
+    "timeout": "Keine Antwort nach {{seconds}} s",
+    "unreachable": "Nicht erreichbar",
+    "unreachableWhy": "Keine Antwort vom Server. Bitte Adresse und Netzwerk prüfen.",
+    "pathOk": "Antwort erhalten ({{status}})",
+    "pathAnswers": "Server antwortet mit {{status}}",
+    "pathAnswersWhy": "Unter diesem Pfad liefert der Server keine Daten. Was er stattdessen sagt, steht unten."
+  },
+  "Preview": {
+    "path": "Pfad",
+    "pathHint": "Relativ zur Adresse der Verbindung:",
+    "read": "Abrufen",
+    "createDatasource": "Datenquelle daraus anlegen",
+    "notLive": "Die Verbindung ist noch nicht vollständig eingerichtet. Bitte zuerst die Adresse in den Einstellungen speichern.",
+    "empty": "Die Antwort ist leer.",
+    "truncated": "Nur die ersten {{count}} Zeichen werden angezeigt.",
+    "start": "Gib einen Pfad unter der Basisadresse ein und klicke „{{action}}“. Die Antwort erscheint hier.",
+    "example": "Beispiel: Bei der Basisadresse https://api.example.com/v1/ fragt der Pfad items die Adresse https://api.example.com/v1/items ab. Welche Pfade es gibt, steht in der Dokumentation der API.",
+    "knownPaths": "Pfade, die Datenquellen dieser Verbindung schon abfragen:",
+    "createAfterRead": "Zuerst einen Pfad abrufen, der Daten liefert."
+  },
+  "Placeholders": {
+    "url": "https://api.example.com/v1/"
+  },
+  "Type": {
+    "name": "REST",
+    "summary": "Ein Webdienst über HTTP. Datenquellen darauf lesen einen Pfad unter seiner Adresse."
+  },
+  "FromUrl": {
+    "address": "Adresse (URL)",
+    "addressHint": "Die ganze Adresse, wie sie in der Dokumentation der API oder im Browser steht.",
+    "problem": {
+      "invalid": "Das ist keine vollständige Adresse. Sie beginnt mit https:// oder http://.",
+      "scheme": "Nur Adressen mit https:// oder http:// lassen sich lesen.",
+      "credentials": "Die Adresse enthält Benutzername oder Passwort. So wird sie nicht gelesen und nicht gespeichert: Eine REST-Verbindung kann noch keine Zugangsdaten halten. Gib die Adresse ohne „name:passwort@“ ein."
+    },
+    "nothing": "Es wird nichts angelegt: Aus dieser Adresse kamen keine Daten.",
+    "split": "Basisadresse und Pfad",
+    "splitHint": "Klicke auf das Stück, mit dem der Pfad beginnen soll. Alles davor ist die Basisadresse der Verbindung.",
+    "base": "Basisadresse",
+    "connection": "Verbindung",
+    "connectionName": "Name der Verbindung",
+    "reused": "Die vorhandene Verbindung „{{name}}“ hat diese Basisadresse und wird verwendet.",
+    "datasource": "Datenquelle",
+    "datasourceName": "Name der Datenquelle",
+    "parameter": "Parameter",
+    "value": "Wert",
+    "secrets": "Diese Parameter sehen aus wie Zugangsdaten: {{names}}. Sie würden als Klartext in der Datenquelle gespeichert und mit dem Board weitergegeben. Eine REST-Verbindung kann Zugangsdaten noch nicht getrennt halten.",
+    "secretsAccept": "Trotzdem so anlegen",
+    "answer": "Antwort",
+    "cancel": "Abbrechen",
+    "create": "Anlegen",
+    "kind": "Erkannt als",
+    "createAs": "Als {{type}} anlegen",
+    "asRest": "Allgemein: Basisadresse und Pfad selbst wählen, die Antwort als JSON lesen.",
+    "createKind": "Anlegen als",
+    "asPath": "Basisadresse und Pfad selbst wählen."
   }
 }

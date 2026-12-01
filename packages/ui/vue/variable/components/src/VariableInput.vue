@@ -12,16 +12,18 @@ Contributors:
 -->
 <script setup lang="ts">
 /*
- * A value typed in, or a variable to take it from.
+ * A value typed in, or a variable to take it from - for a setting held in
+ * a VariableWrapper.
  *
- * The control itself comes from the caller through the slot; this adds the
- * switch beside it and, when it is thrown, the list of variables to bind
- * to.
+ * The look and the list are VariableBinding's, shared with every other
+ * place a value can be bound (#1508); this is only the adapter between
+ * that and the wrapper: a chosen name is set on the wrapper, a typed value
+ * written into it.
  */
-import { inject, onMounted, ref, computed, watch } from 'vue'
+import { inject, ref, computed, watch } from 'vue'
 import { identifier, VariableRepository } from 'org.eclipse.daanse.board.app.lib.api.variable'
-import { VariableWrapper, useTranslation } from 'org.eclipse.daanse.board.app.ui.vue.composables'
-import { DIcon, DSelect } from 'org.eclipse.daanse.board.app.ui.vue.controls'
+import { VariableWrapper } from 'org.eclipse.daanse.board.app.ui.vue.composables'
+import VariableBinding from './VariableBinding.vue'
 
 /*
  * Resolved here, which is the only place inject() works. It used to be
@@ -32,16 +34,7 @@ const variableRepository = inject<VariableRepository>(identifier)!
 
 const model = defineModel<VariableWrapper<any>>({ required: true })
 const props = defineProps<{ label?: string }>()
-const { t } = useTranslation('variableComponents')
 
-interface VariableOption {
-  /** What the variable is called - what a binding is stored as. */
-  name: string
-  /** The name with what it currently says, which is what the list shows. */
-  text: string
-}
-
-const options = ref<VariableOption[]>([])
 const usesVariable = ref(false)
 
 watch(
@@ -51,21 +44,6 @@ watch(
   },
   { immediate: true },
 )
-
-/*
- * The value in the label rather than in a slot: the list used to render
- * "name (value)" through two of the framework's own slots, one for the
- * closed control and one for each row, saying the same thing twice.
- */
-function describe(name: string): VariableOption {
-  const variable = variableRepository?.getVariable(name)
-  const value = variable?.value
-  return { name, text: value === undefined || value === null ? name : `${name} (${value})` }
-}
-
-onMounted(() => {
-  options.value = (variableRepository?.getAllVariables() ?? []).map(([name]) => describe(name))
-})
 
 /** Which variable is bound, as its name. */
 const boundName = computed<string>({
@@ -99,66 +77,13 @@ const onChange = (given: unknown) => {
 </script>
 
 <template>
-  <div v-if="model" class="variable-input">
-    <div class="input-block">
-      <slot v-if="!usesVariable" :value="model.value" :change="onChange" />
-
-      <DSelect
-        v-else
-        v-model="boundName"
-        :label="props.label"
-        :options="options"
-        label-key="text"
-        value-key="name"
-        :placeholder="t('Input.choose')"
-      />
-    </div>
-
-    <!-- The switch, and whether it is thrown: bound is the accent, typed
-        in is the quiet colour every other secondary mark uses. -->
-    <button
-      type="button"
-      class="toggle"
-      :aria-pressed="usesVariable"
-      :title="usesVariable ? t('Input.ownValue') : t('Input.bind')"
-      @click="usesVariable = !usesVariable"
-    >
-      <DIcon name="code" size="sm" :tone="usesVariable ? 'color-accent' : 'color-dim'" />
-    </button>
-  </div>
+  <VariableBinding
+    v-if="model"
+    v-model:using="usesVariable"
+    v-model:bound="boundName"
+    class="variable-input"
+    :label="props.label"
+  >
+    <slot :value="model.value" :change="onChange" />
+  </VariableBinding>
 </template>
-
-<style scoped>
-.variable-input {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 6px;
-  width: 100%;
-}
-
-.input-block {
-  flex-grow: 1;
-  min-width: 0;
-}
-
-.toggle {
-  display: flex;
-  align-items: center;
-  margin-bottom: 6px;
-  padding: 3px;
-  border: 0;
-  border-radius: var(--radius-xs);
-  background: none;
-  cursor: pointer;
-}
-
-.toggle:hover {
-  background-color: color-mix(in srgb, var(--color-pane) 70%, transparent);
-}
-
-.toggle:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: -1px;
-}
-</style>

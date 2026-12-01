@@ -20,5 +20,9 @@
       "timestamp": "Zeitpunkt"
     },
     "previewHint": "Datenquellen und Datenströme einrichten, um eine Vorschau zu sehen"
+  },
+  "Type": {
+    "name": "SensorThings-Diagramm",
+    "summary": "Macht aus ausgewählten SensorThings-Datenströmen Reihen für ein Diagramm."
   }
 }
