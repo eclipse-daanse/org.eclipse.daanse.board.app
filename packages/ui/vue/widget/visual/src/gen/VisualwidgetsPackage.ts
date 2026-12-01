@@ -22,6 +22,7 @@ import { BasicEPackage, BasicEClass, BasicEAttribute, BasicEReference, EPackageR
 import type { EClass, EAttribute, EReference, EEnum, EDataType } from '@emfts/core';
 import { VisualwidgetsFactory } from './VisualwidgetsFactory.js';
 import { VisualKind } from './VisualKind.js';
+import { VisualRepeat } from './VisualRepeat.js';
 import { VisualPalette } from './VisualPalette.js';
 
 /**
@@ -75,7 +76,15 @@ export class VisualwidgetsPackage extends BasicEPackage {
     VISUAL_SETTINGS__SHOW_LABELS: null as unknown as EAttribute | EReference,
     VISUAL_SETTINGS__TOP_N: null as unknown as EAttribute | EReference,
     VISUAL_SETTINGS__FRAME_DURATION: null as unknown as EAttribute | EReference,
+    VISUAL_SETTINGS__TIMELINE: null as unknown as EAttribute | EReference,
+    VISUAL_SETTINGS__AUTOPLAY: null as unknown as EAttribute | EReference,
+    VISUAL_SETTINGS__REPEAT_BY: null as unknown as EAttribute | EReference,
+    VISUAL_SETTINGS__OPEN_COLUMN: null as unknown as EAttribute | EReference,
+    VISUAL_SETTINGS__CLOSE_COLUMN: null as unknown as EAttribute | EReference,
+    VISUAL_SETTINGS__LOW_COLUMN: null as unknown as EAttribute | EReference,
+    VISUAL_SETTINGS__HIGH_COLUMN: null as unknown as EAttribute | EReference,
     VISUAL_KIND: null as unknown as EEnum,
+    VISUAL_REPEAT: null as unknown as EEnum,
     VISUAL_PALETTE: null as unknown as EEnum,
   };
 
@@ -232,6 +241,69 @@ export class VisualwidgetsPackage extends BasicEPackage {
     visualSettingsClass.getEStructuralFeatures().push(visualSettings_frameDuration);
     VisualwidgetsPackage.Literals.VISUAL_SETTINGS__FRAME_DURATION = visualSettings_frameDuration;
 
+    // Create timeline feature
+    const visualSettings_timeline = new BasicEAttribute();
+    visualSettings_timeline.setName('timeline');
+    visualSettings_timeline.setLowerBound(0);
+    visualSettings_timeline.setUpperBound(1);
+    visualSettings_timeline.setDefaultValueLiteral("true");
+    visualSettingsClass.getEStructuralFeatures().push(visualSettings_timeline);
+    VisualwidgetsPackage.Literals.VISUAL_SETTINGS__TIMELINE = visualSettings_timeline;
+
+    // Create autoplay feature
+    const visualSettings_autoplay = new BasicEAttribute();
+    visualSettings_autoplay.setName('autoplay');
+    visualSettings_autoplay.setLowerBound(0);
+    visualSettings_autoplay.setUpperBound(1);
+    visualSettings_autoplay.setDefaultValueLiteral("false");
+    visualSettingsClass.getEStructuralFeatures().push(visualSettings_autoplay);
+    VisualwidgetsPackage.Literals.VISUAL_SETTINGS__AUTOPLAY = visualSettings_autoplay;
+
+    // Create repeatBy feature
+    const visualSettings_repeatBy = new BasicEAttribute();
+    visualSettings_repeatBy.setName('repeatBy');
+    visualSettings_repeatBy.setLowerBound(0);
+    visualSettings_repeatBy.setUpperBound(1);
+    visualSettings_repeatBy.setDefaultValueLiteral("none");
+    visualSettingsClass.getEStructuralFeatures().push(visualSettings_repeatBy);
+    VisualwidgetsPackage.Literals.VISUAL_SETTINGS__REPEAT_BY = visualSettings_repeatBy;
+
+    // Create openColumn feature
+    const visualSettings_openColumn = new BasicEReference();
+    visualSettings_openColumn.setContainment(false);
+    visualSettings_openColumn.setName('openColumn');
+    visualSettings_openColumn.setLowerBound(0);
+    visualSettings_openColumn.setUpperBound(1);
+    visualSettingsClass.getEStructuralFeatures().push(visualSettings_openColumn);
+    VisualwidgetsPackage.Literals.VISUAL_SETTINGS__OPEN_COLUMN = visualSettings_openColumn;
+
+    // Create closeColumn feature
+    const visualSettings_closeColumn = new BasicEReference();
+    visualSettings_closeColumn.setContainment(false);
+    visualSettings_closeColumn.setName('closeColumn');
+    visualSettings_closeColumn.setLowerBound(0);
+    visualSettings_closeColumn.setUpperBound(1);
+    visualSettingsClass.getEStructuralFeatures().push(visualSettings_closeColumn);
+    VisualwidgetsPackage.Literals.VISUAL_SETTINGS__CLOSE_COLUMN = visualSettings_closeColumn;
+
+    // Create lowColumn feature
+    const visualSettings_lowColumn = new BasicEReference();
+    visualSettings_lowColumn.setContainment(false);
+    visualSettings_lowColumn.setName('lowColumn');
+    visualSettings_lowColumn.setLowerBound(0);
+    visualSettings_lowColumn.setUpperBound(1);
+    visualSettingsClass.getEStructuralFeatures().push(visualSettings_lowColumn);
+    VisualwidgetsPackage.Literals.VISUAL_SETTINGS__LOW_COLUMN = visualSettings_lowColumn;
+
+    // Create highColumn feature
+    const visualSettings_highColumn = new BasicEReference();
+    visualSettings_highColumn.setContainment(false);
+    visualSettings_highColumn.setName('highColumn');
+    visualSettings_highColumn.setLowerBound(0);
+    visualSettings_highColumn.setUpperBound(1);
+    visualSettingsClass.getEStructuralFeatures().push(visualSettings_highColumn);
+    VisualwidgetsPackage.Literals.VISUAL_SETTINGS__HIGH_COLUMN = visualSettings_highColumn;
+
     // Create VisualKind enum
     const visualKindEnumType = new BasicEEnum();
     visualKindEnumType.setName('VisualKind');
@@ -366,6 +438,26 @@ export class VisualwidgetsPackage extends BasicEPackage {
       visualKindEnumType.addLiteral(literal);
     }
     {
+      const literal = new BasicEEnumLiteral();
+      literal.setName("CANDLESTICK");
+      literal.setValue(13);
+      literal.setLiteral("candlestick");
+      // the generated string constant is the literal's instance, so
+      // createFromString returns the value the generated type declares (#53)
+      literal.setInstance(VisualKind.CANDLESTICK);
+      visualKindEnumType.addLiteral(literal);
+    }
+    {
+      const literal = new BasicEEnumLiteral();
+      literal.setName("SANKEY3D");
+      literal.setValue(14);
+      literal.setLiteral("sankey3d");
+      // the generated string constant is the literal's instance, so
+      // createFromString returns the value the generated type declares (#53)
+      literal.setInstance(VisualKind.SANKEY3D);
+      visualKindEnumType.addLiteral(literal);
+    }
+    {
       const annotation = new BasicEAnnotation();
       annotation.setSource("http://www.eclipse.org/emf/2002/GenModel");
       annotation.getDetails().putByKey("documentation", "What the table is drawn as.");
@@ -373,6 +465,48 @@ export class VisualwidgetsPackage extends BasicEPackage {
     }
     VisualwidgetsPackage.Literals.VISUAL_KIND = visualKindEnumType;
     this.getEClassifiers().push(visualKindEnumType);
+
+    // Create VisualRepeat enum
+    const visualRepeatEnumType = new BasicEEnum();
+    visualRepeatEnumType.setName('VisualRepeat');
+    {
+      const literal = new BasicEEnumLiteral();
+      literal.setName("NONE");
+      literal.setValue(0);
+      literal.setLiteral("none");
+      // the generated string constant is the literal's instance, so
+      // createFromString returns the value the generated type declares (#53)
+      literal.setInstance(VisualRepeat.NONE);
+      visualRepeatEnumType.addLiteral(literal);
+    }
+    {
+      const literal = new BasicEEnumLiteral();
+      literal.setName("ROWS");
+      literal.setValue(1);
+      literal.setLiteral("rows");
+      // the generated string constant is the literal's instance, so
+      // createFromString returns the value the generated type declares (#53)
+      literal.setInstance(VisualRepeat.ROWS);
+      visualRepeatEnumType.addLiteral(literal);
+    }
+    {
+      const literal = new BasicEEnumLiteral();
+      literal.setName("COLUMNS");
+      literal.setValue(2);
+      literal.setLiteral("columns");
+      // the generated string constant is the literal's instance, so
+      // createFromString returns the value the generated type declares (#53)
+      literal.setInstance(VisualRepeat.COLUMNS);
+      visualRepeatEnumType.addLiteral(literal);
+    }
+    {
+      const annotation = new BasicEAnnotation();
+      annotation.setSource("http://www.eclipse.org/emf/2002/GenModel");
+      annotation.getDetails().putByKey("documentation", "What a chart is repeated by: once per member of the outermost level of the rows, or of the columns, side by side and on one scale.");
+      visualRepeatEnumType.getEAnnotations().push(annotation);
+    }
+    VisualwidgetsPackage.Literals.VISUAL_REPEAT = visualRepeatEnumType;
+    this.getEClassifiers().push(visualRepeatEnumType);
 
     // Create VisualPalette enum
     const visualPaletteEnumType = new BasicEEnum();
@@ -460,6 +594,13 @@ export class VisualwidgetsPackage extends BasicEPackage {
     (VisualwidgetsPackage.Literals.VISUAL_SETTINGS__SHOW_LABELS as BasicEAttribute).setEType(getEcorePackage().getEClassifier('EBoolean')!);
     (VisualwidgetsPackage.Literals.VISUAL_SETTINGS__TOP_N as BasicEAttribute).setEType(getEcorePackage().getEClassifier('EInt')!);
     (VisualwidgetsPackage.Literals.VISUAL_SETTINGS__FRAME_DURATION as BasicEAttribute).setEType(getEcorePackage().getEClassifier('EInt')!);
+    (VisualwidgetsPackage.Literals.VISUAL_SETTINGS__TIMELINE as BasicEAttribute).setEType(getEcorePackage().getEClassifier('EBoolean')!);
+    (VisualwidgetsPackage.Literals.VISUAL_SETTINGS__AUTOPLAY as BasicEAttribute).setEType(getEcorePackage().getEClassifier('EBoolean')!);
+    (VisualwidgetsPackage.Literals.VISUAL_SETTINGS__REPEAT_BY as BasicEAttribute).setEType(VisualwidgetsPackage.Literals.VISUAL_REPEAT);
+    (VisualwidgetsPackage.Literals.VISUAL_SETTINGS__OPEN_COLUMN as BasicEReference).setEType(requireEPackage('http://org.eclipse.daanse.board.app.lib.variables').getEClassifier('VariableWrapper')!);
+    (VisualwidgetsPackage.Literals.VISUAL_SETTINGS__CLOSE_COLUMN as BasicEReference).setEType(requireEPackage('http://org.eclipse.daanse.board.app.lib.variables').getEClassifier('VariableWrapper')!);
+    (VisualwidgetsPackage.Literals.VISUAL_SETTINGS__LOW_COLUMN as BasicEReference).setEType(requireEPackage('http://org.eclipse.daanse.board.app.lib.variables').getEClassifier('VariableWrapper')!);
+    (VisualwidgetsPackage.Literals.VISUAL_SETTINGS__HIGH_COLUMN as BasicEReference).setEType(requireEPackage('http://org.eclipse.daanse.board.app.lib.variables').getEClassifier('VariableWrapper')!);
 
     // ============================================
     // Set EOpposites (must be done after all features are created) (#59)

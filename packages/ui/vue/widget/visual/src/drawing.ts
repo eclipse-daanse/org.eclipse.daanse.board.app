@@ -36,6 +36,8 @@ import { waterfall } from './kinds/waterfall'
 import { chord } from './kinds/chord'
 import { boxplot } from './kinds/boxplot'
 import { cube } from './kinds/cube'
+import { candlestick } from './kinds/candlestick'
+import { sankey3d } from './kinds/sankey3d'
 
 export { HOME_VIEW, homeOf, SMALL, WORDS, type Drawing, type Look, type Option, type Problem, type Word } from './context'
 export { dayOf } from './kinds/calendar'
@@ -55,11 +57,13 @@ export const KINDS = [
   'chord',
   'boxplot',
   'cube',
+  'candlestick',
+  'sankey3d',
 ] as const
 export type Kind = (typeof KINDS)[number]
 
 /** The kinds drawn in a 3D box, which turn and take the lighting. */
-export const SPATIAL: ReadonlySet<Kind> = new Set(['bars3d', 'surface', 'scatter3d', 'cube'])
+export const SPATIAL: ReadonlySet<Kind> = new Set(['bars3d', 'surface', 'scatter3d', 'cube', 'sankey3d'])
 
 /** How each kind is drawn: one module each, under kinds/. */
 const DRAWERS: Record<Kind, (context: Context) => Drawing> = {
@@ -76,6 +80,8 @@ const DRAWERS: Record<Kind, (context: Context) => Drawing> = {
   chord,
   boxplot,
   cube,
+  candlestick,
+  sankey3d,
 }
 
 /** A kind by what is stored: the enum's name (BARS3D) or its literal (bars3d). */

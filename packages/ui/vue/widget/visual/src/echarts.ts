@@ -23,6 +23,7 @@ import * as echarts from 'echarts/core'
 import {
   BarChart,
   BoxplotChart,
+  CandlestickChart,
   ChordChart,
   CustomChart,
   HeatmapChart,
@@ -34,8 +35,10 @@ import {
 } from 'echarts/charts'
 import {
   CalendarComponent,
+  DataZoomComponent,
   GraphicComponent,
   GridComponent,
+  LegendComponent,
   SingleAxisComponent,
   TimelineComponent,
   TitleComponent,
@@ -61,6 +64,9 @@ echarts.use([
   CustomChart,
   ChordChart,
   BoxplotChart,
+  CandlestickChart,
+  DataZoomComponent,
+  LegendComponent,
   ScatterChart,
   TitleComponent,
   TooltipComponent,

@@ -1,6 +1,11 @@
 {
   "Widget": {
-    "name": "Visualisierung"
+    "name": "Visualisierung",
+    "space": "3D-Diagramm",
+    "parts": "Teile eines Ganzen",
+    "flows": "Flüsse",
+    "time": "Zeitdiagramm",
+    "spread": "Veränderung und Streuung"
   },
   "Form": {
     "drawGroup": "Was gezeichnet wird",
@@ -17,10 +22,17 @@
     "motionGroup": "Bewegung",
     "autoRotate": "Langsam von selbst drehen",
     "topN": "Balken gleichzeitig",
-    "frameDuration": "Zeit je Schritt (ms)",
+    "frameDuration": "Zeit je Zeitraum (ms)",
     "displayGroup": "Anzeige",
     "showScale": "Werteskala zeigen",
-    "showLabels": "Namen zeigen"
+    "showLabels": "Namen zeigen",
+    "timeline": "Zeit als Zeitleiste abspielen",
+    "autoplay": "Von selbst abspielen",
+    "repeatBy": "Diagramm wiederholen für jedes",
+    "openColumn": "Eröffnung aus der Spalte",
+    "closeColumn": "Schluss aus der Spalte",
+    "lowColumn": "Tiefstwert aus der Spalte",
+    "highColumn": "Höchstwert aus der Spalte"
   },
   "Options": {
     "kind": {
@@ -36,7 +48,9 @@
       "waterfall": "Wasserfall",
       "chord": "Beziehungen im Kreis (Chord)",
       "boxplot": "Streuung (Boxplot)",
-      "cube": "Würfel"
+      "cube": "Würfel",
+      "candlestick": "Kerzen (Candlestick)",
+      "sankey3d": "Flüsse in Ebenen (3D-Sankey)"
     },
     "palette": {
       "aurora": "Polarlicht",
@@ -44,6 +58,11 @@
       "sunset": "Abendrot",
       "forest": "Wald",
       "mono": "Grautöne"
+    },
+    "repeatBy": {
+      "none": "Nichts - ein Diagramm",
+      "rows": "Element der Zeilen",
+      "columns": "Element der Spalten"
     }
   },
   "Placeholder": {
@@ -56,12 +75,12 @@
     "needsGrid": "Eine Fläche braucht mindestens zwei Zeilen und zwei Zahlenspalten.",
     "needsThreeNumbers": "Punkte im Raum brauchen drei Zahlenspalten.",
     "needsValues": "Keine Zeile hat einen Wert über null, der sich zeichnen ließe.",
-    "needsValues": "Keine Zeile hat einen Wert über null, der sich zeichnen ließe.",
     "needsFlows": "Keine Zeile führt von einem zum anderen. Nehmen Sie zwei Beschriftungsspalten oder Beschriftungen mit Ebenen.",
     "needsDates": "Keine Beschriftung in der Tabelle lässt sich als Tag lesen.",
     "needsSteps": "Ein Strom braucht seine Schichten über mindestens zwei Schritte: mehrere Zahlenspalten oder Beschriftungen, deren letzte Ebene der Schritt ist.",
-    "needsFlows": "Keine Zeile führt von einem zum anderen. Nehmen Sie zwei Beschriftungsspalten oder Beschriftungen mit Ebenen.",
-    "needsThreeAxes": "Ein Würfel braucht drei Achsen: Beschriftungen mit zwei Ebenen und mehrere Zahlenspalten, oder Beschriftungen mit drei Ebenen und eine Wertespalte."
+    "needsThreeAxes": "Ein Würfel braucht drei Achsen: Beschriftungen mit zwei Ebenen und mehrere Zahlenspalten, oder Beschriftungen mit drei Ebenen und eine Wertespalte.",
+    "needsCandles": "Kerzen brauchen mindestens zwei Spalten mit Zahlen: womit ein Zeitraum eröffnet und womit er schließt.",
+    "needsLayers": "Flüsse in Ebenen brauchen Beschriftungen mit mindestens drei Stufen: die Ebene und zwei Stufen, zwischen denen es fließt."
   },
   "Hint": {
     "turn": "Ziehen zum Drehen, Scrollen zum Zoomen, Doppelklick zurück"
@@ -73,6 +92,13 @@
     "lowerQuartile": "Unteres Quartil",
     "median": "Median",
     "upperQuartile": "Oberes Quartil",
-    "highest": "Größter Wert"
+    "highest": "Größter Wert",
+    "open": "Eröffnung",
+    "close": "Schluss",
+    "low": "Tief",
+    "high": "Hoch"
+  },
+  "Repeat": {
+    "more": "{{count}} weitere nicht gezeigt"
   }
 }

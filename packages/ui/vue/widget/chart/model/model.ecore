@@ -431,6 +431,34 @@
             </eGenericType>
         </eStructuralFeatures>
 
+
+        <!-- Time -->
+        <eStructuralFeatures xsi:type="ecore:EReference" name="timeline" containment="false" defaultValueLiteral="true">
+            <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+                <details key="documentation" value="Whether rows with time beside their other members are played one period at a time, with a timeline below the chart. Which members are time the source says - an XMLA source from the levels' types; a row of time alone stays along the axis."/>
+            </eAnnotations>
+            <eGenericType eClassifier="http://org.eclipse.daanse.board.app.lib.variables#//VariableWrapper">
+                <eTypeArguments eClassifier="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EBoolean"/>
+            </eGenericType>
+        </eStructuralFeatures>
+
+        <eStructuralFeatures xsi:type="ecore:EReference" name="autoplay" containment="false" defaultValueLiteral="false">
+            <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+                <details key="documentation" value="Whether the timeline starts playing by itself. Off unless asked for: the chart opens on the first period."/>
+            </eAnnotations>
+            <eGenericType eClassifier="http://org.eclipse.daanse.board.app.lib.variables#//VariableWrapper">
+                <eTypeArguments eClassifier="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EBoolean"/>
+            </eGenericType>
+        </eStructuralFeatures>
+
+        <eStructuralFeatures xsi:type="ecore:EReference" name="frameDuration" containment="false" defaultValueLiteral="1500">
+            <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel">
+                <details key="documentation" value="How long the timeline stays on one period, in milliseconds."/>
+            </eAnnotations>
+            <eGenericType eClassifier="http://org.eclipse.daanse.board.app.lib.variables#//VariableWrapper">
+                <eTypeArguments eClassifier="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EInt"/>
+            </eGenericType>
+        </eStructuralFeatures>
     </eClassifiers>
 
 </ecore:EPackage>
