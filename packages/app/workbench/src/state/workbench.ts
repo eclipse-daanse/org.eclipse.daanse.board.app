@@ -76,6 +76,8 @@ export interface RunResult {
 }
 
 export type ResultViewKind = 'pivot' | 'grid' | 'chart' | 'list' | 'raw'
+/** Which of the board's widgets draws the chart view: the Chart.js chart, the visual widget's kinds, or two parts of the answer compared. */
+export type ChartWidgetKind = 'ChartWidget' | 'VisualWidget' | 'VisualCompareWidget'
 
 export interface QueryTab {
   id: string
@@ -408,6 +410,13 @@ export function createWorkbench(services: ServiceRegistry, log: ModuleLogger) {
    * the same way. Held as it is, an EObject: never made reactive.
    */
   const chartSettings = shallowRef<any>(null)
+  /** The same for the visual widget - kind, colours, timeline, repetition. */
+  const visualSettings = shallowRef<any>(null)
+  /** And for the comparison - which two parts, how they are laid out and drawn. */
+  const compareSettings = shallowRef<any>(null)
+  /** Which widget draws the chart view, kept across sessions like the view itself. */
+  const chartWidget = ref<ChartWidgetKind>(readStored<ChartWidgetKind>('chartWidget', 'ChartWidget'))
+  watch(chartWidget, value => writeStored('chartWidget', value))
 
   const controllers = new Map<string, AbortController>()
   const history = ref<HistoryEntry[]>(loadHistory())
@@ -536,6 +545,9 @@ export function createWorkbench(services: ServiceRegistry, log: ModuleLogger) {
     failing,
     resultView,
     chartSettings,
+    visualSettings,
+    compareSettings,
+    chartWidget,
     generation,
     notice,
     notify,
