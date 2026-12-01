@@ -96,9 +96,8 @@ Browser** gespeichert.
 
 Beim Schreiben aufgefallen: In diesem Tutorial ist zurzeit kein Punkt offen.
 
-Erledigt seit der ersten Fassung dieses Tutorials: #1447, #1448, #1449,
-#1450, #1451, #1452, #1455, #1457, #1468, #1161. Die Vorschau fragt beim
-Öffnen nicht mehr die Basisadresse ab. Das Beispiel nutzt
+Erledigt seit der ersten Fassung dieses Tutorials: #1447, #1448, #1449, #1450, #1451, #1452, #1455, #1457, #1468, #1161.
+Die Vorschau fragt beim Öffnen nicht mehr die Basisadresse ab. Das Beispiel nutzt
 `api.example.com` und kein Pfad sieht wie ein vorbelegter Wert aus.
 **Datenquelle daraus anlegen** geht erst nach einer Antwort mit Daten.
 

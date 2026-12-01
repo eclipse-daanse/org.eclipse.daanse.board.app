@@ -5,7 +5,7 @@ einem leeren Arbeitsstand zu einem fertigen Dashboard. Jedes Tutorial baut
 auf dem vorigen auf.
 
 | # | Tutorial | Stand |
-|---|----------|-------|
+| --- | --- | --- |
 | 01 | [Eine Verbindung anlegen](01-verbindung-anlegen/README.md) | fertig |
 | 02 | [Eine Datenquelle anlegen und ansehen](02-datenquelle-anlegen/README.md) | fertig |
 | 03 | [Ein Widget aus einer Datenquelle anlegen](03-widget-aus-datenquelle/README.md) | fertig |
@@ -69,7 +69,7 @@ node docs/tutorials/scripts/capture.mjs 02
 Optionen:
 
 | Option | Bedeutung | Vorgabe |
-|--------|-----------|---------|
+| --- | --- | --- |
 | `--base-url <url>` | Adresse der App | `http://localhost:5175` |
 | `--lang de\|en` | Sprache der Oberfläche; andere Sprachen landen in `images/<lang>/` | `de` |
 | `--width <px>`, `--height <px>` | Größe des Fensters | `1440`, `900` |

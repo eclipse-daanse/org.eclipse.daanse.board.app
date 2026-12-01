@@ -104,7 +104,7 @@ Diagramm.
 > **Achtung:** Nach einem Neuladen der Seite bleibt das Diagramm leer. Das ist
 > ein Fehler der App ([#1467](https://github.com/eclipse-daanse/org.eclipse.daanse.board.app/issues/1467)). Die Einstellungen gehen dabei nicht
 > verloren.
-
+>
 > **Tipp:** Weitere Linien bekommst du über **Reihen**: Wähle mit Strg-Klick
 > zusätzlich `dew_point` (Taupunkt).
 

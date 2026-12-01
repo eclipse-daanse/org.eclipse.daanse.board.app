@@ -127,12 +127,12 @@ Beim Schreiben aufgefallen. Jeder Punkt hat ein Ticket.
   führt zu `/v1/v1/forecast`.
   [#1503](https://github.com/eclipse-daanse/org.eclipse.daanse.board.app/issues/1503)
 
-Erledigt seit der ersten Fassung dieses Tutorials: #1448, #1449, #1457,
-#1161, #1454, #1456. Die Vorschau der Verbindung findet den Pfad aus
-Tutorial 01 wieder. Die zwei Bereiche der Baumansicht haben Überschriften,
-die Kreise sehen wie Knöpfe aus, und die gewählte Zeile ist im dunklen
-Theme lesbar. Die Einstellungen zeigen Pfad und Parameter getrennt und den
-Abstand in Sekunden, Minuten oder Stunden.
+Erledigt seit der ersten Fassung dieses Tutorials: #1448, #1449, #1457, #1161, #1454, #1456.
+Die Vorschau der Verbindung findet den Pfad aus Tutorial 01 wieder. Die
+zwei Bereiche der Baumansicht haben Überschriften, die Kreise sehen wie
+Knöpfe aus, und die gewählte Zeile ist im dunklen Theme lesbar. Die
+Einstellungen zeigen Pfad und Parameter getrennt und den Abstand in
+Sekunden, Minuten oder Stunden.
 
 ## Weiter
 

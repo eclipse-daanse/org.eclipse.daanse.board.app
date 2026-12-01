@@ -9,7 +9,7 @@ Daten zum Thema Wetter.
 Außer REST kennt die App diese Verbindungstypen:
 
 | Typ | Wofür |
-|-----|-------|
+| --- | --- |
 | `graphql` | Abfragen an eine GraphQL-Schnittstelle |
 | `rss` | Nachrichten-Feeds (RSS, Atom) |
 | `ws` | WebSocket: der Server schickt neue Werte von selbst |
