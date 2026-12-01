@@ -53,6 +53,9 @@ export class FeedUnreadable extends Error {
  * connection asks; one whose server sends no CORS headers is reported as
  * such instead of silently reading nothing.
  */
+/* A scheme in front: `https:`, `http:`, `data:`. */
+const ABSOLUTE = /^[a-z][a-z\d+.-]*:/i
+
 export class RssConnection extends BaseConnection {
   private url: string = ''
   private parser: Parser | null = null
@@ -68,9 +71,15 @@ export class RssConnection extends BaseConnection {
     this.parser = new Parser()
   }
 
-  /** `config.url` is the feed's path below the connection's address, where it has one. */
+  /**
+   * `config.url` is the feed's path below the connection's address, where it
+   * has one. A whole address there is used as it is: sources saved before
+   * the path was read held the feed's full URL in it, and appending that
+   * to the connection's address would ask for neither (#1513).
+   */
   async fetch(config: IRequestParams): Promise<any> {
-    const url = this.url + ((config as { url?: string } | undefined)?.url ?? '')
+    const path = (config as { url?: string } | undefined)?.url ?? ''
+    const url = ABSOLUTE.test(path) ? path : this.url + path
     let response: Response
     try {
       response = await fetch(url)

@@ -26,11 +26,11 @@ const RSS_CONNECTION_FACTORY = serviceId<typeof createRssConnection>('RssConnect
 const factorySymbol = Symbol.for(RSS_CONNECTION_FACTORY)
 
 /**
- * Erzeugt eine Instanz aus einer Konfiguration.
+ * Creates a connection from a configuration.
  *
- * Wird ueber die Dienst-ID aufgeloest und mit der Konfiguration aufgerufen.
- * Jeder Aufruf liefert eine eigene Instanz - vorher ueber inTransientScope,
- * jetzt schlicht ueber `new`.
+ * Resolved by its service id and called with the configuration. Every call
+ * returns an instance of its own - formerly through inTransientScope, now
+ * simply through `new`.
  */
 function createRssConnection(config: IRssConnectionConfiguration) {
   if (!RssConnection.validateConfiguration(config)) {

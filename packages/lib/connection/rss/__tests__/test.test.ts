@@ -74,6 +74,16 @@ describe('RSS Connection Unit/Integration Tests', () => {
     expect(feed.items.map((item: { title: string }) => item.title)).toEqual(['Item 1', 'Item 2']);
   });
 
+  test('uses a whole address a source holds as it is, not after its own', async () => {
+    const fetch = vi.fn(async () => new Response(FEED, { status: 200 }));
+    vi.stubGlobal('fetch', fetch);
+    const connection = factoryOf()({ url: 'https://example.com/rss.xml', uid: 'rss-test-7', type: 'rss', name: 'RSS 7' } as never) as RssConnection;
+
+    await connection.fetch({ url: 'https://example.com/rss.xml' } as never);
+
+    expect(fetch.mock.calls[0]).toEqual(['https://example.com/rss.xml']);
+  });
+
   test('says it is CORS when the server answers but not to this page', async () => {
     /* The browser's TypeError for the read, an opaque answer for the no-cors probe. */
     vi.stubGlobal('fetch', vi.fn(async (_url: string, init?: RequestInit) => {

@@ -25,12 +25,15 @@ import en from '../i18n/en.json'
 import { NAMESPACE } from '../i18n'
 
 const getData = vi.fn()
+/* The ref the preview holds its store in, so a test can hand it a new one. */
+let storeRef: { value: unknown } | undefined
 
 vi.mock('org.eclipse.daanse.board.app.ui.vue.composables', async (original) => {
   const actual = await original<typeof import('org.eclipse.daanse.board.app.ui.vue.composables')>()
   return {
     ...actual,
     useTemporaryStore: (_type: string, _settings: unknown, store: { value: unknown }) => {
+      storeRef = store
       queueMicrotask(() => {
         store.value = { getData }
       })
@@ -40,6 +43,7 @@ vi.mock('org.eclipse.daanse.board.app.ui.vue.composables', async (original) => {
 })
 
 const { default: Preview } = await import('../Preview.vue')
+const { FeedUnreadable } = await import('org.eclipse.daanse.board.app.lib.connection.rss')
 
 async function mounted() {
   const i18n = i18next.createInstance()
@@ -54,7 +58,8 @@ async function mounted() {
 
 describe('the RSS preview', () => {
   it('says the feed is refused by CORS, and what helps', async () => {
-    getData.mockRejectedValueOnce(Object.assign(new Error('cors'), { reason: 'cors' }))
+    /* What the connection throws, not a stand-in: a renamed field fails here. */
+    getData.mockRejectedValueOnce(new FeedUnreadable('https://no-cors.example.com/feed', 'cors'))
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
 
     const view = await mounted()
@@ -66,7 +71,7 @@ describe('the RSS preview', () => {
   })
 
   it('names the status of an answer that is an error', async () => {
-    getData.mockRejectedValueOnce(Object.assign(new Error('404'), { reason: 'status', status: 404 }))
+    getData.mockRejectedValueOnce(new FeedUnreadable('https://example.com/old', 'status', 404))
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
 
     const view = await mounted()
@@ -83,6 +88,21 @@ describe('the RSS preview', () => {
     /* A parser error carries no reason. */
     getData.mockRejectedValueOnce(new Error('Unable to parse XML.'))
     expect((await mounted()).find('[role="alert"]').text()).toBe(en.Preview.unreadable)
+    warn.mockRestore()
+  })
+
+  it('drops the failure once a rebuilt store reads the feed', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    getData.mockRejectedValueOnce(new FeedUnreadable('https://example.com/feed', 'unreachable'))
+    const view = await mounted()
+    expect(view.find('[role="alert"]').exists()).toBe(true)
+
+    getData.mockResolvedValueOnce({ items: [{ title: 'Back', content: '' }] })
+    storeRef!.value = { getData }
+    await flushPromises()
+
+    expect(view.find('[role="alert"]').exists()).toBe(false)
+    expect(view.find('.preview-item-title').text()).toBe('Back')
     warn.mockRestore()
   })
 
