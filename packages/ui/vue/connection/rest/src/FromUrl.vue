@@ -31,7 +31,7 @@ import type {
   RecognisedSource as FromUrlMatch,
   RecognitionInput as FromUrlAnswer,
 } from 'org.eclipse.daanse.board.app.lib.api.datasource'
-import { DButton, DCheckbox, DInput, DJsonTree, DSelect } from 'org.eclipse.daanse.board.app.ui.vue.controls'
+import { DButton, DCheckbox, DInput, DJsonTree } from 'org.eclipse.daanse.board.app.ui.vue.controls'
 import { useTranslation } from 'org.eclipse.daanse.board.app.ui.vue.composables'
 /*
  * The source's own reading of its address - path and parameters - not a
@@ -92,17 +92,34 @@ const cut = ref(0)
 const connectionLabel = ref('')
 const sourceLabel = ref('')
 const secretsAccepted = ref(false)
-/* The type of a source on a cut address, where no match is chosen. */
-const restType = ref('rest')
+
+/** What the address was recognised as, best first (#1512). */
+const matches = shallowRef<FromUrlMatch[]>([])
 
 /*
- * What the address was recognised as, best first, and which one is chosen:
- * an index into `matches`, or -1 for a plain REST source on a base the
- * person cuts (#1512).
+ * What a source can be made as: what recognised the address, with its
+ * own proposal, and after it every type that reads a path below a REST
+ * connection - REST first - on the base the person cuts (#1515). A type
+ * that reads otherwise is never offered for a cut: it would be given
+ * `{ resourceUrl }`, which is no setting of its own.
  */
-const matches = shallowRef<FromUrlMatch[]>([])
-const choice = ref(-1)
-const chosen = computed(() => (choice.value >= 0 ? matches.value[choice.value] : undefined))
+interface Choice {
+  type: string
+  label: string
+  reason?: FromUrlMatch['reason']
+  connection?: FromUrlMatch['connection']
+  datasource: FromUrlMatch['datasource']
+}
+const choices = computed<Choice[]>(() => {
+  const recognised = new Set(matches.value.map((each) => each.type))
+  const byPath = [...props.sourceTypes]
+    .filter((each) => !recognised.has(each.type))
+    .sort((a, b) => Number(b.type === 'rest') - Number(a.type === 'rest'))
+    .map((each) => ({ ...each, datasource: { config: {} } }))
+  return [...matches.value, ...byPath]
+})
+const choice = ref(0)
+const chosen = computed<Choice | undefined>(() => choices.value[choice.value])
 /** A chosen match that brings its own connection; else the address is cut. */
 const service = computed(() => (chosen.value?.connection ? chosen.value : undefined))
 
@@ -176,14 +193,13 @@ function propose(address: string, url: URL, contentType: string | null) {
   read.value = { address, url, contentType }
   cut.value = proposeCut(address, url, props.connections)
   connectionLabel.value = connectionName(url)
-  restType.value = 'rest'
-  choose(matches.value.length ? 0 : -1)
+  choose(0)
 }
 
 /** The name a source is proposed under for a choice. */
 function proposedName(index: number): string {
-  const match = index >= 0 ? matches.value[index] : undefined
-  if (match?.datasource.name) return match.datasource.name
+  const name = choices.value[index]?.datasource.name
+  if (name) return name
   return sourceName(split.value?.path ?? '') ?? connectionLabel.value
 }
 
@@ -296,7 +312,7 @@ function create() {
       ? { reuse: reused.uid }
       : { type: 'rest', name: connectionLabel.value.trim(), config: { url: base } },
     datasource: {
-      type: match?.type ?? restType.value,
+      type: match?.type ?? 'rest',
       name: sourceLabel.value.trim(),
       /* A type reading a path, like CSV, may bring settings of its own. */
       config: { ...(match?.datasource.config ?? {}), resourceUrl: path },
@@ -304,23 +320,6 @@ function create() {
   })
 }
 
-/*
- * Any type that reads through a REST connection can still be chosen by
- * hand - recognition only preselects. Choosing one that was recognised
- * takes its proposal; any other reads the cut path, as it always did.
- */
-const pickedType = computed({
-  get: () => chosen.value?.type ?? restType.value,
-  set: (type: string) => {
-    const index = matches.value.findIndex((each) => each.type === type)
-    if (index >= 0) return choose(index)
-    restType.value = type
-    choose(-1)
-  },
-})
-
-/** What a plain REST source is called in the list of choices. */
-const restLabel = computed(() => props.sourceTypes.find((each) => each.type === 'rest')?.label ?? 'REST')
 
 defineExpose({ fetchAddress })
 </script>
@@ -350,32 +349,24 @@ defineExpose({ fetchAddress })
       </p>
     </template>
 
-    <section v-if="read && matches.length" class="from-url__part" data-recognised>
-      <h3 class="from-url__heading">{{ t('FromUrl.kind') }}</h3>
+    <section v-if="read && choices.length > 1" class="from-url__part" data-recognised>
+      <h3 class="from-url__heading">{{ matches.length ? t('FromUrl.kind') : t('FromUrl.createKind') }}</h3>
       <div class="from-url__choices" role="radiogroup" :aria-label="t('FromUrl.kind')">
         <button
-          v-for="(match, index) in matches"
-          :key="match.type"
+          v-for="(each, index) in choices"
+          :key="each.type"
           type="button"
           role="radio"
           class="from-url__choice"
           :aria-checked="choice === index"
-          :data-choice="match.type"
+          :data-choice="each.type"
           @click="choose(index)"
         >
-          <span class="from-url__choice-name">{{ index === 0 ? match.label : t('FromUrl.createAs', { type: match.label }) }}</span>
-          <span class="from-url__choice-why" data-why>{{ t(match.reason.key, match.reason.values) }}</span>
-        </button>
-        <button
-          type="button"
-          role="radio"
-          class="from-url__choice"
-          :aria-checked="choice === -1"
-          data-choice="rest"
-          @click="choose(-1)"
-        >
-          <span class="from-url__choice-name">{{ t('FromUrl.createAs', { type: restLabel }) }}</span>
-          <span class="from-url__choice-why">{{ t('FromUrl.asRest') }}</span>
+          <span class="from-url__choice-name">
+            {{ index === 0 && each.reason ? each.label : t('FromUrl.createAs', { type: each.label }) }}
+          </span>
+          <span v-if="each.reason" class="from-url__choice-why" data-why>{{ t(each.reason.key, each.reason.values) }}</span>
+          <span v-else class="from-url__choice-why">{{ each.type === 'rest' ? t('FromUrl.asRest') : t('FromUrl.asPath') }}</span>
         </button>
       </div>
     </section>
@@ -445,15 +436,6 @@ defineExpose({ fetchAddress })
       <section class="from-url__part">
         <h3 class="from-url__heading">{{ t('FromUrl.datasource') }}</h3>
         <DInput v-model="sourceLabel" :label="t('FromUrl.datasourceName')" stacked required />
-        <DSelect
-          v-if="sourceTypes.length > 1"
-          v-model="pickedType"
-          :label="t('FromUrl.type')"
-          :options="sourceTypes as any"
-          value-key="type"
-          label-key="label"
-          data-type
-        />
         <table v-if="parameters.length" class="from-url__parameters" data-parameters>
           <thead>
             <tr>

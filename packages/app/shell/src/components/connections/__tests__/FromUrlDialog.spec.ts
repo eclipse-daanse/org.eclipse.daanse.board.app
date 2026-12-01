@@ -85,11 +85,15 @@ function setUp() {
     },
   }
   const datasources = {
-    registeredDatasources: ['rest', 'csv', 'xmla', 'sta', 'odata', 'broken'],
+    registeredDatasources: ['rest', 'csv', 'wfs', 'xmla', 'sta', 'odata', 'broken'],
     getDatasourceIdentifiers: (type: string) =>
       type in recognisers
-        ? { Recognise: Symbol.for(`FromUrlDialogSpec.${type}`) }
-        : { connections: type === 'xmla' ? ['xmla'] : ['rest'] },
+        ? { Recognise: Symbol.for(`FromUrlDialogSpec.${type}`), connections: ['rest'] }
+        : {
+            connections: type === 'xmla' ? ['xmla'] : ['rest'],
+            /* What reads a path below the connection; WFS reads otherwise (#1515). */
+            readsPath: type === 'rest' || type === 'csv',
+          },
     resolveIdentifier: (symbol: symbol) => recognisers[symbol.description!.split('.')[1]],
     createDatasource: vi.fn((type: string, config: Record<string, unknown>) => {
       const made = new DatasourceImpl()
@@ -122,7 +126,7 @@ describe('FromUrlDialog', () => {
     expect(findFromUrl(connections as any)?.type).toBe('rest')
   })
 
-  it('hands the form the connections there are and the source types reading through that kind', async () => {
+  it('hands the form the connections there are and the source types reading a path through that kind', async () => {
     setUp()
     await flushPromises()
 

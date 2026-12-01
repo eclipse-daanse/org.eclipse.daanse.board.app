@@ -14,7 +14,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
-import { DSelect } from 'org.eclipse.daanse.board.app.ui.vue.controls'
 import FromUrl from '../FromUrl.vue'
 
 vi.mock('vue-json-pretty', () => ({
@@ -310,30 +309,43 @@ describe('create from URL, recognised', () => {
     { type: 'csv', label: 'CSV' },
   ]
 
-  it('still lets a type be chosen by hand where nothing recognised the address', async () => {
+  it('offers every type that reads a path, also where nothing recognised the address (#1515)', async () => {
     answering(200, 'a;b\n1;2', 'text/plain')
     const wrapper = mount(FromUrl, { props: { recognise: () => [], sourceTypes: TYPES } })
     await pasteAndRead(wrapper, 'https://example.org/export/levels')
 
-    await wrapper.findComponent(DSelect).vm.$emit('update:modelValue', 'csv')
+    const choices = wrapper.findAll('[data-choice]')
+    expect(choices.map((each) => each.attributes('data-choice'))).toEqual(['rest', 'csv'])
+    expect(choices[0].attributes('aria-checked')).toBe('true')
+    await wrapper.find('[data-choice="csv"]').trigger('click')
     await createButton(wrapper).trigger('click')
     const [proposal] = wrapper.emitted('create')![0] as any[]
     expect(proposal.datasource).toMatchObject({ type: 'csv', config: { resourceUrl: 'export/levels' } })
   })
 
-  it('takes the proposal of a recognised type chosen in the list', async () => {
+  it('offers a recognised type once, with its own proposal, before the types that read a path', async () => {
     answering(200, 'a;b\n1;2', 'text/csv')
     const wrapper = mount(FromUrl, { props: { recognise: () => [csv], sourceTypes: TYPES } })
     await pasteAndRead(wrapper, 'https://example.org/data/levels.csv')
-    await wrapper.find('[data-choice="rest"]').trigger('click')
-    expect(wrapper.findComponent(DSelect).props('modelValue')).toBe('rest')
 
-    await wrapper.findComponent(DSelect).vm.$emit('update:modelValue', 'csv')
-
-    expect(wrapper.find('[data-choice="csv"]').attributes('aria-checked')).toBe('true')
+    expect(wrapper.findAll('[data-choice]').map((each) => each.attributes('data-choice'))).toEqual(['csv', 'rest'])
     await createButton(wrapper).trigger('click')
     const [proposal] = wrapper.emitted('create')![0] as any[]
     expect(proposal.datasource.config).toEqual({ separators: ';', resourceUrl: 'data/levels.csv' })
+  })
+
+  it('never makes a type that reads otherwise of a cut address', async () => {
+    answering(200, '{}')
+    /* SensorThings recognised it; the cut is offered as REST, not as SensorThings. */
+    const wrapper = mount(FromUrl, { props: { recognise: () => [sta], sourceTypes: TYPES } })
+    await pasteAndRead(wrapper, STA)
+
+    expect(wrapper.findAll('[data-choice]').map((each) => each.attributes('data-choice'))).toEqual(['ogcsta', 'rest', 'csv'])
+    await wrapper.find('[data-choice="rest"]').trigger('click')
+    await createButton(wrapper).trigger('click')
+    const [proposal] = wrapper.emitted('create')![0] as any[]
+    expect(proposal.datasource.type).toBe('rest')
+    expect(wrapper.find('[data-type]').exists()).toBe(false)
   })
 
   /* 4.2 MB, 3714 datastreams, no paging - this held the browser (#1517). */

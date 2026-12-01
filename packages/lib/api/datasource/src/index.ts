@@ -113,6 +113,14 @@ export interface StoreIdentifiers {
      */
     Recognise?: symbol;
     /**
+     * Whether a source of this type reads a path below its connection,
+     * stored as `resourceUrl` - a REST or a CSV source (#1515). "Create
+     * from URL" offers such a type for an address cut into base and path;
+     * a type that is not one (SensorThings, OData, ...) is offered there
+     * only where it recognised the address, with settings of its own.
+     */
+    readsPath?: boolean;
+    /**
      * The shapes this type's stores answer in `getData(type)`.
      *
      * The other half of what a widget declares it reads: whether a widget

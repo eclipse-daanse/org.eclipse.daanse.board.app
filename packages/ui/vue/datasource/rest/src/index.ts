@@ -51,6 +51,8 @@ export function activate({ services }: ActivationContext) {
       answers: ['DataTable', 'object', 'string'],
       icon: 'api',
       connections: ['rest'],
+      /* Reads a path below that connection (#1515). */
+      readsPath: true,
       Model: MODEL_ECORE,
       Store: RestDatasourceIdentifier,
       Preview: previewSymbol,

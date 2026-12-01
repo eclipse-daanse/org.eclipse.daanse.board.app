@@ -59,13 +59,21 @@ const offered = computed(() => {
   return findFromUrl(connections)
 })
 
-/** The source types that read through that kind of connection, with their names. */
+/*
+ * The source types that read a path below that kind of connection, with
+ * their names - what an address cut into base and path can become. A type
+ * that reads otherwise is offered only where it recognised the address
+ * (#1515): given `{ resourceUrl }` it would be modelled, but not live.
+ */
 const { nameOf } = useTypeTexts('datasource')
 const sourceTypes = computed(() => {
   const kind = offered.value?.type
   if (!kind) return []
   return datasources.registeredDatasources
-    .filter((type) => datasources.getDatasourceIdentifiers(type)?.connections?.includes(kind))
+    .filter((type) => {
+      const identifiers = datasources.getDatasourceIdentifiers(type)
+      return !!identifiers?.readsPath && !!identifiers.connections?.includes(kind)
+    })
     .map((type) => ({ type, label: nameOf(type) }))
 })
 

@@ -55,6 +55,8 @@ export function activate({ services }: ActivationContext) {
       icon: 'grid_on',
       namespace: NAMESPACE,
       connections: ['rest'],
+      /* Reads a path below that connection (#1515). */
+      readsPath: true,
       Model: MODEL_ECORE,
       Store: CSVDatasourceIdentifier,
       Preview: previewSymbol,
