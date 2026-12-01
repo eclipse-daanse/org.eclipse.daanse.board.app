@@ -60,10 +60,14 @@ function encodeOption(value: string): string {
 
 /** The service root of an address: no `$metadata`, query or trailing slash. */
 export function serviceRootOf(url: string): string {
-  return text(url)
-    .replace(/[?#].*$/, '')
-    .replace(/\/\$metadata$/i, '')
-    .replace(/\/+$/, '')
+  let root = text(url)
+  /* Cut by position: an unanchored pattern would rescan the rest at every `?` or `#` */
+  const query = root.search(/[?#]/)
+  if (query >= 0) root = root.slice(0, query)
+  root = root.replace(/\/\$metadata$/i, '')
+  let end = root.length
+  while (end > 0 && root[end - 1] === '/') end--
+  return root.slice(0, end)
 }
 
 /** The path of `$metadata`, after the address of the connection. */
@@ -142,7 +146,8 @@ export function errorMessageOf(answer: string): string | null {
   } catch {
     /* not JSON */
   }
-  const xml = /<(?:\w+:)?message[^>]*>([^<]+)</i.exec(answer)?.[1]
+  /* `[^<>]` keeps a run of unclosed `<message` from being rescanned at each one */
+  const xml = /<(?:\w+:)?message(?:\s[^<>]*)?>([^<]+)</i.exec(answer)?.[1]
   return xml?.trim() || null
 }
 

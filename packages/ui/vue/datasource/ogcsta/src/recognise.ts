@@ -52,7 +52,9 @@ export function recogniseOgcSta(input: RecognitionInput): SourceRecognition | un
 
   const root = `${input.url.origin}${path.slice(0, at.index)}`
   const after = path.slice(at.index + at[0].length).replace(/^\//, '')
-  const set = after.split('/')[0].replace(/\(.*$/, '')
+  /* `Things(1)` names the set `Things` */
+  const segment = after.split('/')[0]
+  const set = segment.includes('(') ? segment.slice(0, segment.indexOf('(')) : segment
   const json = input.json as Record<string, unknown> | undefined
 
   let score = 0

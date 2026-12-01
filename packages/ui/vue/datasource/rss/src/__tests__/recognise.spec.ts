@@ -13,7 +13,7 @@
 
 import { describe, expect, it } from 'vitest'
 import type { RecognitionInput } from 'org.eclipse.daanse.board.app.lib.api.datasource'
-import { recogniseRss } from '../recognise'
+import { recogniseRss, rootElementOf, titleOf } from '../recognise'
 
 /* Recorded from tagesschau.de (sent as application/xml) and a GitHub Atom feed, shortened. */
 const TAGESSCHAU = `<?xml version='1.0' encoding='UTF-8'?>
@@ -55,5 +55,34 @@ describe('recognising a feed', () => {
   it('leaves other XML and JSON alone', () => {
     expect(recogniseRss(input('https://example.org/wfs', 'application/xml', '<wfs:FeatureCollection/>'))).toBeUndefined()
     expect(recogniseRss(input('https://example.org/x', 'application/json', '{}', {}))).toBeUndefined()
+  })
+})
+
+describe('reading the start of a feed', () => {
+  it('skips the byte order mark, the declaration, processing instructions and comments', () => {
+    const body = '\uFEFF<?xml version="1.0"?>\n<?xml-stylesheet href="feed.xsl"?>\n<!-- made by hand -->\n<rss version="2.0"/>'
+    expect(rootElementOf(body)).toBe('<rss version="2.0"/>')
+    expect(recogniseRss(input('https://example.org/feed', 'text/xml', body))?.reason.values?.feed).toBe('RSS')
+  })
+
+  it('finds no root element behind an unclosed comment', () => {
+    expect(rootElementOf('<!-- <rss>')).toBe('')
+  })
+
+  it('takes the title from plain text or a CDATA section, the first that says something', () => {
+    expect(titleOf('<channel><title type="text">  News  </title></channel>')).toBe('News')
+    expect(titleOf('<title><![CDATA[ Nachrichten ]]></title>')).toBe('Nachrichten')
+    expect(titleOf('<title> </title><item><title>Item</title></item>')).toBe('Item')
+    expect(titleOf('<titles>x</titles>')).toBeUndefined()
+  })
+
+  it('reads bodies built to make a pattern backtrack at once', () => {
+    const started = performance.now()
+    rootElementOf('<?xml'.repeat(50_000))
+    rootElementOf('<!--'.repeat(50_000))
+    titleOf('<title'.repeat(50_000))
+    titleOf(`<title>${' '.repeat(50_000)}`)
+    titleOf(`<title><![CDATA[${' '.repeat(50_000)}`)
+    expect(performance.now() - started).toBeLessThan(500)
   })
 })

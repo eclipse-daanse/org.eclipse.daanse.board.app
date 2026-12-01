@@ -77,4 +77,11 @@ describe('recognising an OGC SensorThings API', () => {
     expect(recogniseOgcSta(input('https://example.org/v1.1/forecast', { hourly: {} }))).toBeUndefined()
     expect(recogniseOgcSta(input('https://api.open-meteo.com/v1/forecast?latitude=50'))).toBeUndefined()
   })
+
+  it('reads a path of thousands of parentheses at once', () => {
+    const started = performance.now()
+    const found = recogniseOgcSta(input(`https://example.org/v1.1/Things${'(a'.repeat(50_000)}`))
+    expect(performance.now() - started).toBeLessThan(500)
+    expect(found?.reason.values?.path).toBe('/v1.1/Things')
+  })
 })

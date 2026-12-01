@@ -37,14 +37,42 @@ function kindOf(input: RecognitionInput): { feed: string; byType: boolean } | un
   if (/application\/rss\+xml/.test(input.contentType)) return { feed: 'RSS', byType: true }
   if (/application\/atom\+xml/.test(input.contentType)) return { feed: 'Atom', byType: true }
   if (input.json !== undefined) return undefined
-  const head = input.body.replace(/^﻿/, '').replace(/<\?xml[^>]*\?>/, '').replace(/<!--[\s\S]*?-->/g, '').trimStart()
+  const head = rootElementOf(input.body)
   if (/^<rss[\s>]/i.test(head) || /^<rdf:RDF[\s>]/i.test(head)) return { feed: 'RSS', byType: false }
   if (/^<feed[\s>][^>]*http:\/\/www\.w3\.org\/2005\/Atom/i.test(head)) return { feed: 'Atom', byType: false }
   return undefined
 }
 
-/** The feed's own title, the first one in it. */
-function titleOf(body: string): string | undefined {
-  const found = /<title[^>]*>\s*(?:<!\[CDATA\[)?([^<\]]+?)(?:\]\]>)?\s*<\/title>/i.exec(body)
-  return found?.[1]?.trim() || undefined
+/**
+ * The document from its root element on: the byte order mark, the XML
+ * declaration, processing instructions and comments before it skipped.
+ * Read by position, not by regular expression, so a body of many unclosed
+ * `<?xml` or `<!--` costs one pass.
+ */
+export function rootElementOf(body: string): string {
+  let at = body.charCodeAt(0) === 0xfeff ? 1 : 0
+  for (;;) {
+    while (at < body.length && /\s/.test(body[at])) at++
+    const close = body.startsWith('<?', at) ? '?>' : body.startsWith('<!--', at) ? '-->' : null
+    if (!close) return body.slice(at)
+    const end = body.indexOf(close, at + 2)
+    if (end < 0) return ''
+    at = end + close.length
+  }
+}
+
+/*
+ * A title element, its text either plain or in one CDATA section. Each part
+ * stops at a character the next one starts with, so the expression never
+ * tries the same text two ways.
+ */
+const TITLE = /<title(?:\s[^<>]*)?>(?:([^<\]]*)|\s*<!\[CDATA\[([^<\]]*)\]\]>\s*)<\/title>/gi
+
+/** The feed's own title, the first one in it that says something. */
+export function titleOf(body: string): string | undefined {
+  for (const found of body.matchAll(TITLE)) {
+    const title = (found[1] ?? found[2]).trim()
+    if (title) return title
+  }
+  return undefined
 }
