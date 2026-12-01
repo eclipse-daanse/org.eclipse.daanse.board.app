@@ -64,3 +64,6 @@ export function deactivate({ services }: ActivationContext) {
 
 export { type RestStore, IRestStoreConfiguration, type ReadReport, REST_STORE_FACTORY, factorySymbol }
 export { ReststorePackage, ReststoreFactory, IRestStoreConfigurationImpl }
+
+/* The rule the store fills an address's variables in by - see the file. */
+export { resolveResourceUrl } from './resolveResourceUrl'

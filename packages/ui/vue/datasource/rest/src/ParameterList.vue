@@ -20,11 +20,38 @@ Contributors:
  */
 import { DButton, DField, DIcon } from 'org.eclipse.daanse.board.app.ui.vue.controls'
 import { useTranslation } from 'org.eclipse.daanse.board.app.ui.vue.composables'
+import { computed, getCurrentInstance } from 'vue'
 import type { UrlParameter } from './resourceUrl'
+import { candidates, variableIn } from './parameterVariables'
+
+/** A board variable a row's value is, as the row shows it. */
+export interface BoundVariable {
+  uid: string
+  /** Its current value, as text. */
+  value: string
+}
 
 const parameters = defineModel<UrlParameter[]>({ required: true })
 
-defineProps<{ label?: string; hint?: string }>()
+const props = withDefaults(
+  defineProps<{
+    label?: string
+    hint?: string
+    /**
+     * Whether a row can be made into a board variable (#1501) - there is a
+     * variable repository and a plain variable type to make one of.
+     */
+    canMakeVariables?: boolean
+    /** The variable of that name on the board, if there is one. */
+    variableOf?: (name: string) => BoundVariable | undefined
+  }>(),
+  { canMakeVariables: false, variableOf: () => undefined },
+)
+
+const emit = defineEmits<{
+  'make-variable': [index: number]
+  'make-all-variables': []
+}>()
 
 const { t } = useTranslation('datasourceRest')
 
@@ -40,6 +67,26 @@ function add() {
 
 function remove(index: number) {
   parameters.value = parameters.value.filter((_, at) => at !== index)
+}
+
+/*
+ * The link to a variable needs the app's router; where the list is shown
+ * without one, the name is shown without a link.
+ */
+const linkable = !!getCurrentInstance()?.appContext.components.RouterLink
+
+/* Rows that are named and hold no variable yet. */
+const open = computed(() => new Set(candidates(parameters.value)))
+
+/*
+ * A row whose value is nothing but `$name`: named, with what the variable
+ * holds now and a way to it - or said to be missing, where no variable of
+ * that name is on the board and the source would ask with `$name` itself.
+ */
+function boundOf(parameter: UrlParameter) {
+  const name = variableIn(parameter.value)
+  if (!name) return undefined
+  return { name, variable: props.variableOf(name) }
 }
 </script>
 
@@ -65,6 +112,17 @@ function remove(index: number) {
           @input="change(index, 'value', ($event.target as HTMLInputElement).value)"
         />
         <DButton
+          v-if="canMakeVariables && open.has(index)"
+          class="parameters__make"
+          intent="quiet"
+          size="sm"
+          :title="t('Variables.make')"
+          :aria-label="t('Variables.makeOf', { name: parameter.name })"
+          @click="emit('make-variable', index)"
+        >
+          <DIcon name="variable_add" />
+        </DButton>
+        <DButton
           intent="quiet"
           size="sm"
           :title="t('Parameters.remove')"
@@ -73,12 +131,41 @@ function remove(index: number) {
         >
           <DIcon name="close" />
         </DButton>
+        <p v-if="boundOf(parameter)" class="parameters__bound">
+          <DIcon name="data_object" />
+          <template v-if="boundOf(parameter)!.variable">
+            {{ t('Variables.bound') }}
+            <RouterLink
+              v-if="linkable"
+              class="parameters__link"
+              :to="{ path: '/configuration', query: { variable: boundOf(parameter)!.variable!.uid } }"
+            >{{ boundOf(parameter)!.name }}</RouterLink>
+            <span v-else class="parameters__link">{{ boundOf(parameter)!.name }}</span>
+            <span class="parameters__now">
+              {{ t('Variables.now', { value: boundOf(parameter)!.variable!.value }) }}
+            </span>
+          </template>
+          <span v-else class="parameters__missing">
+            {{ t('Variables.missing', { name: boundOf(parameter)!.name }) }}
+          </span>
+        </p>
       </li>
     </ul>
-    <DButton size="sm" class="parameters__add" @click="add">
-      <DIcon name="add" />
-      {{ t('Parameters.add') }}
-    </DButton>
+    <div class="parameters__actions">
+      <DButton size="sm" class="parameters__add" @click="add">
+        <DIcon name="add" />
+        {{ t('Parameters.add') }}
+      </DButton>
+      <DButton
+        v-if="canMakeVariables && open.size"
+        size="sm"
+        class="parameters__make-all"
+        @click="emit('make-all-variables')"
+      >
+        <DIcon name="variable_add" />
+        {{ t('Variables.makeAll') }}
+      </DButton>
+    </div>
   </DField>
 </template>
 
@@ -94,7 +181,38 @@ function remove(index: number) {
 
 .parameters__row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  gap: 6px;
+}
+
+.parameters__bound {
+  display: flex;
+  flex-basis: 100%;
+  align-items: center;
+  gap: 4px;
+  margin: 0 0 2px;
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  color: var(--color-dim);
+}
+
+.parameters__link {
+  font-family: var(--font-mono);
+  color: var(--color-accent);
+}
+
+.parameters__now {
+  overflow-wrap: anywhere;
+}
+
+.parameters__missing {
+  color: var(--color-warn);
+}
+
+.parameters__actions {
+  display: flex;
+  flex-wrap: wrap;
   gap: 6px;
 }
 
