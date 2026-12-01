@@ -64,7 +64,7 @@ describe('the rest connection type', () => {
     activate({ services: held.services } as never)
 
     const identifiers = held.types.get('rest')
-    for (const key of ['Settings', 'Create', 'Preview']) {
+    for (const key of ['Settings', 'Create', 'Preview', 'FromUrl']) {
       const symbol = identifiers[key] as symbol | undefined
       if (!symbol) continue
       expect(held.registered.get(symbol.description!), key).toBeTruthy()

@@ -47,5 +47,31 @@
   "Type": {
     "name": "REST",
     "summary": "A web service over HTTP. Data sources on it read a path below its address."
+  },
+  "FromUrl": {
+    "address": "Address (URL)",
+    "addressHint": "The whole address, as the API's documentation or the browser shows it.",
+    "problem": {
+      "invalid": "This is not a complete address. It starts with https:// or http://.",
+      "scheme": "Only addresses with https:// or http:// can be read.",
+      "credentials": "The address contains a user name or password. It is neither read nor stored like this: a REST connection cannot hold credentials yet. Enter the address without “name:password@”."
+    },
+    "nothing": "Nothing will be created: this address returned no data.",
+    "split": "Base address and path",
+    "splitHint": "Click the piece the path should start with. Everything before it is the connection's base address.",
+    "base": "Base address",
+    "connection": "Connection",
+    "connectionName": "Name of the connection",
+    "reused": "The existing connection “{{name}}” has this base address and is used.",
+    "datasource": "Data source",
+    "datasourceName": "Name of the data source",
+    "type": "Kind",
+    "parameter": "Parameter",
+    "value": "Value",
+    "secrets": "These parameters look like credentials: {{names}}. They would be stored as plain text in the data source and passed on with the board. A REST connection cannot hold credentials separately yet.",
+    "secretsAccept": "Create it like this anyway",
+    "answer": "Answer",
+    "cancel": "Cancel",
+    "create": "Create"
   }
 }

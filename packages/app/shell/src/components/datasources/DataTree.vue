@@ -41,10 +41,12 @@ import {
   identifier as WORKSPACE,
   type Workspace,
 } from 'org.eclipse.daanse.board.app.lib.model.workspace'
-import { useEList, useTranslation } from 'org.eclipse.daanse.board.app.ui.vue.composables'
+import { useEList, useRegistrations, useTranslation } from 'org.eclipse.daanse.board.app.ui.vue.composables'
 import { DButton, DIcon, DInput, DModal } from 'org.eclipse.daanse.board.app.ui.vue.controls'
 import { useDatasourceUsage } from '@/composables/useDatasourceUsage'
 import NewConnectionDialog from '../connections/NewConnectionDialog.vue'
+import FromUrlDialog, { findFromUrl } from '../connections/FromUrlDialog.vue'
+import { useFromUrl } from '@/composables/useFromUrl'
 import NewDatasourceDialog from './NewDatasourceDialog.vue'
 import { useNewDatasource } from '@/composables/useNewDatasource'
 import { useNewConnection } from '@/composables/useNewConnection'
@@ -255,6 +257,16 @@ function select(type: Selection['type'], itemId: string) {
  */
 /* Shared, so a new board's overview can ask for it; see useNewConnection. */
 const { open: creatingConnection } = useNewConnection()
+
+/* One pasted address, made into a connection and a source (#1502) -
+  offered where a connection type brings the form for it. */
+const { open: creatingFromUrl } = useFromUrl()
+/* Followed, so a type whose bundle activates after the tree mounted is offered too. */
+const registeredKinds = useRegistrations(connectionRepository, () => connectionRepository.registeredConnections)
+const offersFromUrl = computed(() => {
+  void registeredKinds.value
+  return !!findFromUrl(connectionRepository)
+})
 /* Shared, because a catalogue hit opens the same dialog from the other
   side of the screen; see useNewDatasource. */
 const {
@@ -388,6 +400,16 @@ const removingUsage = computed(() => {
       <DButton intent="quiet" size="sm" :title="t('Tree.newConnection')" @click="creatingConnection = true">
         <DIcon name="add_link" size="sm" />
       </DButton>
+      <DButton
+        v-if="offersFromUrl"
+        intent="quiet"
+        size="sm"
+        :title="t('Tree.fromUrl')"
+        data-from-url
+        @click="creatingFromUrl = true"
+      >
+        <DIcon name="input" size="sm" />
+      </DButton>
       <DButton intent="quiet" size="sm" :title="t('Tree.newSource')" @click="showNewDatasource()">
         <DIcon name="add" size="sm" />
       </DButton>
@@ -508,6 +530,7 @@ const removingUsage = computed(() => {
   <TreeMenu :at="menuAt" :items="menuItems" @choose="onMenuChoice" @close="closeMenu" />
 
   <NewConnectionDialog v-model="creatingConnection" @created="onConnectionCreated" />
+  <FromUrlDialog v-if="offersFromUrl" v-model="creatingFromUrl" @created="onDataSourceCreated" />
   <NewDatasourceDialog
     v-model="creatingDataSource"
     :for-connection="creatingFor"

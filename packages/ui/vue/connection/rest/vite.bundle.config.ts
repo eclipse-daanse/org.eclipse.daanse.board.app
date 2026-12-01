@@ -153,7 +153,14 @@ export default defineConfig(({ mode }) => ({
        * descriptions the generator drops, and carrying a copy of a text
        * file across the boundary costs nothing at runtime.
        */
-      boundary: { allow: ['../../../../lib/connection/rest/model'] },
+      /*
+       * resourceUrl is a pure function file of the REST source type: the
+       * create-from-URL form shows a pasted address as that type's settings
+       * will (#1502). Inlined, it carries no state across the boundary.
+       */
+      boundary: {
+        allow: ['../../../../lib/connection/rest/model', '../../datasource/rest/src/resourceUrl.ts'],
+      },
       components: 'derive',
       sharedModules,
       // Cast: tsm links its own vite copy, whose Plugin type is nominally

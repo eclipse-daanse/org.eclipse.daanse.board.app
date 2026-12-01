@@ -29,6 +29,7 @@ const RestConnectionIdentifier = Symbol.for(REST_CONNECTION_FACTORY)
 import Settings from './Settings.vue'
 import Create from './Create.vue'
 import Preview from './Preview.vue'
+import FromUrl from './FromUrl.vue'
 import { NAMESPACE } from './i18n'
 
 /* Looked up by the create form by field name.
@@ -37,6 +38,7 @@ import { NAMESPACE } from './i18n'
 const settingsSymbol = Symbol.for('RestConnectionSettings')
 const createSymbol = Symbol.for('RestConnectionCreate')
 const previewSymbol = Symbol.for('RestConnectionPreview')
+const fromUrlSymbol = Symbol.for('RestConnectionFromUrl')
 
 /*
  * What the type is called, what it is for, and what each field the
@@ -50,6 +52,8 @@ export function activate({ services }: ActivationContext) {
   services.register('RestConnectionCreate', Create)
   /* What the address answers, and a data source made of it (#1161). */
   services.register('RestConnectionPreview', Preview)
+  /* One pasted address, made into a connection and a source (#1502). */
+  services.register('RestConnectionFromUrl', FromUrl)
 
   services
     .getRequired<ConnectionRepository>(CONNECTION_REPOSITORY)
@@ -61,6 +65,7 @@ export function activate({ services }: ActivationContext) {
       Settings: settingsSymbol,
       Create: createSymbol,
       Preview: previewSymbol,
+      FromUrl: fromUrlSymbol,
     })
 }
 
@@ -71,6 +76,7 @@ export function deactivate({ services }: ActivationContext) {
   services.unregister('RestConnectionSettings')
   services.unregister('RestConnectionCreate')
   services.unregister('RestConnectionPreview')
+  services.unregister('RestConnectionFromUrl')
 }
 
 /* Its texts - collected by lib.i18next, see src/i18n. */

@@ -28,6 +28,7 @@ import { identifier as ConnectionRepositoryId } from 'org.eclipse.daanse.board.a
 import { identifier as DatasourceRepositoryId } from 'org.eclipse.daanse.board.app.lib.api.datasource'
 import OpenBoard from '../OpenBoard.vue'
 import { useStorageDialog } from '../../composables/useStorageDialog'
+import { useFromUrl } from '@/composables/useFromUrl'
 import { useNewConnection } from '../../composables/useNewConnection'
 import en from '../../i18n/en.json'
 
@@ -95,6 +96,9 @@ const STORED = {
   ],
 }
 
+/* Who follows the connection types registered - a bundle may activate late. */
+let registrationListeners: (() => void)[] = []
+
 function setUp({
   open = 'b1',
   asked = 'b1',
@@ -102,6 +106,7 @@ function setUp({
   pages = 0,
   datasources = 0,
   repositories = false,
+  fromUrl = false,
 } = {}) {
   params = asked ? { boardid: asked } : {}
   const workspace = new WorkspaceImpl()
@@ -141,6 +146,8 @@ function setUp({
     },
   }
 
+  const registeredConnections: string[] = fromUrl ? ['rest'] : []
+
   /* What the repositories do with a new connection or source: the
     workspace holds it. The live objects are not under test here. */
   const services = repositories
@@ -154,6 +161,18 @@ function setUp({
             return made
           },
           saveConnection: () => {},
+          /* A connection type that offers "Create from URL" (#1502). */
+          /* A fresh list on each read, like the real repository's getter. */
+          get registeredConnections() {
+            return [...registeredConnections]
+          },
+          getConnectionIdentifiers: (type: string) =>
+            type === 'rest' ? { FromUrl: Symbol.for('OpenBoardSpecFromUrl') } : {},
+          resolveIdentifier: () => ({ render: () => null }),
+          onChange: (listener: () => void) => {
+            registrationListeners.push(listener)
+            return () => {}
+          },
         },
         [DatasourceRepositoryId]: {
           createDatasource: (type: string) => {
@@ -180,14 +199,16 @@ function setUp({
       stubs: { BoardFloorplan: true },
     },
   })
-  return { wrapper, workspace, registered }
+  return { wrapper, workspace, registered, registeredConnections }
 }
 
 beforeEach(() => {
+  registrationListeners = []
   replace.mockClear()
   push.mockClear()
   useStorageDialog().hide()
   useNewConnection().open.value = false
+  useFromUrl().open.value = false
   localStorage.clear()
 })
 
@@ -380,6 +401,39 @@ describe('the open board', () => {
 
     expect(useNewConnection().open.value).toBe(true)
     expect(push).toHaveBeenCalledWith('/board/b1/data')
+  })
+
+  it('offers creating from a URL where a connection type brings the form, and goes to the data screen for it', async () => {
+    const { wrapper } = setUp({ connections: 0, repositories: true, fromUrl: true })
+    await flushPromises()
+
+    const labels = wrapper.findAll('.start button').map((each) => each.text())
+    expect(labels).toContain(en.Tree.fromUrl)
+    /* The connection stays the first step; this is the shortcut beside it. */
+    expect(wrapper.find('.start .btn--primary').text()).toBe(en.Tree.newConnection)
+
+    await wrapper.find('.start [data-from-url]').trigger('click')
+    expect(useFromUrl().open.value).toBe(true)
+    expect(push).toHaveBeenCalledWith('/board/b1/data')
+  })
+
+  it('does not offer creating from a URL where no connection type can', async () => {
+    const { wrapper } = setUp({ connections: 0, repositories: true })
+    await flushPromises()
+
+    expect(wrapper.find('.start [data-from-url]').exists()).toBe(false)
+  })
+
+  it('offers creating from a URL once a connection type that can registers after the page mounted', async () => {
+    const { wrapper, registeredConnections } = setUp({ connections: 0, repositories: true })
+    await flushPromises()
+    expect(wrapper.find('.start [data-from-url]').exists()).toBe(false)
+
+    registeredConnections.push('rest')
+    for (const listener of registrationListeners) listener()
+    await flushPromises()
+
+    expect(wrapper.find('.start [data-from-url]').exists()).toBe(true)
   })
 
   it('makes a page and opens it to be built', async () => {
