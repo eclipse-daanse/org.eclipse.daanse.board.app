@@ -326,7 +326,8 @@
       "text": "“{{name}}” will be removed. This cannot be undone.",
       "usage": "Used in {{usage}} — they will read nothing afterwards."
     },
-    "fromUrl": "Create from URL"
+    "fromUrl": "Create from URL",
+    "fromUrlLost": "The connection that was to be used no longer exists. Nothing was created. Check the proposal and create again."
   },
   "Datasource": {
     "tagsHint": "What this data source is for — you can search by it.",

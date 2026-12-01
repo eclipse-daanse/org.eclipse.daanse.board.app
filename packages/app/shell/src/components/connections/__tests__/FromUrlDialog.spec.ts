@@ -144,4 +144,20 @@ describe('FromUrlDialog', () => {
     const source = datasources.createDatasource.mock.results[0].value as DatasourceImpl
     expect(source.connection).toBe(existing)
   })
+
+  it('makes nothing and says why where the connection to reuse is gone', async () => {
+    const { wrapper, connections, datasources, workspace } = setUp()
+    proposal = {
+      connection: { reuse: 'meteo' },
+      datasource: { type: 'rest', name: 'forecast', config: { resourceUrl: 'forecast' } },
+    }
+    await flushPromises()
+    workspace.connections.removeAt(0)
+    await wrapper.find('.propose').trigger('click')
+
+    expect(connections.createConnection).not.toHaveBeenCalled()
+    expect(datasources.createDatasource).not.toHaveBeenCalled()
+    expect(wrapper.find('[data-lost]').exists()).toBe(true)
+    expect(wrapper.emitted('created')).toBeUndefined()
+  })
 })

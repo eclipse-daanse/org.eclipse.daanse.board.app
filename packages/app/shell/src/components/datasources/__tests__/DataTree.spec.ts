@@ -23,6 +23,7 @@ import {
 } from 'org.eclipse.daanse.board.app.lib.model.workspace'
 import DataTree from '../DataTree.vue'
 import { useNewConnection } from '../../../composables/useNewConnection'
+import { useFromUrl } from '../../../composables/useFromUrl'
 
 const NewConnectionDialog = {
   name: 'NewConnectionDialog',
@@ -30,13 +31,25 @@ const NewConnectionDialog = {
   template: '<div class="new-connection" />',
 }
 
-function setUp() {
+const FromUrlDialog = {
+  name: 'FromUrlDialog',
+  props: ['modelValue'],
+  template: '<div class="from-url-dialog" />',
+}
+
+/* A connection type that offers "Create from URL" (#1502), or none that does. */
+function setUp({ fromUrl = false } = {}) {
   const workspace = new WorkspaceImpl()
   return mount(DataTree, {
     global: {
       provide: {
         [WORKSPACE]: workspace,
-        [CONNECTION_REPOSITORY]: { getConnectionIdentifiers: () => undefined },
+        [CONNECTION_REPOSITORY]: {
+          registeredConnections: fromUrl ? ['rest'] : [],
+          getConnectionIdentifiers: (type: string) =>
+            fromUrl && type === 'rest' ? { FromUrl: Symbol.for('DataTreeSpecFromUrl') } : undefined,
+          resolveIdentifier: () => ({ render: () => null }),
+        },
         [DATASOURCE_REPOSITORY]: { getDatasourceIdentifiers: () => undefined },
         /* Asked for by the usage count, which goes on without it. */
         [Symbol.for('PageRepository')]: undefined,
@@ -44,6 +57,7 @@ function setUp() {
       },
       stubs: {
         NewConnectionDialog,
+        FromUrlDialog,
         NewDatasourceDialog: true,
         TreeMenu: true,
         DModal: true,
@@ -54,6 +68,7 @@ function setUp() {
 
 beforeEach(() => {
   useNewConnection().open.value = false
+  useFromUrl().open.value = false
 })
 
 /*
@@ -85,5 +100,38 @@ describe('the connection dialog of the data tree', () => {
 
     await wrapper.findComponent(NewConnectionDialog).vm.$emit('update:modelValue', false)
     expect(useNewConnection().open.value).toBe(false)
+  })
+})
+
+/*
+ * "Create from URL" (#1502) sits beside "New connection" where a
+ * connection type brings the form for it, and opens on arrival when a new
+ * board's overview asked for it - the same hand-off as the connection
+ * dialog.
+ */
+describe('creating from a URL in the data tree', () => {
+  it('is offered where a connection type brings the form, and opens the dialog', async () => {
+    const wrapper = setUp({ fromUrl: true })
+    await flushPromises()
+
+    expect(wrapper.findComponent(FromUrlDialog).props('modelValue')).toBe(false)
+    await wrapper.find('[data-from-url]').trigger('click')
+    expect(wrapper.findComponent(FromUrlDialog).props('modelValue')).toBe(true)
+  })
+
+  it('is not offered where no connection type can', async () => {
+    const wrapper = setUp()
+    await flushPromises()
+
+    expect(wrapper.find('[data-from-url]').exists()).toBe(false)
+    expect(wrapper.findComponent(FromUrlDialog).exists()).toBe(false)
+  })
+
+  it('opens on arrival when the overview asked for it beforehand', async () => {
+    useFromUrl().show()
+    const wrapper = setUp({ fromUrl: true })
+    await flushPromises()
+
+    expect(wrapper.findComponent(FromUrlDialog).props('modelValue')).toBe(true)
   })
 })

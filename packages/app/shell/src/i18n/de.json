@@ -326,7 +326,8 @@
       "text": "„{{name}}“ wird entfernt. Das lässt sich nicht rückgängig machen.",
       "usage": "Verwendet in {{usage}} — die lesen danach ins Leere."
     },
-    "fromUrl": "Aus URL anlegen"
+    "fromUrl": "Aus URL anlegen",
+    "fromUrlLost": "Die Verbindung, die verwendet werden sollte, gibt es nicht mehr. Es wurde nichts angelegt. Prüfe den Vorschlag und lege noch einmal an."
   },
   "Datasource": {
     "tagsHint": "Wofür diese Datenquelle da ist — danach lässt sich suchen.",
