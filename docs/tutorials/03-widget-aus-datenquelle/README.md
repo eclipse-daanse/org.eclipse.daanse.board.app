@@ -26,20 +26,21 @@ Antwort es nimmt, stellst du am Widget ein.
 
    ![Die Startseite mit dem Board](images/01-board-oeffnen.png)
 
-2. Ein Widget braucht eine Seite, auf der es steht. Das Board hat noch
-   keine: Die **Übersicht** zeigt „0 Seiten“ und bietet **Seite anlegen** an.
-   Klicke darauf.
-
-   ![Die Übersicht: das Board hat noch keine Seite](images/02-seite-anlegen.png)
-
-3. Die neue, leere Seite „Neue Seite“ öffnet sich im Modus **Bearbeiten**.
-   Klicke links in der Leiste auf **Verbindungen & Daten** und im Baum auf
+2. Klicke links in der Leiste auf **Verbindungen & Daten** und im Baum auf
    **Temperatur Jena**. Klicke oben rechts auf **Widget daraus anlegen**.
+   Ein Widget braucht eine Seite, auf der es steht. Das Board hat noch keine.
+   Der Dialog sagt das und bietet **Seite anlegen** an. Klicke darauf.
 
-   ![Die Datenquelle „Temperatur Jena“ mit „Widget daraus anlegen“](images/03-widget-daraus-anlegen.png)
+   ![Der Dialog: das Board hat noch keine Seite](images/02-keine-seite.png)
 
-4. Der Dialog zeigt die Widgets, die diese Daten lesen können. Klicke auf
-   **Rundanzeige**. Unter **Auf welche Seite** steht „Neue Seite“.
+3. Ein kleiner Dialog fragt nach dem Namen der Seite. Er schlägt
+   „Seite 1“ vor. Lass den Namen so und klicke auf **Anlegen**.
+
+   ![Der Dialog „Seite anlegen“ mit dem Namen „Seite 1“](images/03-seite-benennen.png)
+
+4. Der Dialog zeigt jetzt die Widgets, die diese Daten lesen können.
+   Unter **Auf welche Seite** steht schon die neue Seite „Seite 1“. Klicke auf
+   **Rundanzeige**.
 
    ![Rundanzeige und Seite gewählt](images/04-rundanzeige-waehlen.png)
 
@@ -97,7 +98,7 @@ Antwort es nimmt, stellst du am Widget ein.
 
 ## Ergebnis
 
-Das Board hat eine Seite, „Neue Seite“. Sie zeigt eine Rundanzeige mit der Temperatur in Jena.
+Das Board hat eine Seite, „Seite 1“. Sie zeigt eine Rundanzeige mit der Temperatur in Jena.
 Die Rundanzeige liest aus „Temperatur Jena“ nur den Teil `current` und zeigt
 daraus das Feld `temperature_2m`. Nach dem Neuladen ist die Rundanzeige noch
 da.
@@ -110,11 +111,6 @@ da.
 
 Beim Schreiben aufgefallen. Jeder Punkt hat ein Ticket.
 
-- Schritte 2 und 3: Ohne Seite führt **Widget daraus anlegen** in eine
-  Sackgasse. Der Dialog sagt nur, dass das Board keine Seite hat, und bietet
-  keinen Weg zu einer an. Darum legt dieses Tutorial die Seite zuerst über
-  die Übersicht an.
-  [#1498](https://github.com/eclipse-daanse/org.eclipse.daanse.board.app/issues/1498)
 - Schritt 4: Der Dialog bietet 19 Widgets an, darunter Video, Lichtquelle
   und Routing. Das Diagramm fehlt.
   [#1460](https://github.com/eclipse-daanse/org.eclipse.daanse.board.app/issues/1460)
@@ -129,7 +125,9 @@ Beim Schreiben aufgefallen. Jeder Punkt hat ein Ticket.
   ist im dunklen Theme fast weiß.
   [#1462](https://github.com/eclipse-daanse/org.eclipse.daanse.board.app/issues/1462)
 
-Erledigt seit der ersten Fassung: Der Titel der Einstellungen zeigt den
+Erledigt seit der ersten Fassung: Ohne Seite bietet **Widget daraus
+anlegen** jetzt selbst **Seite anlegen** an
+([#1498](https://github.com/eclipse-daanse/org.eclipse.daanse.board.app/issues/1498)). Der Titel der Einstellungen zeigt den
 Namen des Widgets statt der Kennung `li_…`
 ([#1457](https://github.com/eclipse-daanse/org.eclipse.daanse.board.app/issues/1457)). Die Hinweise unter den Feldern sind deutsch
 ([#1448](https://github.com/eclipse-daanse/org.eclipse.daanse.board.app/issues/1448)).

@@ -29,6 +29,18 @@ import { TUTORIALS } from './lib.mjs'
 const START = '<!-- steps:start -->'
 const END = '<!-- steps:end -->'
 
+/*
+ * A backslash before a backtick is how a template literal in tutorial.mjs
+ * spells a backtick; in Markdown it shows as a literal "\`" instead of
+ * starting code. Text copied or generated from such a literal into a README
+ * keeps the backslash, so the whole README is cleaned of it (#1446).
+ */
+const ESCAPED_BACKTICK = /\\`/g
+
+export function unescapeBackticks(markdown) {
+  return markdown.replace(ESCAPED_BACKTICK, '`')
+}
+
 /** One numbered step: its text, then its image, indented under the number. */
 export function renderSteps(definition) {
   return definition.steps
@@ -57,7 +69,7 @@ async function main() {
     const to = readme.indexOf(END)
     if (from < 0 || to < from) throw new Error(`${id}/README.md has no ${START} … ${END}`)
     const definition = (await import(pathToFileURL(definitionFile).href)).default
-    const next = `${readme.slice(0, from + START.length)}\n\n${renderSteps(definition)}\n\n${readme.slice(to)}`
+    const next = unescapeBackticks(`${readme.slice(0, from + START.length)}\n\n${renderSteps(definition)}\n\n${readme.slice(to)}`)
     if (next === readme) continue
     stale++
     if (check) console.error(`${id}/README.md is not what ${id}/tutorial.mjs says`)

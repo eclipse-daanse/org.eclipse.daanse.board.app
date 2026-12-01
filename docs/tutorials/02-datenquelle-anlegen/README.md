@@ -107,10 +107,18 @@ Vorhersage von Open-Meteo. Sie gibt die ganze Antwort weiter. Die Werte
 Beim Schreiben aufgefallen. Jeder Punkt hat ein Ticket.
 
 - Schritt 4: Der Dialog **Datenquelle anlegen** zeigt den Pfad noch als
-  eine Zeile mit URL-Syntax (\`?\`, \`&\`, \`%2F\`). Erst die Einstellungen
+  eine Zeile mit URL-Syntax (`?`, `&`, `%2F`). Erst die Einstellungen
   in Schritt 8 zerlegen ihn in Pfad und Parameter. Das Feld **Abstand**
   steht leer im Dialog, obwohl nichts regelmäßig neu lädt.
-  [#1456](https://github.com/eclipse-daanse/org.eclipse.daanse.board.app/issues/1456)
+  [#1456](https://github.com/eclipse-daanse/org.eclipse.daanse.board.app/issues/1456). Das Anlegen aus einer eingefügten Adresse kommt mit
+  [#1502](https://github.com/eclipse-daanse/org.eclipse.daanse.board.app/issues/1502).
+- Schritt 6: Über dem rechten Bereich steht **Gewählt:** `root.hourly`.
+  Einen Teil `root` gibt es in der Antwort nicht.
+  [#1504](https://github.com/eclipse-daanse/org.eclipse.daanse.board.app/issues/1504)
+- Schritt 8: Der Hinweis unter **Pfad** nennt als Beispiel `v1/forecast`.
+  Bei Open-Meteo endet die Basisadresse schon auf `/v1/`; das Beispiel
+  führt zu `/v1/v1/forecast`.
+  [#1503](https://github.com/eclipse-daanse/org.eclipse.daanse.board.app/issues/1503)
 
 Erledigt seit der ersten Fassung dieses Tutorials: #1448, #1449, #1457,
 #1161, #1454, #1456. Die Vorschau der Verbindung findet den Pfad aus

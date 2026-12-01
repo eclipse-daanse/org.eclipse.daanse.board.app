@@ -18,10 +18,12 @@
  */
 import { SOURCE } from '../02-datenquelle-anlegen/tutorial.mjs'
 
-export const PAGE = 'Neue Seite'
+export const PAGE = 'Seite 1'
 export const VALUE = '$value.temperature_2m'
 
 const overlay = (page) => page.locator('section.overlay')
+const widgetDialog = (page, t) => page.getByRole('dialog', { name: t('NewWidget.title', { source: SOURCE }) })
+const pageDialog = (page, t) => page.getByRole('dialog', { name: t('Board.start.page'), exact: true })
 const gauge = (page) => page.locator('.dashboard-item').first()
 const current = (page) => overlay(page).locator('.node__pick[title="current"]')
 
@@ -50,58 +52,64 @@ export default {
       },
     },
     {
-      image: '02-seite-anlegen',
-      alt: 'Die Übersicht: das Board hat noch keine Seite',
-      text: `Ein Widget braucht eine Seite, auf der es steht. Das Board hat noch
-keine: Die **Übersicht** zeigt „0 Seiten“ und bietet **Seite anlegen** an.
-Klicke darauf.`,
-      async run({ page, t }) {
-        const create = page.getByRole('button', { name: t('Board.start.page'), exact: true })
-        await create.waitFor()
-        return create
-      },
-      async then({ page, t }) {
-        await page.getByRole('button', { name: t('Board.start.page'), exact: true }).click()
-        await page.waitForURL(/\/pages\/[^/]+\/edit$/)
-      },
-      async check({ page, expect }) {
-        await expect(page).toHaveURL(/\/pages\/[^/]+\/edit$/)
-        await expect(page.getByText(PAGE, { exact: true }).first()).toBeVisible()
-      },
-    },
-    {
-      image: '03-widget-daraus-anlegen',
-      alt: 'Die Datenquelle „Temperatur Jena“ mit „Widget daraus anlegen“',
-      text: `Die neue, leere Seite „${PAGE}“ öffnet sich im Modus **Bearbeiten**.
-Klicke links in der Leiste auf **Verbindungen & Daten** und im Baum auf
-**${SOURCE}**. Klicke oben rechts auf **Widget daraus anlegen**.`,
+      image: '02-keine-seite',
+      alt: 'Der Dialog: das Board hat noch keine Seite',
+      text: `Klicke links in der Leiste auf **Verbindungen & Daten** und im Baum auf
+**${SOURCE}**. Klicke oben rechts auf **Widget daraus anlegen**.
+Ein Widget braucht eine Seite, auf der es steht. Das Board hat noch keine.
+Der Dialog sagt das und bietet **Seite anlegen** an. Klicke darauf.`,
       async run({ page, t }) {
         await page.getByTitle(t('Rail.data'), { exact: true }).click()
         await page.locator('.tree').getByText(SOURCE, { exact: true }).click()
-        const make = page.getByRole('button', { name: t('Data.addWidget'), exact: true })
-        await make.waitFor()
-        return [page.locator('.tree').getByText(SOURCE, { exact: true }), make]
+        await page.getByRole('button', { name: t('Data.addWidget'), exact: true }).click()
+        const dialog = widgetDialog(page, t)
+        const create = dialog.getByRole('button', { name: t('Board.start.page'), exact: true })
+        await create.waitFor()
+        return [dialog.getByText(t('NewWidget.noPages'), { exact: true }), create]
       },
       async then({ page, t }) {
-        await page.getByRole('button', { name: t('Data.addWidget'), exact: true }).click()
+        await widgetDialog(page, t).getByRole('button', { name: t('Board.start.page'), exact: true }).click()
       },
       async check({ page, t, expect }) {
-        await expect(page.getByRole('dialog').getByRole('button', { name: t('gauge:Widget.name'), exact: true })).toBeVisible()
+        await expect(pageDialog(page, t)).toBeVisible()
+      },
+    },
+    {
+      image: '03-seite-benennen',
+      alt: 'Der Dialog „Seite anlegen“ mit dem Namen „Seite 1“',
+      text: `Ein kleiner Dialog fragt nach dem Namen der Seite. Er schlägt
+„${PAGE}“ vor. Lass den Namen so und klicke auf **Anlegen**.`,
+      async run({ page, t }) {
+        const dialog = pageDialog(page, t)
+        const name = dialog.getByLabel(t('Boards.new.name'), { exact: true })
+        await name.waitFor()
+        /* Checked here: check() runs after then(), when the dialog is gone. */
+        const suggested = await name.inputValue()
+        if (suggested !== PAGE) throw new Error(`page name suggested as "${suggested}", expected "${PAGE}"`)
+        return [name, dialog.getByRole('button', { name: t('common:Action.create'), exact: true })]
+      },
+      async then({ page, t }) {
+        await pageDialog(page, t).getByRole('button', { name: t('common:Action.create'), exact: true }).click()
+      },
+      async check({ page, t, expect }) {
+        await expect(pageDialog(page, t)).toHaveCount(0)
+        await expect(widgetDialog(page, t).getByRole('button', { name: t('gauge:Widget.name'), exact: true })).toBeVisible()
       },
     },
     {
       image: '04-rundanzeige-waehlen',
       alt: 'Rundanzeige und Seite gewählt',
-      text: `Der Dialog zeigt die Widgets, die diese Daten lesen können. Klicke auf
-**Rundanzeige**. Unter **Auf welche Seite** steht „${PAGE}“.`,
+      text: `Der Dialog zeigt jetzt die Widgets, die diese Daten lesen können.
+Unter **Auf welche Seite** steht schon die neue Seite „${PAGE}“. Klicke auf
+**Rundanzeige**.`,
       async run({ page, t }) {
-        const dialog = page.getByRole('dialog')
+        const dialog = widgetDialog(page, t)
         const tile = dialog.getByRole('button', { name: t('gauge:Widget.name'), exact: true })
         await tile.click()
         return [tile, dialog.getByLabel(t('NewWidget.page'))]
       },
       async check({ page, t, expect }) {
-        await expect(page.getByRole('dialog').getByLabel(t('NewWidget.page')).locator('option:checked')).toHaveText(PAGE)
+        await expect(widgetDialog(page, t).getByLabel(t('NewWidget.page')).locator('option:checked')).toHaveText(PAGE)
       },
     },
     {
@@ -114,7 +122,7 @@ links und zeigt noch „–“: Sie weiß noch nicht, welchen Wert sie zeigen so
 Fahre mit der Maus über das Widget. Das erste Symbol der Leiste (Zahnrad)
 heißt **Einstellungen**.`,
       async run({ page, t }) {
-        await page.getByRole('dialog').getByRole('button', { name: t('common:Action.create'), exact: true }).click()
+        await widgetDialog(page, t).getByRole('button', { name: t('common:Action.create'), exact: true }).click()
         await page.waitForURL(/\/pages\/[^/]+\/edit$/)
         await gauge(page).waitFor()
         await gauge(page).hover()

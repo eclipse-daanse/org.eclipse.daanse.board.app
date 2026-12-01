@@ -73,16 +73,21 @@ dieser Verbindung. Sie legst du in
 
    ![Die Antwort des Dienstes als Baum](images/07-antwort.png)
 
+8. Klicke oben links auf **Speichern** (das Symbol mit der Diskette).
+   Der orange Punkt daran zeigt: Das Board hat Änderungen, die noch nicht
+   gespeichert sind. Nach dem Klick zeigt das Symbol kurz einen Haken, und der
+   Punkt ist weg. Das Board mit der Verbindung liegt jetzt in „Dieser
+   Browser“. Tutorial 02 öffnet es von dort.
+
+   ![Das Board ist gespeichert](images/08-speichern.png)
+
 <!-- steps:end -->
 
 ## Ergebnis
 
 Das Board „Wetter Jena“ hat eine Verbindung „Open-Meteo“. Ihre Vorschau
-zeigt, was der Dienst unter einem Pfad antwortet.
-
-Der Punkt am Knopf **Speichern** (oben links, Disketten-Symbol) zeigt
-ungespeicherte Änderungen. Ein Klick darauf legt das Board in **Dieser
-Browser** ab.
+zeigt, was der Dienst unter einem Pfad antwortet. Das Board ist in **Dieser
+Browser** gespeichert.
 
 > **Tipp:** **Datenquelle daraus anlegen** macht aus dem abgefragten Pfad
 > eine Datenquelle. Das zeigt Tutorial 02.
@@ -94,7 +99,7 @@ Beim Schreiben aufgefallen: In diesem Tutorial ist zurzeit kein Punkt offen.
 Erledigt seit der ersten Fassung dieses Tutorials: #1447, #1448, #1449,
 #1450, #1451, #1452, #1455, #1457, #1468, #1161. Die Vorschau fragt beim
 Öffnen nicht mehr die Basisadresse ab. Das Beispiel nutzt
-\`api.example.com\` und kein Pfad sieht wie ein vorbelegter Wert aus.
+`api.example.com` und kein Pfad sieht wie ein vorbelegter Wert aus.
 **Datenquelle daraus anlegen** geht erst nach einer Antwort mit Daten.
 
 ## Weiter

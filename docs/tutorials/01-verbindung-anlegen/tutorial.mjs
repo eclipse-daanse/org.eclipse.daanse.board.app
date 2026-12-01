@@ -191,5 +191,26 @@ Die App merkt sich den Pfad in diesem Browser.`,
         expect(Object.values(JSON.parse(kept ?? '{}'))).toEqual([PATH])
       },
     },
+    {
+      image: '08-speichern',
+      alt: 'Das Board ist gespeichert',
+      text: `Klicke oben links auf **Speichern** (das Symbol mit der Diskette).
+Der orange Punkt daran zeigt: Das Board hat Änderungen, die noch nicht
+gespeichert sind. Nach dem Klick zeigt das Symbol kurz einen Haken, und der
+Punkt ist weg. Das Board mit der Verbindung liegt jetzt in „Dieser
+Browser“. Tutorial 02 öffnet es von dort.`,
+      async run({ page, t }) {
+        const save = page.getByRole('button', { name: t('common:Action.save'), exact: true })
+        const pending = page.locator('button.icon-action--unsaved')
+        await pending.waitFor()
+        await save.click()
+        await pending.waitFor({ state: 'detached' })
+        return save
+      },
+      async check({ page, t, expect }) {
+        const save = page.getByRole('button', { name: t('common:Action.save'), exact: true })
+        await expect(save).not.toHaveClass(/icon-action--unsaved/)
+      },
+    },
   ],
 }
