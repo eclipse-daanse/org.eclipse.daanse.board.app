@@ -11,7 +11,7 @@ Contributors:
     Smart City Jena
 -->
 <script setup lang="ts">
-import { DInput, DSelect, DSwitch } from 'org.eclipse.daanse.board.app.ui.vue.controls'
+import { DDurationInput, DInput, DSelect, DSwitch } from 'org.eclipse.daanse.board.app.ui.vue.controls'
 import { debounce } from 'lodash';
 import { computed, ref, watch } from 'vue';
 import { useTranslation } from 'org.eclipse.daanse.board.app.ui.vue.composables'
@@ -24,23 +24,23 @@ const { config, connections } = defineProps<{
 
 const { t } = useTranslation('datasourceGraphql');
 
-const innerInterval = ref(config.pollingInterval ?? 5000);
+const innerInterval = ref<number | null | undefined>(config.pollingInterval ?? 5000);
 
 const connectionsFiltered = computed(() => {
     return connections.filter((c: any) => c.type === 'graphql');
 });
 
-const intervalDebounce = debounce((interval: string) => {
-    if (!interval) return;
-    const parsedInterval = parseInt(interval);
-    config.pollingInterval = parsedInterval;
+/*
+ * Stored in milliseconds, as the model has it; asked for in seconds,
+ * minutes or hours (#1456).
+ */
+const intervalDebounce = debounce((interval: number) => {
+    config.pollingInterval = interval;
 }, 700);
 
-watch(() => innerInterval.value, (nv) => {
-    if (!nv || isNaN(parseInt(nv))) {
-        innerInterval.value = "5000";
-    }
-    intervalDebounce(nv);
+watch(innerInterval, (milliseconds) => {
+    if (!milliseconds || milliseconds <= 0) return;
+    intervalDebounce(milliseconds);
 });
 </script>
 
@@ -49,5 +49,5 @@ watch(() => innerInterval.value, (nv) => {
     <DSelect v-model="config.connection" :label="t('Settings.connection')" :options="connectionsFiltered" label-key="name"
         value-key="uid" />
     <DSwitch v-model="config.pollingEnabled" :label="t('common:Fields.pollingEnabled')" />
-    <DInput v-if="config.pollingEnabled" v-model="innerInterval" :label="t('common:Fields.pollingInterval')" :hint="t('Hints.pollingInterval')" />
+    <DDurationInput v-if="config.pollingEnabled" v-model="innerInterval" :label="t('common:Fields.pollingInterval')" :hint="t('Hints.pollingInterval')" :min="1000" />
 </template>

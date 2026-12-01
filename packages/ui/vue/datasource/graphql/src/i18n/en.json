@@ -11,6 +11,6 @@
   },
   "Hints": {
     "query": "The GraphQL query that is sent.",
-    "pollingInterval": "How long to wait between two queries, in milliseconds."
+    "pollingInterval": "How long to wait between two queries."
   }
 }

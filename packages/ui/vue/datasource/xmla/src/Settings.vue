@@ -12,7 +12,7 @@ Contributors:
 -->
 
 <script setup lang="ts">
-import { DInput, DSelect, DSwitch } from 'org.eclipse.daanse.board.app.ui.vue.controls'
+import { DDurationInput, DInput, DSelect, DSwitch } from 'org.eclipse.daanse.board.app.ui.vue.controls'
 import { debounce } from 'lodash';
 import { computed, onMounted, ref, watch } from 'vue';
 import { XmlaStore } from 'org.eclipse.daanse.board.app.lib.datasource.xmla';
@@ -30,24 +30,24 @@ const { config, connections } = defineProps<{
 
 const { t } = useTranslation('datasourceXmla');
 
-const innerInterval = ref(config.pollingInterval ?? 5000);
+const innerInterval = ref<number | null | undefined>(config.pollingInterval ?? 5000);
 const cubes = ref([] as any[]);
 
 const connectionsFiltered = computed(() => {
     return connections.filter((c: any) => c.type === 'xmla');
 });
 
-const intervalDebounce = debounce((interval: string) => {
-    if (!interval) return;
-    const parsedInterval = parseInt(interval);
-    config.pollingInterval = parsedInterval;
+/*
+ * Stored in milliseconds, as the model has it; asked for in seconds,
+ * minutes or hours (#1456).
+ */
+const intervalDebounce = debounce((interval: number) => {
+    config.pollingInterval = interval;
 }, 700);
 
-watch(() => innerInterval.value, (nv) => {
-    if (!nv || isNaN(parseInt(nv))) {
-        innerInterval.value = "5000";
-    }
-    intervalDebounce(nv);
+watch(innerInterval, (milliseconds) => {
+    if (!milliseconds || milliseconds <= 0) return;
+    intervalDebounce(milliseconds);
 });
 
 watch(async () => config.connection, async () => {
@@ -69,7 +69,7 @@ onMounted(async () => {
         value-key="uid" />
     <DSelect v-model="config.cube" :label="t('Fields.cube')" :options="cubes" label-key="CUBE_NAME" value-key="CUBE_NAME" required />
     <DSwitch v-model="config.pollingEnabled" :label="t('Fields.pollingEnabled')" />
-    <DInput v-if="config.pollingEnabled" v-model="innerInterval" :label="t('Fields.pollingInterval')" />
+    <DDurationInput v-if="config.pollingEnabled" v-model="innerInterval" :label="t('Fields.pollingInterval')" :min="1000" />
     <!-- eslint-disable-next-line vue/no-mutating-props -->
     <!-- <DInput v-model="config.resourceUrl" label="Pfad" /> -->
 </template>

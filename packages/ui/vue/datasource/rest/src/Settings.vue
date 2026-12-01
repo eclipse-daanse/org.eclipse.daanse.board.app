@@ -11,10 +11,12 @@ Contributors:
     Smart City Jena
 -->
 <script setup lang="ts">
-import { DInput, DSelect, DSwitch } from 'org.eclipse.daanse.board.app.ui.vue.controls'
-import { computed, onMounted, reactive, ref, watch } from 'vue';
+import { DDurationInput, DInput, DSelect, DSwitch } from 'org.eclipse.daanse.board.app.ui.vue.controls'
+import { computed, ref, watch } from 'vue';
 import { debounce } from 'lodash';
 import { useTranslation } from 'org.eclipse.daanse.board.app.ui.vue.composables'
+import ParameterList from './ParameterList.vue'
+import { joinResourceUrl, splitResourceUrl, type UrlParameter } from './resourceUrl'
 
 const { config, connections } = defineProps<{
     config: any;
@@ -24,80 +26,66 @@ const { config, connections } = defineProps<{
 
 const { t } = useTranslation('datasourceRest');
 
-const tempResourceUrl = ref(config.resourceUrl);
-const innerInterval = ref(config.pollingInterval ?? 5000);
-const available = ref(false);
-const response = reactive<{
-    code: number | null;
-    statusText: string;
-}>({
-    code: null,
-    statusText: '',
+const connection = computed(() => connections.find((e) => config.connection === e.uid));
+const base = computed<string>(() => connection.value?.config?.url ?? '');
+
+/*
+ * A path and its parameters, as names and values - not one string in URL
+ * syntax (#1456). What is stored is still that one string, joined from
+ * these; it is only written when one of them is changed, so a source
+ * written by hand is not rewritten by opening it.
+ */
+const initial = splitResourceUrl(config.resourceUrl ?? '');
+const path = ref(initial.path);
+const parameters = ref<UrlParameter[]>(initial.parameters);
+
+/*
+ * A whole address pasted into the path - copied from a browser, say - is
+ * taken apart: the connection's own address is cut off, and what followed
+ * the `?` becomes rows of the list.
+ */
+watch(path, (typed) => {
+    if (!typed.includes('?') && !(base.value && typed.startsWith(base.value))) return;
+    const split = splitResourceUrl(typed, base.value || undefined);
+    path.value = split.path;
+    if (split.parameters.length) parameters.value = split.parameters;
 });
 
-const connection = computed(() => connections.find((e) => config.connection === e.uid));
-const fullUrl = computed(() => connection.value ? `${connection.value?.config?.url}${tempResourceUrl.value}` : '');
+const resourceUrl = computed(() => joinResourceUrl({ path: path.value, parameters: parameters.value }));
+
+const innerInterval = ref<number | null | undefined>(config.pollingInterval ?? 5000);
+
+const fullUrl = computed(() => connection.value ? `${base.value}${resourceUrl.value}` : '');
 const connectionsFiltered = computed(() => connections.filter((c: any) => c.type === 'rest'));
 
-const checkUrl = async (url: string) => {
-    try {
-        const fetchResponse = await fetch(url, { method: "HEAD" });
-        response.code = fetchResponse.status;
-        response.statusText = fetchResponse.statusText;
-
-        if (!fetchResponse.ok) {
-            console.warn("Invalid resource URL");
-            return { available: false };
-        }
-        return { available: true };
-    } catch (error: any) {
-        console.warn("Invalid resource URL", error.name);
-        return { available: false }
-    }
-};
-
-const updateResourceUrl = debounce(async (newUrl: string) => {
-    if (!newUrl) {
-        available.value = false;
-        return;
-    }
-
+/*
+ * Written when the path or a parameter changes - also to nothing, when
+ * both are cleared. There used to be a HEAD request against the address
+ * here, whose answer nothing showed; and endpoints that answer the GET
+ * refuse a HEAD. The preview reads the address as the source will.
+ */
+const updateResourceUrl = debounce((newUrl: string) => {
     if (config.resourceUrl !== newUrl) {
         config.resourceUrl = newUrl;
         config.selectedJSONValue = '';
     }
-
-    const resp = await checkUrl(fullUrl.value);
-    available.value = resp.available;
 }, 700);
 
-const intervalDebounce = debounce((interval: string) => {
-    if (!interval) return;
-    const parsedInterval = parseInt(interval);
-    config.pollingInterval = parsedInterval;
+/*
+ * Stored in milliseconds, as the model has it; asked for in seconds,
+ * minutes or hours (#1456). Debounced, because every stored change
+ * rebuilds the source and reads the endpoint again.
+ */
+const intervalDebounce = debounce((interval: number) => {
+    config.pollingInterval = interval;
 }, 700);
 
-watch(() => innerInterval.value, (nv) => {
-    if (!nv || isNaN(parseInt(nv))) {
-        innerInterval.value = "5000";
-    }
-    intervalDebounce(nv);
+watch(innerInterval, (milliseconds) => {
+    if (!milliseconds || milliseconds <= 0) return;
+    intervalDebounce(milliseconds);
 });
 
-/* Once per opening - onMounted below checks the same address, and the two
-  of them sent two HEAD requests before the preview had asked for anything. */
-watch([tempResourceUrl, connection], ([newTempUrl, newConnection]) => {
-    if (newTempUrl && newConnection) {
-        updateResourceUrl(newTempUrl);
-    }
-});
-
-onMounted(async () => {
-    if (fullUrl.value) {
-        const resp = await checkUrl(fullUrl.value);
-        available.value = resp.available;
-    }
-});
+watch(resourceUrl, (newUrl) => updateResourceUrl(newUrl));
 </script>
 
 <template>
@@ -105,10 +93,31 @@ onMounted(async () => {
     <DSelect v-model="config.connection" :label="t('Settings.connection')" :options="connectionsFiltered" label-key="name"
         value-key="uid" />
 
+    <DInput v-model="path" :label="t('Fields.resourceUrl')" :hint="t('Hints.path')" />
+    <ParameterList v-model="parameters" :label="t('Parameters.label')" :hint="t('Parameters.hint')" />
+    <p v-if="fullUrl" class="settings__requested">
+        {{ t('Settings.requested') }}
+        <code class="settings__url">{{ fullUrl }}</code>
+    </p>
     <!-- eslint-disable-next-line vue/no-mutating-props -->
-    <DInput v-model="tempResourceUrl" :label="t('Fields.resourceUrl')"
-        :rules="[() => !tempResourceUrl || available || t('Rest.unreachable')]" />
     <DInput v-model="config.selectedJSONValue" :label="t('Fields.selectedJSONValue')" />
+    <!-- eslint-disable-next-line vue/no-mutating-props -->
     <DSwitch class="m-2" v-model="config.pollingEnabled" :label="t('common:Fields.pollingEnabled')" />
-    <DInput v-if="config.pollingEnabled" v-model="innerInterval" :label="t('common:Fields.pollingInterval')" />
+    <DDurationInput v-if="config.pollingEnabled" v-model="innerInterval" :label="t('common:Fields.pollingInterval')"
+        :hint="t('common:Hints.pollingInterval')" :min="1000" />
 </template>
+
+<style scoped>
+.settings__requested {
+    margin: 0 0 7px;
+    font-family: var(--font-sans);
+    font-size: var(--text-xs);
+    color: var(--color-dim);
+    overflow-wrap: anywhere;
+}
+
+.settings__url {
+    font-family: var(--font-mono);
+    color: var(--color-fg);
+}
+</style>

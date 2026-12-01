@@ -1,6 +1,7 @@
 {
   "Settings": {
-    "connection": "Connection"
+    "connection": "Connection",
+    "requested": "Requested:"
   },
   "View": {
     "tree": "Tree",
@@ -9,7 +10,18 @@
   "Preview": {
     "loading": "Reading …",
     "failed": "Nothing came back from this address. Are the connection and the path right?",
-    "empty": "Something came back, and it was empty. Look in the connection at what the endpoint serves."
+    "empty": "Something came back, and it was empty. Look in the connection at what the endpoint serves.",
+    "chooseHint": "Choose on the left which part the widgets get: click the circle in front of a row.",
+    "whole": "Whole answer",
+    "passedOn": "Passed on from it",
+    "selected": "Selected:",
+    "selectedWhole": "the whole answer",
+    "selectedNothing": "Nothing at this path in the answer, or only an empty value. Choose another part on the left.",
+    "requested": "Requested:",
+    "status": "Answer:",
+    "notJson": "not JSON",
+    "error": "No answer:",
+    "excerpt": "The answer begins with:"
   },
   "Type": {
     "name": "REST (JSON)",
@@ -21,9 +33,17 @@
   },
   "Hints": {
     "resourceUrl": "The path below the address of the connection, e.g. /api/data.",
-    "selectedJSONValue": "Takes only this part of the answer, e.g. data.items. Empty: the whole answer."
+    "selectedJSONValue": "Takes only this part of the answer, e.g. data.items. Empty: the whole answer.",
+    "path": "The path below the address of the connection, e.g. v1/forecast. A whole address pasted here is split into path and parameters."
   },
-  "Rest": {
-    "unreachable": "The connection does not answer at this path."
+  "Parameters": {
+    "label": "Parameters",
+    "hint": "Name and value, written as they are - the app puts them into the address.",
+    "name": "Name",
+    "value": "Value",
+    "nameOf": "Name of parameter {{index}}",
+    "valueOf": "Value of parameter {{index}}",
+    "remove": "Remove parameter",
+    "add": "Add parameter"
   }
 }

@@ -1,6 +1,7 @@
 {
   "Settings": {
-    "connection": "Verbindung"
+    "connection": "Verbindung",
+    "requested": "Abgefragt wird:"
   },
   "View": {
     "tree": "Baum",
@@ -9,7 +10,18 @@
   "Preview": {
     "loading": "Wird gelesen …",
     "failed": "Von dieser Adresse kam nichts zurück. Stimmen Verbindung und Pfad?",
-    "empty": "Es kam etwas zurück, aber es war leer. Sieh in den Verbindungen nach, was der Endpunkt liefert."
+    "empty": "Es kam etwas zurück, aber es war leer. Sieh in den Verbindungen nach, was der Endpunkt liefert.",
+    "chooseHint": "Wähle links, welchen Teil die Widgets bekommen: Klick auf den Kreis vor einer Zeile.",
+    "whole": "Ganze Antwort",
+    "passedOn": "Davon weitergegeben",
+    "selected": "Gewählt:",
+    "selectedWhole": "die ganze Antwort",
+    "selectedNothing": "An diesem Pfad steht in der Antwort nichts, oder nur ein leerer Wert. Wähle links einen anderen Teil.",
+    "requested": "Abgefragt:",
+    "status": "Antwort:",
+    "notJson": "kein JSON",
+    "error": "Keine Antwort:",
+    "excerpt": "Die Antwort beginnt mit:"
   },
   "Type": {
     "name": "REST (JSON)",
@@ -21,9 +33,17 @@
   },
   "Hints": {
     "resourceUrl": "Der Pfad unter der Adresse der Verbindung, z. B. /api/data.",
-    "selectedJSONValue": "Nimmt nur diesen Teil der Antwort, z. B. data.items. Leer: die ganze Antwort."
+    "selectedJSONValue": "Nimmt nur diesen Teil der Antwort, z. B. data.items. Leer: die ganze Antwort.",
+    "path": "Der Pfad unter der Adresse der Verbindung, z. B. v1/forecast. Eine ganze Adresse, hier eingefügt, wird in Pfad und Parameter zerlegt."
   },
-  "Rest": {
-    "unreachable": "An diesem Pfad antwortet die Verbindung nicht."
+  "Parameters": {
+    "label": "Parameter",
+    "hint": "Name und Wert, so wie sie sind - die App setzt sie in die Adresse ein.",
+    "name": "Name",
+    "value": "Wert",
+    "nameOf": "Name von Parameter {{index}}",
+    "valueOf": "Wert von Parameter {{index}}",
+    "remove": "Parameter entfernen",
+    "add": "Parameter hinzufügen"
   }
 }

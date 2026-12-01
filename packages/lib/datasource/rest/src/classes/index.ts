@@ -29,6 +29,31 @@ import helpers from 'org.eclipse.daanse.board.app.lib.utils.helpers'
 export type { IRestStoreConfiguration } from '../gen/IRestStoreConfiguration'
 import type { IRestStoreConfiguration } from '../gen/IRestStoreConfiguration'
 
+/** What a read asked for, and what came back - see RestStore.describeLastRead. */
+export interface ReadReport {
+  /** The whole address that was asked, the connection's part included. */
+  url: string
+  ok: boolean
+  /** The HTTP status, where an answer came back at all. */
+  status?: number
+  statusText?: string
+  /** An answer came back, and it was not JSON. */
+  notJson?: boolean
+  /** The first lines of an answer that was not the data. */
+  excerpt?: string
+  /** Why no answer came back - a refused connection, a blocked request. */
+  error?: string
+}
+
+/* Enough of an answer to say what it is, not so much it fills the pane. */
+const EXCERPT_LINES = 8
+const EXCERPT_CHARACTERS = 600
+
+function excerptOf(text: string): string {
+  const lines = text.split(/\r?\n/).slice(0, EXCERPT_LINES).join('\n')
+  return lines.length > EXCERPT_CHARACTERS ? `${lines.slice(0, EXCERPT_CHARACTERS)}…` : lines
+}
+
 @injectable()
 export class RestStore extends BaseDatasource {
   private connection: any
@@ -88,6 +113,37 @@ export class RestStore extends BaseDatasource {
     return response
   }
 
+  /**
+   * What the last read asked for, and how it went.
+   *
+   * A read that failed used to answer undefined and say why only in the
+   * console - the preview could show "nothing came back" and no more. And
+   * an endpoint that refused with a JSON body of its own (Open-Meteo's
+   * `{"error": true, "reason": ...}` with a 400) was handed on as the data,
+   * as if it had answered. Kept here so whoever shows the answer can show
+   * the address that was asked and what came back instead (#1456).
+   */
+  private lastRead?: ReadReport
+
+  describeLastRead(): ReadReport | undefined {
+    return this.lastRead
+  }
+
+  /* The address as the connection completes it - its own address in front. */
+  private requestedUrl(connection: unknown, path: string): string {
+    let base: unknown
+    try {
+      const model = this.connectionRepository.getConnectionModel?.(this.connection) as
+        | { config?: { url?: unknown } }
+        | undefined
+      base = model?.config?.url
+    } catch {
+      /* A repository without stored models - the live connection still knows. */
+    }
+    base ??= (connection as { url?: unknown } | undefined)?.url
+    return `${typeof base === 'string' ? base : ''}${path}`
+  }
+
   async getOriginalData() {
     // const connectionRepository = this.container.get(
     //   identifier,
@@ -95,15 +151,37 @@ export class RestStore extends BaseDatasource {
     if (!this.connectionRepository) {
       throw new Error('ConnectionRepository is not provided to Store Classes')
     }
+    const path = this.resourceUrl?.value || ''
+    let url = path
     try {
       const connection = this.connectionRepository.getConnection(
         this.connection,
       ) as IConnection
-      const req = await connection.fetch({ url: this.resourceUrl?.value || '' })
-      const data = await req.json()
-      return data
+      url = this.requestedUrl(connection, path)
+      const req: Response = await connection.fetch({ url: path })
+      const text = await req.text()
+      if (!req.ok) {
+        this.lastRead = { url, ok: false, status: req.status, statusText: req.statusText, excerpt: excerptOf(text) }
+        return undefined
+      }
+      try {
+        const data = JSON.parse(text)
+        this.lastRead = { url, ok: true, status: req.status, statusText: req.statusText }
+        return data
+      } catch {
+        this.lastRead = {
+          url,
+          ok: false,
+          status: req.status,
+          statusText: req.statusText,
+          notJson: true,
+          excerpt: excerptOf(text),
+        }
+        return undefined
+      }
     } catch (e: any) {
       console.warn('Invalid resource URL', e.name)
+      this.lastRead = { url, ok: false, error: e?.message ? String(e.message) : String(e) }
     }
   }
 

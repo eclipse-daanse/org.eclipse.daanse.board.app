@@ -31,7 +31,7 @@ Contributors:
  */
 import { computed } from 'vue'
 import type { ClassDoc, FeatureDoc } from 'org.eclipse.daanse.board.app.ui.vue.composables'
-import { DField, DInput, DSelect, DSwitch } from 'org.eclipse.daanse.board.app.ui.vue.controls'
+import { DDurationInput, DField, DInput, DSelect, DSwitch } from 'org.eclipse.daanse.board.app.ui.vue.controls'
 import { formFields, useTranslation } from 'org.eclipse.daanse.board.app.ui.vue.composables'
 
 export interface Choice {
@@ -95,6 +95,14 @@ function choicesOf(feature: FeatureDoc): Choice[] | undefined {
   return offered?.length ? offered : undefined
 }
 
+/*
+ * A source's re-read interval is kept in milliseconds - every type's model
+ * says so - and was asked for that way: "900000" for a quarter of an hour
+ * (#1456). It is asked for with a unit instead, and still stored in ms.
+ */
+const isDuration = (feature: FeatureDoc) =>
+  feature.type === 'number' && feature.name === 'pollingInterval'
+
 function asNumber(feature: FeatureDoc, value: string | number) {
   props.config[feature.name] = value === '' ? undefined : Number(value)
 }
@@ -135,6 +143,16 @@ function asNumber(feature: FeatureDoc, value: string | number) {
         :placeholder="t('ModelFields.pick')"
         stacked
         @update:model-value="config[feature.name] = $event"
+      />
+      <DDurationInput
+        v-else-if="isDuration(feature)"
+        :model-value="config[feature.name] as number | undefined"
+        :label="label(feature)"
+        :hint="hint(feature)"
+        :required="!feature.optional"
+        :min="1000"
+        stacked
+        @update:model-value="config[feature.name] = $event ?? undefined"
       />
       <DInput
         v-else-if="feature.type === 'number'"
