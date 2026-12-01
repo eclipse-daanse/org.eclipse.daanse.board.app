@@ -21,7 +21,16 @@ Contributors:
  * or the columns side by side, with a timeline under them when the table
  * is played through time. One timeline drives every cell, so the cells
  * always show the same period.
+ *
+ * The widget that compares (index.ts) lays out two parts of the table
+ * against each other instead (VisualCompare.vue), from the same answer and
+ * the same settings, with a few of its own.
  */
+// The generated package first: it reaches the factory, the factory every
+// class, and the compare settings extend VisualSettingsImpl. Entered from the
+// base class instead, the chain reaches the compare settings while their base
+// is not yet initialised - the order the control widgets need too.
+import './gen/VisualwidgetsPackage'
 import { computed, inject, onBeforeUnmount, onMounted, ref, toRefs, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useDatasourceRepository, useEObject, useTranslation } from 'org.eclipse.daanse.board.app.ui.vue.composables'
@@ -31,11 +40,16 @@ import type { TinyEmitter } from 'tiny-emitter'
 import { EVENT_ACTIONS_REGISTRY, type EventActionsRegistry } from 'org.eclipse.daanse.board.app.lib.api.events'
 import type { VisualSettings } from './gen/VisualSettings'
 import { VisualSettingsImpl } from './gen/VisualSettingsImpl'
+import { VisualCompareSettingsImpl } from './gen/VisualCompareSettingsImpl'
+import type { VisualCompareSettings } from './gen/VisualCompareSettings'
+import { VisualCompareLayout } from './gen/VisualCompareLayout'
 import { VisualWidgetInterface } from './api/VisualWidgetInterface'
 import { asTable } from './table'
 import { kindOf, SMALL, SPATIAL, WORDS, type Drawing, type Look, type Word } from './drawing'
 import { cutOf, filmOf, gridOf } from './film'
 import VisualChart from './VisualChart.vue'
+import VisualCompare from './VisualCompare.vue'
+import { COMPARE_BY, DIFF_TYPES, DISPLAYS, LAYOUTS, literalOf, type CompareLayout } from './compare'
 
 /*
  * Which of the palette's visual widgets this is - the one of every kind, or
@@ -49,8 +63,10 @@ const props = withDefaults(
     widgetType?: string
     /** What it is drawn as when it comes without settings: its family's first kind. */
     startKind?: VisualSettings['kind']
+    /** Two parts of the table against each other, rather than the table played and repeated. */
+    compare?: boolean
   }>(),
-  { widgetType: 'VisualWidget', startKind: undefined },
+  { widgetType: 'VisualWidget', startKind: undefined, compare: false },
 )
 const { datasourceId, id: widgetId } = toRefs(props)
 const WIDGET_TYPE = props.widgetType
@@ -97,9 +113,10 @@ const waiting = computed(() => loading.value || !answered.value)
  * that it changed. A wrapper's value reaches the computed by itself.
  */
 const settings = useEObject(() => config.value as VisualSettings | undefined)
-const defaults = new VisualSettingsImpl()
+const defaults = props.compare ? new VisualCompareSettingsImpl() : new VisualSettingsImpl()
+type Key = keyof VisualSettings | keyof VisualCompareSettings
 
-function setting(key: keyof VisualSettings): unknown {
+function setting(key: Key): unknown {
   for (const source of [settings.value, defaults] as unknown as Record<string, unknown>[]) {
     let value = source?.[key]
     // A wrapper holds its value; one read back from a stored board may hold another wrapper, or an empty object.
@@ -111,9 +128,9 @@ function setting(key: keyof VisualSettings): unknown {
   }
   return undefined
 }
-const text = (key: keyof VisualSettings) => String(setting(key) ?? '')
-const flag = (key: keyof VisualSettings) => setting(key) !== false && setting(key) !== 'false'
-const count = (key: keyof VisualSettings, fallback: number) => {
+const text = (key: Key) => String(setting(key) ?? '')
+const flag = (key: Key) => setting(key) !== false && setting(key) !== 'false'
+const count = (key: Key, fallback: number) => {
   const parsed = Number(setting(key))
   return Number.isFinite(parsed) ? parsed : fallback
 }
@@ -176,6 +193,38 @@ const base = computed<Omit<Look, 'aspect' | 'small'>>(() => ({
 
 const table = computed(() => asTable(data.value))
 
+/* ------------------------------------------------------------- compare */
+
+/** What the widget that compares reads beyond what every visual widget does. */
+const comparing = computed(() => ({
+  by: literalOf(setting('compareBy'), COMPARE_BY, 'time'),
+  a: text('sideA'),
+  b: text('sideB'),
+  layout: literalOf(setting('layout'), LAYOUTS, 'sideBySideDiff'),
+  diffType: literalOf(setting('diffType'), DIFF_TYPES, 'absolute'),
+  display: literalOf(setting('display'), DISPLAYS, 'chart'),
+  threshold: Math.max(0, count('threshold', 0)),
+  hideUnchanged: setting('hideUnchanged') === true || setting('hideUnchanged') === 'true',
+}))
+
+/* Picked on the widget, kept in the settings: set on the same instance, which tells whoever watches it. */
+function pick(side: 'a' | 'b', label: string) {
+  const held = config.value as VisualCompareSettings | undefined
+  if (!held) return
+  if (side === 'a') held.sideA = label
+  else held.sideB = label
+}
+/* The layout as the model names it: a literal the model gains and this table lacks does not compile. */
+const LAYOUT_OF: Record<CompareLayout, VisualCompareLayout> = {
+  sideBySide: VisualCompareLayout.SIDE_BY_SIDE,
+  sideBySideDiff: VisualCompareLayout.SIDE_BY_SIDE_DIFF,
+  diffOnly: VisualCompareLayout.DIFF_ONLY,
+}
+function arrange(layout: CompareLayout) {
+  const held = config.value as VisualCompareSettings | undefined
+  if (held) held.layout = LAYOUT_OF[layout]
+}
+
 /* The room the timeline and a repeated chart's own title take from the tile. */
 const TIMELINE = 32
 const HEADING = 22
@@ -185,7 +234,8 @@ const HEADING = 22
  * cell follows from; then drawn for that size - a cell's shape decides how
  * small its labels are.
  */
-const cut = computed(() => cutOf(table.value, { ...base.value, aspect: 0, small: false }))
+// The widget that compares cuts the table its own way: nothing here is worked out for it.
+const cut = computed(() => (props.compare ? null : cutOf(table.value, { ...base.value, aspect: 0, small: false })))
 const grid = computed(() => {
   const played = (cut.value?.frames.length ?? 0) > 1
   const repeated = (cut.value?.cells.length ?? 0) > 0
@@ -265,7 +315,7 @@ let sizing: ResizeObserver | undefined
 onMounted(() => {
   if (widgetId?.value) actionsRegistry.registerInstance(widgetId.value, api, WIDGET_TYPE, pageId)
   if (!config.value) {
-    const fresh = new VisualSettingsImpl()
+    const fresh = props.compare ? new VisualCompareSettingsImpl() : new VisualSettingsImpl()
     if (props.startKind !== undefined) fresh.kind = props.startKind
     config.value = fresh
   }
@@ -291,7 +341,20 @@ const columns = computed(() => `repeat(${grid.value.columns}, minmax(0, 1fr))`)
 
 <template>
   <div ref="host" class="visual" :data-kind="look.kind">
-    <div class="visual__body">
+    <VisualCompare
+      v-if="compare"
+      :table="table"
+      :base="base"
+      :settings="comparing"
+      :width="width"
+      :height="height"
+      :waiting="waiting"
+      @pick="pick"
+      @layout="arrange"
+      @click="(params, side) => emit('click', params, side)"
+      @right-click="(params, side) => emit('right_click', params, side)"
+    />
+    <div v-else class="visual__body">
       <VisualChart
         v-if="single"
         :drawing="single"
@@ -317,7 +380,7 @@ const columns = computed(() => `repeat(${grid.value.columns}, minmax(0, 1fr))`)
       </template>
     </div>
     <DTimeline
-      v-if="periods.length > 1"
+      v-if="!compare && periods.length > 1"
       v-model="frame"
       v-model:playing="playing"
       class="visual__timeline"
@@ -325,7 +388,7 @@ const columns = computed(() => `repeat(${grid.value.columns}, minmax(0, 1fr))`)
       :interval="look.frameDuration"
       :compact="!!width && width < SMALL.width"
     />
-    <p v-if="spatial && single && !('problem' in single)" class="visual__hint" :class="{ 'visual__hint--raised': periods.length > 1 }">{{ t('Hint.turn') }}</p>
+    <p v-if="!compare && spatial && single && !('problem' in single)" class="visual__hint" :class="{ 'visual__hint--raised': periods.length > 1 }">{{ t('Hint.turn') }}</p>
   </div>
 </template>
 

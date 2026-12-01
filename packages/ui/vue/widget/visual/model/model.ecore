@@ -45,6 +45,10 @@ Empty, each kind takes the columns it needs from the left.
         <eLiterals name="CUBE" literal="cube" value="12"/>
         <eLiterals name="CANDLESTICK" literal="candlestick" value="13"/>
         <eLiterals name="SANKEY3D" literal="sankey3d" value="14"/>
+        <eLiterals name="BAR" literal="bar" value="15"/>
+        <eLiterals name="LINE" literal="line" value="16"/>
+        <eLiterals name="AREA" literal="area" value="17"/>
+        <eLiterals name="PIE" literal="pie" value="18"/>
     </eClassifiers>
 
     <eClassifiers xsi:type="ecore:EEnum" name="VisualRepeat">
@@ -65,6 +69,33 @@ Empty, each kind takes the columns it needs from the left.
         <eLiterals name="SUNSET" literal="sunset" value="2"/>
         <eLiterals name="FOREST" literal="forest" value="3"/>
         <eLiterals name="MONO" literal="mono" value="4"/>
+    </eClassifiers>
+
+    <eClassifiers xsi:type="ecore:EEnum" name="VisualCompareBy">
+        <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="What two parts of a table are: two periods of its time, two members of the outermost level of its rows, or of its columns."/></eAnnotations>
+        <eLiterals name="TIME" literal="time"/>
+        <eLiterals name="ROWS" literal="rows" value="1"/>
+        <eLiterals name="COLUMNS" literal="columns" value="2"/>
+    </eClassifiers>
+
+    <eClassifiers xsi:type="ecore:EEnum" name="VisualCompareLayout">
+        <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="How two parts are put against each other: side by side, side by side with their difference beside them, or the difference alone."/></eAnnotations>
+        <eLiterals name="SIDE_BY_SIDE" literal="sideBySide"/>
+        <eLiterals name="SIDE_BY_SIDE_DIFF" literal="sideBySideDiff" value="1"/>
+        <eLiterals name="DIFF_ONLY" literal="diffOnly" value="2"/>
+    </eClassifiers>
+
+    <eClassifiers xsi:type="ecore:EEnum" name="VisualDiffType">
+        <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="How a difference is written: B minus A, the same as a share of A, or both. A chart draws the share only when asked for it alone."/></eAnnotations>
+        <eLiterals name="ABSOLUTE" literal="absolute"/>
+        <eLiterals name="PERCENT" literal="percent" value="1"/>
+        <eLiterals name="BOTH" literal="both" value="2"/>
+    </eClassifiers>
+
+    <eClassifiers xsi:type="ecore:EEnum" name="VisualDisplay">
+        <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="Whether the parts compared are drawn as the chart's kind or written out as a table."/></eAnnotations>
+        <eLiterals name="CHART" literal="chart"/>
+        <eLiterals name="TABLE" literal="table" value="1"/>
     </eClassifiers>
 
     <eClassifiers xsi:type="ecore:EClass" name="VisualSettings">
@@ -166,5 +197,41 @@ Empty, each kind takes the columns it needs from the left.
             <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="For the candlestick: the column of a period's highest value. Empty, a column named high or max, otherwise the fourth column of numbers; without one, the higher of open and close."/></eAnnotations>
         </eStructuralFeatures>
 
+    </eClassifiers>
+
+    <eClassifiers xsi:type="ecore:EClass" name="VisualCompareSettings" eSuperTypes="#//VisualSettings">
+        <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="Two parts of a table against each other - two periods, or two members - side by side, with their difference, or the difference alone; drawn as any kind, or written out as a table."/></eAnnotations>
+
+        <eStructuralFeatures xsi:type="ecore:EAttribute" name="compareBy" eType="#//VisualCompareBy" defaultValueLiteral="time">
+            <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="What the two sides are parts of: the periods of the table's time, or the members of the outermost level of its rows or columns. Without time in the table, the rows."/></eAnnotations>
+        </eStructuralFeatures>
+
+        <eStructuralFeatures xsi:type="ecore:EAttribute" name="sideA" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString" defaultValueLiteral="">
+            <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="The part on the left, and the one the difference is taken from, by its name. Empty, the first."/></eAnnotations>
+        </eStructuralFeatures>
+
+        <eStructuralFeatures xsi:type="ecore:EAttribute" name="sideB" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EString" defaultValueLiteral="">
+            <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="The part on the right, and the one the difference is taken to, by its name. Empty, the last."/></eAnnotations>
+        </eStructuralFeatures>
+
+        <eStructuralFeatures xsi:type="ecore:EAttribute" name="layout" eType="#//VisualCompareLayout" defaultValueLiteral="sideBySideDiff">
+            <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="Side by side, side by side with the difference beside them, or the difference alone."/></eAnnotations>
+        </eStructuralFeatures>
+
+        <eStructuralFeatures xsi:type="ecore:EAttribute" name="diffType" eType="#//VisualDiffType" defaultValueLiteral="absolute">
+            <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="B minus A, the same as a share of A, or both."/></eAnnotations>
+        </eStructuralFeatures>
+
+        <eStructuralFeatures xsi:type="ecore:EAttribute" name="display" eType="#//VisualDisplay" defaultValueLiteral="chart">
+            <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="Drawn as the chart's kind, or written out as a table."/></eAnnotations>
+        </eStructuralFeatures>
+
+        <eStructuralFeatures xsi:type="ecore:EAttribute" name="threshold" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EDouble" defaultValueLiteral="0">
+            <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="A difference this large or smaller counts as none: it is drawn faint, and left out where unchanged rows are hidden."/></eAnnotations>
+        </eStructuralFeatures>
+
+        <eStructuralFeatures xsi:type="ecore:EAttribute" name="hideUnchanged" eType="ecore:EDataType http://www.eclipse.org/emf/2002/Ecore#//EBoolean" defaultValueLiteral="false">
+            <eAnnotations source="http://www.eclipse.org/emf/2002/GenModel"><details key="documentation" value="Whether rows and columns that do not change between the two sides are left out."/></eAnnotations>
+        </eStructuralFeatures>
     </eClassifiers>
 </ecore:EPackage>

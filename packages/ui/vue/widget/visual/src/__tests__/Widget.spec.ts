@@ -22,7 +22,12 @@ import { VisualSettingsImpl } from '../gen/VisualSettingsImpl'
 import { VisualwidgetsPackage } from '../gen/VisualwidgetsPackage'
 import { VisualKind } from '../gen/VisualKind'
 import { VisualRepeat } from '../gen/VisualRepeat'
-import { VisualPartsWidgetProvider } from '../index'
+import { VisualCompareWidgetProvider, VisualPartsWidgetProvider } from '../index'
+import { VisualCompareSettingsImpl } from '../gen/VisualCompareSettingsImpl'
+import { VisualCompareLayout } from '../gen/VisualCompareLayout'
+import { VisualDisplay } from '../gen/VisualDisplay'
+import { VisualDiffType } from '../gen/VisualDiffType'
+import { VisualCompareBy } from '../gen/VisualCompareBy'
 
 void VisualwidgetsPackage.eINSTANCE
 
@@ -441,3 +446,110 @@ describe('VisualWidget', () => {
     expect(chart.dispose).toHaveBeenCalled()
   })
 })
+
+describe('the visual widget that compares', () => {
+  beforeEach(() => {
+    answered = QUARTERS
+    holdBack = false
+    chart.setOption.mockClear()
+    emitted.mockClear()
+  })
+
+  let handedBack: unknown
+  async function compareWith(settings: VisualCompareSettingsImpl | null = new VisualCompareSettingsImpl()) {
+    handedBack = undefined
+    const Widget = new VisualCompareWidgetProvider(
+      { registerWidget: vi.fn(), unregisterWidget: vi.fn() } as never,
+      { registerWidgetType: vi.fn(), unregisterWidgetType: vi.fn() } as never,
+    ).component as Parameters<typeof mount>[0]
+    const wrapper = mount(Widget, {
+      props: { datasourceId: 'ds1', id: 'w1', configv: settings, 'onUpdate:configv': (next: unknown) => {
+        handedBack = next
+        // Handed back while mounting, before there is a wrapper to give it to.
+        queueMicrotask(() => void wrapper.setProps({ configv: next } as never))
+      } } as Record<string, unknown>,
+      global: {
+        provide: {
+          [identifiers.TINY_EMITTER as symbol]: { emit: emitted, on: vi.fn(), off: vi.fn() },
+          [EVENT_ACTIONS_REGISTRY as unknown as symbol]: { registerInstance: vi.fn(), unregisterInstance: vi.fn() },
+        },
+      },
+    })
+    await flushPromises()
+    return wrapper
+  }
+  const titles = (wrapper: Awaited<ReturnType<typeof compareWith>>) => wrapper.findAll('.compare__title, .compare-table__title').map((title) => title.text())
+
+  it('puts the first period against the last, with their difference, and no timeline', async () => {
+    const wrapper = await compareWith()
+    expect(titles(wrapper)).toEqual(['Compare.a: Q1', 'Compare.b: Q2', 'Compare.diff'])
+    expect(wrapper.find('.timeline').exists()).toBe(false)
+    expect(chart.setOption).toHaveBeenCalledTimes(3)
+  })
+
+  it('keeps the sides picked on the widget in its settings, and swaps them', async () => {
+    const settings = new VisualCompareSettingsImpl()
+    const wrapper = await compareWith(settings)
+    await wrapper.findAll('.compare__side select')[0].setValue('Q2')
+    expect(settings.sideA).toBe('Q2')
+    await flushPromises()
+    // A against itself is no comparison: B goes to the other quarter.
+    expect(titles(wrapper).slice(0, 2)).toEqual(['Compare.a: Q2', 'Compare.b: Q1'])
+    await wrapper.find('.compare__swap').trigger('click')
+    expect([settings.sideA, settings.sideB]).toEqual(['Q1', 'Q2'])
+  })
+
+  it('lays the sides out as picked on the widget: side by side, or the difference alone', async () => {
+    const settings = new VisualCompareSettingsImpl()
+    const wrapper = await compareWith(settings)
+    const layouts = wrapper.findAll('.compare__layout')
+    await layouts[0].trigger('click')
+    expect(settings.layout).toBe(VisualCompareLayout.SIDE_BY_SIDE)
+    await flushPromises()
+    expect(titles(wrapper)).toEqual(['Compare.a: Q1', 'Compare.b: Q2'])
+    await layouts[2].trigger('click')
+    await flushPromises()
+    expect(titles(wrapper)).toEqual(['Compare.diff'])
+  })
+
+  it('writes the sides and the difference out as tables when the settings say so', async () => {
+    const settings = new VisualCompareSettingsImpl()
+    settings.display = VisualDisplay.TABLE
+    const wrapper = await compareWith(settings)
+    const tables = wrapper.findAll('.compare-table')
+    expect(tables).toHaveLength(3)
+    // In one row, so that a row of each is level with the same row of the others.
+    expect((wrapper.find('.compare__panels').element as HTMLElement).style.gridTemplateColumns).toBe('repeat(3, minmax(0, 1fr))')
+    expect(chart.setOption).not.toHaveBeenCalled()
+    const diff = tables[2].findAll('tbody tr').map((row) => row.findAll('th, td').map((cell) => cell.text()))
+    expect(diff).toEqual([
+      ['Drink', '+10'],
+      ['Food', '+10'],
+    ])
+  })
+
+  it('follows what the form changes while it is on the board', async () => {
+    const settings = new VisualCompareSettingsImpl()
+    const wrapper = await compareWith(settings)
+    settings.diffType = VisualDiffType.PERCENT
+    await flushPromises()
+    expect(titles(wrapper).at(-1)).toBe('Compare.diffPercent')
+    settings.display = VisualDisplay.TABLE
+    await flushPromises()
+    expect(wrapper.findAll('.compare-table')).toHaveLength(3)
+    settings.compareBy = VisualCompareBy.ROWS
+    await flushPromises()
+    // The families are the members of the rows: the first against the last.
+    expect(titles(wrapper).slice(0, 2)).toEqual(['Compare.a: Drink', 'Compare.b: Food'])
+  })
+
+  it('starts as a comparison without settings, and says why it compares nothing', async () => {
+    answered = { headers: ['Caption', 'Unit Sales'], rows: [['Drink', 1]] }
+    // A default argument would stand in for undefined: none at all is null here.
+    const wrapper = await compareWith(null)
+    expect(handedBack).toBeInstanceOf(VisualCompareSettingsImpl)
+    expect(wrapper.find('.compare__problem').text()).toBe('Problem.needsSides')
+  })
+})
+
+
