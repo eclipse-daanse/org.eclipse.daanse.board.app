@@ -82,6 +82,10 @@ const workspace = inject<Workspace | null>(WORKSPACE, null);
 const eventBus = inject<TinyEmitter | null>(Symbol.for('TINY_EMITTER'), null);
 const variables = useEList(workspace ?? undefined, (w: Workspace) => w.variables);
 
+/*
+ * The same counter the variables page keeps (Configuration.vue): a
+ * variable's live value is not in the model, so its events are counted.
+ */
 const valueTick = ref(0);
 const onValueChange = () => (valueTick.value += 1);
 /*
@@ -133,7 +137,6 @@ function makeVariablesOf(rows: number[]) {
         variables.value.map((each: any) => each.name as string),
     );
     if (!made.created.length) return;
-    valueTick.value += 1;
     created.value = made.created;
     parameters.value = made.parameters;
 }

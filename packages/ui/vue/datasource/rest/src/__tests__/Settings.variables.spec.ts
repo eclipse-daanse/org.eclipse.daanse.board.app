@@ -12,7 +12,7 @@
  **********************************************************************/
 
 // @vitest-environment jsdom
-import { describe, it, expect, vi } from 'vitest'
+import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { TinyEmitter } from 'tiny-emitter'
 import { identifier as VARIABLE_REPOSITORY } from 'org.eclipse.daanse.board.app.lib.api.variable'
@@ -60,7 +60,14 @@ function board(existing: Record<string, string> = {}) {
 
 const OPEN_METEO = 'v1/forecast?latitude=50.93&longitude=11.59&timezone=Europe%2FBerlin'
 const connections = [{ name: 'Meteo', uid: 'meteo', type: 'rest', config: { url: 'https://api.open-meteo.com/' } }]
-const settle = () => new Promise((done) => setTimeout(done, 800))
+/* The settings write the address after a 700 ms pause in typing. */
+beforeEach(() => vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] }))
+afterEach(() => vi.useRealTimers())
+const settle = async () => {
+  await flushPromises()
+  vi.advanceTimersByTime(800)
+  await flushPromises()
+}
 
 function settingsOn(wired: ReturnType<typeof board>, resourceUrl = OPEN_METEO) {
   const config = { connection: 'meteo', resourceUrl, selectedJSONValue: 'root.hourly', pollingEnabled: false }

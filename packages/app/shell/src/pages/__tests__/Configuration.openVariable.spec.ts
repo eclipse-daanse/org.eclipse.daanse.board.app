@@ -14,6 +14,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
+import { reactive } from 'vue'
 import { TinyEmitter } from 'tiny-emitter'
 import { routeLocationKey } from 'vue-router'
 import { identifier as VARIABLE_REPOSITORY } from 'org.eclipse.daanse.board.app.lib.api.variable'
@@ -26,7 +27,7 @@ import Configuration from '../Configuration.vue'
  * A data source's parameter that is a variable links to that variable
  * (#1501): the variables screen opens with it in the editor.
  */
-function variablesScreen(query: Record<string, string>) {
+function variablesScreen(query: Record<string, string>, route = reactive({ query: {} as Record<string, string> })) {
   const bus = new TinyEmitter()
   const workspace = new WorkspaceImpl()
   const services = new Map<string, unknown>([
@@ -49,6 +50,7 @@ function variablesScreen(query: Record<string, string>) {
   variables.registerVariable('latitude', CONSTANT_VARIABLE, { value: '50.93', scope: 'global' })
   const uid = workspace.variables.toArray()[1].uid as string
 
+  route.query = query.variable === 'uid' ? { variable: uid } : query
   const wrapper = mount(Configuration, {
     attachTo: document.body,
     global: {
@@ -56,11 +58,11 @@ function variablesScreen(query: Record<string, string>) {
         [VARIABLE_REPOSITORY as symbol]: variables,
         [WORKSPACE_KEY as symbol]: workspace,
         [Symbol.for('TINY_EMITTER') as symbol]: bus,
-        [routeLocationKey as symbol]: { query: query.variable === 'uid' ? { variable: uid } : query },
+        [routeLocationKey as symbol]: route,
       },
     },
   })
-  return { wrapper }
+  return { wrapper, route, uid }
 }
 
 const nameField = () =>
@@ -69,6 +71,18 @@ const nameField = () =>
 describe('the variables screen, opened on one variable', () => {
   it('opens the editor on the variable the address names', async () => {
     const { wrapper } = variablesScreen({ variable: 'uid' })
+    await flushPromises()
+
+    expect(nameField()).toContain('latitude')
+    wrapper.unmount()
+  })
+
+  it('opens the editor when a link names a variable while the screen is open', async () => {
+    const { wrapper, route, uid } = variablesScreen({})
+    await flushPromises()
+    expect(nameField()).not.toContain('latitude')
+
+    route.query = { variable: uid }
     await flushPromises()
 
     expect(nameField()).toContain('latitude')

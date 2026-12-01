@@ -156,7 +156,7 @@ export class RestStore extends BaseDatasource {
     const parameter = this.resourceUrl
     if (!parameter) return ''
     /*
-     * Read for what reading it does besides: the parameter follows the
+     * Read for what reading it does besides (#1505): the parameter follows the
      * variables it names, so a changed one reads the source again. The
      * same one read per request as before - no subscription is added.
      */

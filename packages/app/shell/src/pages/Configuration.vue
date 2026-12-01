@@ -24,7 +24,7 @@ Contributors:
  * it. Reach is a property of a variable, not a place to keep it, so there
  * is one list and the boards are headings in it.
  */
-import { computed, inject, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, inject, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { routeLocationKey } from 'vue-router'
 import {
   type VariableRepository,
@@ -234,12 +234,15 @@ function save(): void {
  * so the page still stands where no router is there to ask.
  */
 const route = inject(routeLocationKey, null)
-onMounted(() => {
-  const wanted = route?.query?.variable
-  if (typeof wanted !== 'string') return
-  const held = variables.value.find((each) => each.uid === wanted)
-  if (held) openEdit(held)
-})
+watch(
+  () => route?.query?.variable,
+  (wanted) => {
+    if (typeof wanted !== 'string') return
+    const held = variables.value.find((each) => each.uid === wanted)
+    if (held) openEdit(held)
+  },
+  { immediate: true },
+)
 
 // ----------------------------------------------------------- the deletion
 
