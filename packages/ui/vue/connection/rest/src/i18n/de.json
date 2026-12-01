@@ -47,5 +47,31 @@
   "Type": {
     "name": "REST",
     "summary": "Ein Webdienst über HTTP. Datenquellen darauf lesen einen Pfad unter seiner Adresse."
+  },
+  "FromUrl": {
+    "address": "Adresse (URL)",
+    "addressHint": "Die ganze Adresse, wie sie in der Dokumentation der API oder im Browser steht.",
+    "problem": {
+      "invalid": "Das ist keine vollständige Adresse. Sie beginnt mit https:// oder http://.",
+      "scheme": "Nur Adressen mit https:// oder http:// lassen sich lesen.",
+      "credentials": "Die Adresse enthält Benutzername oder Passwort. So wird sie nicht gelesen und nicht gespeichert: Eine REST-Verbindung kann noch keine Zugangsdaten halten. Gib die Adresse ohne „name:passwort@“ ein."
+    },
+    "nothing": "Es wird nichts angelegt: Aus dieser Adresse kamen keine Daten.",
+    "split": "Basisadresse und Pfad",
+    "splitHint": "Klicke auf das Stück, mit dem der Pfad beginnen soll. Alles davor ist die Basisadresse der Verbindung.",
+    "base": "Basisadresse",
+    "connection": "Verbindung",
+    "connectionName": "Name der Verbindung",
+    "reused": "Die vorhandene Verbindung „{{name}}“ hat diese Basisadresse und wird verwendet.",
+    "datasource": "Datenquelle",
+    "datasourceName": "Name der Datenquelle",
+    "type": "Art",
+    "parameter": "Parameter",
+    "value": "Wert",
+    "secrets": "Diese Parameter sehen aus wie Zugangsdaten: {{names}}. Sie würden als Klartext in der Datenquelle gespeichert und mit dem Board weitergegeben. Eine REST-Verbindung kann Zugangsdaten noch nicht getrennt halten.",
+    "secretsAccept": "Trotzdem so anlegen",
+    "answer": "Antwort",
+    "cancel": "Abbrechen",
+    "create": "Anlegen"
   }
 }

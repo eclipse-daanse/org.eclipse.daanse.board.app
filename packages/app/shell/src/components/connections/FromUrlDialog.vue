@@ -1,0 +1,123 @@
+<!--
+Copyright (c) 2026 Contributors to the Eclipse Foundation.
+
+This program and the accompanying materials are made
+available under the terms of the Eclipse Public License 2.0
+which is available at https://www.eclipse.org/legal/epl-2.0/
+
+SPDX-License-Identifier: EPL-2.0
+
+Contributors:
+    Smart City Jena
+-->
+<script setup lang="ts">
+/**
+ * "Create from URL" (#1502): the frame, and the making.
+ *
+ * What a pasted address is - where its base ends, what reads it - is the
+ * business of the connection type that offers this, through its `FromUrl`
+ * form. The shell knows none of it. It hands the form the connections
+ * there are, so one that fits is reused, and makes what the form proposes
+ * with the same steps as the two create dialogs (makeModelled).
+ */
+import { computed, inject, type Component } from 'vue'
+import {
+  type ConnectionRepository,
+  type FromUrlProposal,
+  identifier as CONNECTION_REPOSITORY,
+} from 'org.eclipse.daanse.board.app.lib.api.connection'
+import {
+  type DatasourceRepository,
+  identifier as DATASOURCE_REPOSITORY,
+} from 'org.eclipse.daanse.board.app.lib.api.datasource'
+import {
+  identifier as WORKSPACE,
+  type Connection,
+  type Workspace,
+} from 'org.eclipse.daanse.board.app.lib.model.workspace'
+import { DModal } from 'org.eclipse.daanse.board.app.ui.vue.controls'
+import { useEList, useRegistrations, useTranslation } from 'org.eclipse.daanse.board.app.ui.vue.composables'
+import { useTypeTexts } from '../../composables/useTypeTexts'
+import { makeConnection, makeDatasource } from '../../composables/makeModelled'
+
+const open = defineModel<boolean>({ required: true })
+const emit = defineEmits<{ created: [uid: string] }>()
+const { t } = useTranslation('shell')
+
+const connections = inject<ConnectionRepository>(CONNECTION_REPOSITORY)!
+const datasources = inject<DatasourceRepository>(DATASOURCE_REPOSITORY)!
+const workspace = inject<Workspace>(WORKSPACE)!
+const held = useEList(workspace, (w) => w.connections)
+
+/** The connection type that offers a form for this, and the form. */
+const connectionTypes = useRegistrations(connections, () => connections.registeredConnections)
+const offered = computed(() => {
+  void connectionTypes.value
+  return findFromUrl(connections)
+})
+
+/** The source types that read through that kind of connection, with their names. */
+const { nameOf } = useTypeTexts('datasource')
+const sourceTypes = computed(() => {
+  const kind = offered.value?.type
+  if (!kind) return []
+  return datasources.registeredDatasources
+    .filter((type) => datasources.getDatasourceIdentifiers(type)?.connections?.includes(kind))
+    .map((type) => ({ type, label: nameOf(type) }))
+})
+
+const known = computed(() =>
+  (held.value as Connection[]).map((each) => ({
+    uid: each.uid as string,
+    name: each.name as string | undefined,
+    type: each.type as string | undefined,
+    config: each.config as { url?: unknown } | undefined,
+  })),
+)
+
+function create(proposal: FromUrlProposal) {
+  let connection: Connection | undefined
+  if ('reuse' in proposal.connection) {
+    const uid = proposal.connection.reuse
+    connection = (held.value as Connection[]).find((each) => each.uid === uid)
+  } else {
+    connection = makeConnection(connections, proposal.connection)
+  }
+  if (!connection) return
+  const source = makeDatasource(datasources, { ...proposal.datasource, connection })
+  open.value = false
+  emit('created', source.uid as string)
+}
+</script>
+
+<script lang="ts">
+/** The first registered connection type with a FromUrl form, resolved. */
+export function findFromUrl(
+  repository: ConnectionRepository,
+): { type: string; form: Component } | undefined {
+  for (const type of repository.registeredConnections ?? []) {
+    const symbol = repository.getConnectionIdentifiers(type)?.FromUrl
+    if (!symbol) continue
+    try {
+      const form = repository.resolveIdentifier<Component>(symbol)
+      if (form) return { type, form }
+    } catch (error) {
+      console.warn(`create-from-URL form of "${type}" not available:`, error)
+    }
+  }
+  return undefined
+}
+</script>
+
+<template>
+  <DModal v-model="open" size="lg" :title="t('Tree.fromUrl')">
+    <component
+      :is="offered.form"
+      v-if="offered && open"
+      :connections="known"
+      :source-types="sourceTypes"
+      @create="create"
+      @cancel="open = false"
+    />
+  </DModal>
+</template>

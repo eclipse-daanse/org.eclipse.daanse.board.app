@@ -37,11 +37,13 @@ import {
   pagePath,
   pagesPath,
 } from 'org.eclipse.daanse.board.app.lib.api.page'
-import { useEList, useTranslation } from 'org.eclipse.daanse.board.app.ui.vue.composables'
+import { useEList, useRegistrations, useTranslation } from 'org.eclipse.daanse.board.app.ui.vue.composables'
 import BoardFloorplan from '@/components/boards/BoardFloorplan.vue'
 import { useRestoreLastOpened } from '@/composables/useRestoreLastOpened'
 import { useWorkspaceFile } from '@/composables/useWorkspaceFile'
 import { useNewConnection } from '@/composables/useNewConnection'
+import { useFromUrl } from '@/composables/useFromUrl'
+import { findFromUrl } from '@/components/connections/FromUrlDialog.vue'
 import { registerNewPage } from '@/composables/newPage'
 import { addExampleData } from '@/exampleData'
 import {
@@ -222,6 +224,18 @@ function createConnection() {
   router.push(dataPath(boardId.value))
 }
 
+/*
+ * One pasted address, made into a connection and a source (#1502) - for
+ * most people the quicker first step, since what they have is a URL.
+ * The data screen's tree opens the dialog, like the connection dialog.
+ */
+const { show: showFromUrl } = useFromUrl()
+
+function createFromUrl() {
+  showFromUrl()
+  router.push(dataPath(boardId.value))
+}
+
 /* The same page the pages area and the topbar make, opened to be built. */
 function createPage() {
   if (!pageRepo) return
@@ -239,6 +253,12 @@ function createPage() {
  */
 const connectionRepository = inject<ConnectionRepository | undefined>(CONNECTION_REPOSITORY, undefined)
 const datasourceRepository = inject<DatasourceRepository | undefined>(DATASOURCE_REPOSITORY, undefined)
+/* Followed, so a type whose bundle activates after this page mounted is offered too. */
+const connectionKinds = useRegistrations(connectionRepository, () => connectionRepository?.registeredConnections)
+const offersFromUrl = computed(() => {
+  void connectionKinds.value
+  return !!connectionRepository && !!findFromUrl(connectionRepository)
+})
 const canAddExample = !!connectionRepository && !!datasourceRepository
 
 function startWithExample() {
@@ -337,6 +357,9 @@ function cancelRenaming() {
           @click="createConnection"
         >
           {{ t('Tree.newConnection') }}
+        </DButton>
+        <DButton v-if="needsConnection && offersFromUrl" size="sm" data-from-url @click="createFromUrl">
+          {{ t('Tree.fromUrl') }}
         </DButton>
         <DButton
           v-if="pageRepo"

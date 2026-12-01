@@ -325,7 +325,8 @@
     "confirm": {
       "text": "“{{name}}” will be removed. This cannot be undone.",
       "usage": "Used in {{usage}} — they will read nothing afterwards."
-    }
+    },
+    "fromUrl": "Create from URL"
   },
   "Datasource": {
     "tagsHint": "What this data source is for — you can search by it.",

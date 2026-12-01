@@ -325,7 +325,8 @@
     "confirm": {
       "text": "„{{name}}“ wird entfernt. Das lässt sich nicht rückgängig machen.",
       "usage": "Verwendet in {{usage}} — die lesen danach ins Leere."
-    }
+    },
+    "fromUrl": "Aus URL anlegen"
   },
   "Datasource": {
     "tagsHint": "Wofür diese Datenquelle da ist — danach lässt sich suchen.",
