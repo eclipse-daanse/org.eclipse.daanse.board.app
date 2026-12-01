@@ -23,6 +23,7 @@ import type { EClass, EStructuralFeature } from '@emfts/core';
 import { VisualKind } from './VisualKind.js';
 import { VariableWrapper } from 'org.eclipse.daanse.board.app.lib.variables';
 import { VisualPalette } from './VisualPalette.js';
+import { VisualRepeat } from './VisualRepeat.js';
 import type { VisualSettings } from './VisualSettings.js';
 import { VisualwidgetsPackage } from './VisualwidgetsPackage.js';
 
@@ -46,6 +47,13 @@ export class VisualSettingsImpl extends BasicEObject implements VisualSettings {
   static readonly SHOW_LABELS: number = 11;
   static readonly TOP_N: number = 12;
   static readonly FRAME_DURATION: number = 13;
+  static readonly TIMELINE: number = 14;
+  static readonly AUTOPLAY: number = 15;
+  static readonly REPEAT_BY: number = 16;
+  static readonly OPEN_COLUMN: number = 17;
+  static readonly CLOSE_COLUMN: number = 18;
+  static readonly LOW_COLUMN: number = 19;
+  static readonly HIGH_COLUMN: number = 20;
 
   // Private fields
   private _kind: VisualKind = VisualKind.BARS3D;
@@ -62,6 +70,13 @@ export class VisualSettingsImpl extends BasicEObject implements VisualSettings {
   private _showLabels: boolean = true;
   private _topN: number = 10;
   private _frameDuration: number = 1500;
+  private _timeline: boolean = true;
+  private _autoplay: boolean = false;
+  private _repeatBy: VisualRepeat = VisualRepeat.NONE;
+  private _openColumn: VariableWrapper<string> = new VariableWrapper<string>();
+  private _closeColumn: VariableWrapper<string> = new VariableWrapper<string>();
+  private _lowColumn: VariableWrapper<string> = new VariableWrapper<string>();
+  private _highColumn: VariableWrapper<string> = new VariableWrapper<string>();
 
   /**
    * Returns the EClass of this object
@@ -407,6 +422,174 @@ export class VisualSettingsImpl extends BasicEObject implements VisualSettings {
     }
   }
 
+  get timeline(): boolean {
+    return this._timeline!;
+  }
+
+  set timeline(value: boolean) {
+    const oldValue = this._timeline;
+    this._timeline = value;
+    if (this.eDeliver()) {
+      this.eNotify({
+        getNotifier: () => this,
+        getEventType: () => 1, // SET
+        getFeature: () => this.eClass().getEStructuralFeature(VisualSettingsImpl.TIMELINE),
+        getOldValue: () => oldValue,
+        getNewValue: () => value,
+        getPosition: () => -1,
+        wasSet: () => true,
+        isTouch: () => false,
+        isReset: () => false,
+        getFeatureID: () => VisualSettingsImpl.TIMELINE,
+        merge: () => false
+      });
+    }
+  }
+
+  get autoplay(): boolean {
+    return this._autoplay!;
+  }
+
+  set autoplay(value: boolean) {
+    const oldValue = this._autoplay;
+    this._autoplay = value;
+    if (this.eDeliver()) {
+      this.eNotify({
+        getNotifier: () => this,
+        getEventType: () => 1, // SET
+        getFeature: () => this.eClass().getEStructuralFeature(VisualSettingsImpl.AUTOPLAY),
+        getOldValue: () => oldValue,
+        getNewValue: () => value,
+        getPosition: () => -1,
+        wasSet: () => true,
+        isTouch: () => false,
+        isReset: () => false,
+        getFeatureID: () => VisualSettingsImpl.AUTOPLAY,
+        merge: () => false
+      });
+    }
+  }
+
+  get repeatBy(): VisualRepeat {
+    return this._repeatBy!;
+  }
+
+  set repeatBy(value: VisualRepeat) {
+    const oldValue = this._repeatBy;
+    this._repeatBy = value;
+    if (this.eDeliver()) {
+      this.eNotify({
+        getNotifier: () => this,
+        getEventType: () => 1, // SET
+        getFeature: () => this.eClass().getEStructuralFeature(VisualSettingsImpl.REPEAT_BY),
+        getOldValue: () => oldValue,
+        getNewValue: () => value,
+        getPosition: () => -1,
+        wasSet: () => true,
+        isTouch: () => false,
+        isReset: () => false,
+        getFeatureID: () => VisualSettingsImpl.REPEAT_BY,
+        merge: () => false
+      });
+    }
+  }
+
+  get openColumn(): VariableWrapper<string> {
+    return this._openColumn!;
+  }
+
+  set openColumn(value: VariableWrapper<string>) {
+    const oldValue = this._openColumn;
+    this._openColumn = value;
+    if (this.eDeliver()) {
+      this.eNotify({
+        getNotifier: () => this,
+        getEventType: () => 1, // SET
+        getFeature: () => this.eClass().getEStructuralFeature(VisualSettingsImpl.OPEN_COLUMN),
+        getOldValue: () => oldValue,
+        getNewValue: () => value,
+        getPosition: () => -1,
+        wasSet: () => true,
+        isTouch: () => false,
+        isReset: () => false,
+        getFeatureID: () => VisualSettingsImpl.OPEN_COLUMN,
+        merge: () => false
+      });
+    }
+  }
+
+  get closeColumn(): VariableWrapper<string> {
+    return this._closeColumn!;
+  }
+
+  set closeColumn(value: VariableWrapper<string>) {
+    const oldValue = this._closeColumn;
+    this._closeColumn = value;
+    if (this.eDeliver()) {
+      this.eNotify({
+        getNotifier: () => this,
+        getEventType: () => 1, // SET
+        getFeature: () => this.eClass().getEStructuralFeature(VisualSettingsImpl.CLOSE_COLUMN),
+        getOldValue: () => oldValue,
+        getNewValue: () => value,
+        getPosition: () => -1,
+        wasSet: () => true,
+        isTouch: () => false,
+        isReset: () => false,
+        getFeatureID: () => VisualSettingsImpl.CLOSE_COLUMN,
+        merge: () => false
+      });
+    }
+  }
+
+  get lowColumn(): VariableWrapper<string> {
+    return this._lowColumn!;
+  }
+
+  set lowColumn(value: VariableWrapper<string>) {
+    const oldValue = this._lowColumn;
+    this._lowColumn = value;
+    if (this.eDeliver()) {
+      this.eNotify({
+        getNotifier: () => this,
+        getEventType: () => 1, // SET
+        getFeature: () => this.eClass().getEStructuralFeature(VisualSettingsImpl.LOW_COLUMN),
+        getOldValue: () => oldValue,
+        getNewValue: () => value,
+        getPosition: () => -1,
+        wasSet: () => true,
+        isTouch: () => false,
+        isReset: () => false,
+        getFeatureID: () => VisualSettingsImpl.LOW_COLUMN,
+        merge: () => false
+      });
+    }
+  }
+
+  get highColumn(): VariableWrapper<string> {
+    return this._highColumn!;
+  }
+
+  set highColumn(value: VariableWrapper<string>) {
+    const oldValue = this._highColumn;
+    this._highColumn = value;
+    if (this.eDeliver()) {
+      this.eNotify({
+        getNotifier: () => this,
+        getEventType: () => 1, // SET
+        getFeature: () => this.eClass().getEStructuralFeature(VisualSettingsImpl.HIGH_COLUMN),
+        getOldValue: () => oldValue,
+        getNewValue: () => value,
+        getPosition: () => -1,
+        wasSet: () => true,
+        isTouch: () => false,
+        isReset: () => false,
+        getFeatureID: () => VisualSettingsImpl.HIGH_COLUMN,
+        merge: () => false
+      });
+    }
+  }
+
   // Reflective API
 
   /**
@@ -443,6 +626,20 @@ export class VisualSettingsImpl extends BasicEObject implements VisualSettings {
         return this.topN;
       case VisualSettingsImpl.FRAME_DURATION:
         return this.frameDuration;
+      case VisualSettingsImpl.TIMELINE:
+        return this.timeline;
+      case VisualSettingsImpl.AUTOPLAY:
+        return this.autoplay;
+      case VisualSettingsImpl.REPEAT_BY:
+        return this.repeatBy;
+      case VisualSettingsImpl.OPEN_COLUMN:
+        return this.openColumn;
+      case VisualSettingsImpl.CLOSE_COLUMN:
+        return this.closeColumn;
+      case VisualSettingsImpl.LOW_COLUMN:
+        return this.lowColumn;
+      case VisualSettingsImpl.HIGH_COLUMN:
+        return this.highColumn;
       default:
         return super.eGet(feature);
     }
@@ -510,6 +707,34 @@ export class VisualSettingsImpl extends BasicEObject implements VisualSettings {
         this.frameDuration = newValue as number;
         super.eSet(feature, newValue);
         break;
+      case VisualSettingsImpl.TIMELINE:
+        this.timeline = newValue as boolean;
+        super.eSet(feature, newValue);
+        break;
+      case VisualSettingsImpl.AUTOPLAY:
+        this.autoplay = newValue as boolean;
+        super.eSet(feature, newValue);
+        break;
+      case VisualSettingsImpl.REPEAT_BY:
+        this.repeatBy = newValue as VisualRepeat;
+        super.eSet(feature, newValue);
+        break;
+      case VisualSettingsImpl.OPEN_COLUMN:
+        this.openColumn = newValue as VariableWrapper<string>;
+        super.eSet(feature, newValue);
+        break;
+      case VisualSettingsImpl.CLOSE_COLUMN:
+        this.closeColumn = newValue as VariableWrapper<string>;
+        super.eSet(feature, newValue);
+        break;
+      case VisualSettingsImpl.LOW_COLUMN:
+        this.lowColumn = newValue as VariableWrapper<string>;
+        super.eSet(feature, newValue);
+        break;
+      case VisualSettingsImpl.HIGH_COLUMN:
+        this.highColumn = newValue as VariableWrapper<string>;
+        super.eSet(feature, newValue);
+        break;
       default:
         super.eSet(feature, newValue);
     }
@@ -549,6 +774,20 @@ export class VisualSettingsImpl extends BasicEObject implements VisualSettings {
         return this._topN !== 10;
       case VisualSettingsImpl.FRAME_DURATION:
         return this._frameDuration !== 1500;
+      case VisualSettingsImpl.TIMELINE:
+        return this._timeline !== true;
+      case VisualSettingsImpl.AUTOPLAY:
+        return this._autoplay !== false;
+      case VisualSettingsImpl.REPEAT_BY:
+        return this._repeatBy !== VisualRepeat.NONE;
+      case VisualSettingsImpl.OPEN_COLUMN:
+        return this._openColumn !== new VariableWrapper<string>();
+      case VisualSettingsImpl.CLOSE_COLUMN:
+        return this._closeColumn !== new VariableWrapper<string>();
+      case VisualSettingsImpl.LOW_COLUMN:
+        return this._lowColumn !== new VariableWrapper<string>();
+      case VisualSettingsImpl.HIGH_COLUMN:
+        return this._highColumn !== new VariableWrapper<string>();
       default:
         return super.eIsSet(feature);
     }
@@ -602,6 +841,27 @@ export class VisualSettingsImpl extends BasicEObject implements VisualSettings {
       case VisualSettingsImpl.FRAME_DURATION:
         this._frameDuration = 1500;
         return;
+      case VisualSettingsImpl.TIMELINE:
+        this._timeline = true;
+        return;
+      case VisualSettingsImpl.AUTOPLAY:
+        this._autoplay = false;
+        return;
+      case VisualSettingsImpl.REPEAT_BY:
+        this._repeatBy = VisualRepeat.NONE;
+        return;
+      case VisualSettingsImpl.OPEN_COLUMN:
+        this._openColumn = new VariableWrapper<string>();
+        return;
+      case VisualSettingsImpl.CLOSE_COLUMN:
+        this._closeColumn = new VariableWrapper<string>();
+        return;
+      case VisualSettingsImpl.LOW_COLUMN:
+        this._lowColumn = new VariableWrapper<string>();
+        return;
+      case VisualSettingsImpl.HIGH_COLUMN:
+        this._highColumn = new VariableWrapper<string>();
+        return;
       default:
         super.eUnset(feature);
     }
@@ -631,6 +891,13 @@ export class VisualSettingsImpl extends BasicEObject implements VisualSettings {
       showLabels: this.showLabels,
       topN: this.topN,
       frameDuration: this.frameDuration,
+      timeline: this.timeline,
+      autoplay: this.autoplay,
+      repeatBy: this.repeatBy,
+      openColumn: this.openColumn,
+      closeColumn: this.closeColumn,
+      lowColumn: this.lowColumn,
+      highColumn: this.highColumn,
     };
   }
 }

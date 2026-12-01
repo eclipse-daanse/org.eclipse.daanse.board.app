@@ -30,6 +30,7 @@ import type { TinyEmitter } from 'tiny-emitter';
 import { EventActionsRegistry, EVENT_ACTIONS_REGISTRY } from 'org.eclipse.daanse.board.app.lib.api.events';
 import { ChartWidgetInterface } from './api/ChartWidgetInterface';
 import { isOn, numberOf, useThemeTokens } from './chartTheme';
+import { DTimeline } from 'org.eclipse.daanse.board.app.ui.vue.controls';
 
 const { wrapParameters } = useVariableRepository()
 
@@ -138,6 +139,59 @@ watch(datasourceId, (newVal, oldVal) => {
 })
 
 const { update } = useDatasourceRepository(datasourceId, "ChartData", data);
+
+/*
+ * The periods the composer cut the answer into, where its source said which
+ * member of a row is time (#1425). One period is shown at a time and the
+ * timeline below steps through them; Chart.js moves the bars to the values
+ * of the next period rather than drawing them afresh.
+ */
+const frame = ref(0)
+const playing = ref(false)
+const timelineOn = computed(() => isOn(firstSet((settings.value?.timeline as any)?.value, (defaultConfig.timeline as any)?.value, true)))
+const frames = computed<any[] | null>(() => {
+  const held = data.value?.frames
+  return timelineOn.value && Array.isArray(held) && held.length > 1 ? held : null
+})
+const periods = computed(() => frames.value?.map((each: any) => String(each.label ?? '')) ?? [])
+const frameDuration = computed(() => {
+  const value = Number(firstSet((settings.value?.frameDuration as any)?.value, (defaultConfig.frameDuration as any)?.value))
+  return Number.isFinite(value) && value > 0 ? value : 1500
+})
+watch(
+  () => periods.value.length,
+  (length) => {
+    if (frame.value >= length) frame.value = 0
+  },
+)
+watch(
+  () => !!frames.value && isOn((settings.value?.autoplay as any)?.value ?? false),
+  (start) => {
+    playing.value = start
+  },
+  { immediate: true },
+)
+/** What the chart shows now: the period on the timeline, or the whole answer. */
+const shownData = computed(() => {
+  const all = frames.value
+  if (!all) return data.value
+  const now = all[Math.min(frame.value, all.length - 1)]
+  return { labels: now.labels, datasets: now.datasets }
+})
+/*
+ * One value axis for every period, from the lowest value of any of them to
+ * the highest: an axis that rescaled with each period would make a bar of
+ * the same height mean another value.
+ */
+const frameExtent = computed<{ min: number; max: number } | null>(() => {
+  const all = frames.value
+  if (!all) return null
+  const values = all.flatMap((each: any) => (each.datasets ?? []).flatMap((dataset: any) => dataset.data ?? []))
+    .map(Number)
+    .filter((value: number) => Number.isFinite(value))
+  if (!values.length) return null
+  return { min: Math.min(0, ...values), max: Math.max(0, ...values) }
+})
 
 const chartComponent = computed(() => {
   // Check if we have mixed chart types (different types per series)
@@ -258,9 +312,9 @@ const theme = useThemeTokens()
 
 // Apply settings to data (override dataset colors and apply per-series settings)
 const chartData = computed(() => {
-  if (!data.value) return null
+  if (!shownData.value) return null
 
-  const dataCopy = JSON.parse(JSON.stringify(data.value))
+  const dataCopy = JSON.parse(JSON.stringify(shownData.value))
 
   /*
    * The series list is an EList since the model types it against
@@ -664,6 +718,8 @@ const chartOptions = computed(() => {
   const scales: any = {
     y: {
       stacked: isStacked,
+      // The same axis in every period of the timeline; stacked bars reach past the largest value and set their own.
+      ...(frameExtent.value && !isStacked ? { suggestedMin: frameExtent.value.min, suggestedMax: frameExtent.value.max } : {}),
       title: {
         display: !!yAxisTitle,
         text: yAxisTitle,
@@ -796,15 +852,25 @@ const chartOptions = computed(() => {
 <template>
   <!-- Relative and sized: with no ratio of its own the chart takes the
     size of this box, and Chart.js measures the box it sits in (#1275). -->
-  <div class="w-full h-full" style="position: relative; width: 100%; height: 100%" @click="emitClick" @contextmenu.prevent="emitRightClick">
-    <component
-      :is="chartComponent"
-      :key="chartKey"
-      id="my-chart-id"
-      ref="chartRef"
-      v-if="chartData && chartOptions"
-      :options="chartOptions"
-      :data="chartData"
+  <div class="w-full h-full" style="display: flex; flex-direction: column; width: 100%; height: 100%">
+    <div style="position: relative; flex: 1; min-height: 0" @click="emitClick" @contextmenu.prevent="emitRightClick">
+      <component
+        :is="chartComponent"
+        :key="chartKey"
+        id="my-chart-id"
+        ref="chartRef"
+        v-if="chartData && chartOptions"
+        :options="chartOptions"
+        :data="chartData"
+      />
+    </div>
+    <DTimeline
+      v-if="periods.length > 1"
+      v-model="frame"
+      v-model:playing="playing"
+      style="flex: none"
+      :labels="periods"
+      :interval="frameDuration"
     />
   </div>
 </template>
