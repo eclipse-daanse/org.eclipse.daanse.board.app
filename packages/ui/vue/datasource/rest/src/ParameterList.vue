@@ -97,13 +97,16 @@ const switched = reactive(new Map<number, boolean>())
 const typed = reactive(new Map<number, string>())
 
 /*
- * Kept by position, so forgotten when the list is replaced from outside -
- * an address pasted into the path, all rows made variables - where a
- * position may now hold another row. A change made here sets `own`.
+ * Kept by position, so forgotten when the list is replaced from outside
+ * with other rows - an address pasted into the path - where a position
+ * may now hold another parameter. A replacement that keeps the rows and
+ * changes only values - a variable made from one, or from all - keeps
+ * it: a row switched on to choose stays on. A change made here sets `own`.
  */
+const namesOf = (rows: UrlParameter[] | undefined) => (rows ?? []).map((each) => each.name).join('\u0000')
 let own = false
-watch(parameters, () => {
-  if (!own) {
+watch(parameters, (now, before) => {
+  if (!own && namesOf(now) !== namesOf(before)) {
     switched.clear()
     typed.clear()
   }

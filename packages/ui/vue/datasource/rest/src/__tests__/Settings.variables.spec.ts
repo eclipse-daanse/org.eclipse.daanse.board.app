@@ -357,3 +357,30 @@ describe('a row switched off whose variable is gone', () => {
     showsNoDollar(wrapper)
   })
 })
+
+describe('which rows stay switched on', () => {
+  it('keeps a row switched on while another row becomes a variable, and lists the new one', async () => {
+    const wired = board()
+    const { wrapper } = settingsOn(wired)
+
+    await toggle(wrapper, 1)
+    await toggle(wrapper, 0)
+    await choose(wrapper, 0, 'Input.fromValue')
+    await settle()
+
+    expect(rowAt(wrapper, 1).find('.toggle').attributes('aria-pressed')).toBe('true')
+    expect(offered(wrapper, 1)).toContain('latitude (50.93)')
+  })
+
+  it('forgets it when an address pasted into the path brings other rows', async () => {
+    const wired = board({ city: 'Jena' })
+    const { wrapper } = settingsOn(wired)
+
+    await toggle(wrapper, 1)
+    await wrapper.find('.settings__path input').setValue('stations?name=Jena&from=2026')
+    await settle()
+
+    expect(rowAt(wrapper, 1).find('select').exists()).toBe(false)
+    expect(ownValue(wrapper, 1)).toBe('2026')
+  })
+})
