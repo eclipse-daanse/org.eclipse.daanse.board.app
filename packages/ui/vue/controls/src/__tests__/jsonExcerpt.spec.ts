@@ -38,6 +38,13 @@ describe('the excerpt of an answer', () => {
     expect(markers).toEqual(new Set(['root.wide["…"]', 'root["a key"].a.b.c']))
   })
 
+  it('names its marker key so it does not take the place of a key the object has', () => {
+    const wide = { a: 1, b: 2, '…': 3 }
+    const { data } = excerptOf(wide, more, { items: 10, keys: 2, depth: 5 })
+
+    expect(Object.keys(data as object)).toEqual(['a', 'b', '……'])
+  })
+
   it('leaves a small answer as it is', () => {
     const answer = { latitude: 50.9, hourly: { time: ['a', 'b'] } }
     const { data, cut } = excerptOf(answer, more)

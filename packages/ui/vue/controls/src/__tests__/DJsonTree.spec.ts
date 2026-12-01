@@ -104,6 +104,27 @@ describe('DJsonTree', () => {
     expect(selectable({ path: 'root.value[2]' })).toBe(true)
   })
 
+  it('chooses an entry that is shown by its own path, and nothing on a click on the marker', async () => {
+    const chosen = vi.fn()
+    const wrapper = mount(DJsonTree, {
+      props: {
+        data: { value: Array.from({ length: 20 }, (_, i) => i) },
+        selectableType: 'single',
+        'onUpdate:selectedValue': chosen,
+      } as any,
+    })
+    await flushPromises()
+
+    const rows = wrapper.findAll('.vjs-tree-node')
+    const marker = rows.find((row) => row.text().includes('… and 10 more'))!
+    await marker.trigger('click')
+    expect(chosen).not.toHaveBeenCalled()
+
+    const third = rows.find((row) => row.text().trim().startsWith('2'))!
+    await third.trigger('click')
+    expect(chosen).toHaveBeenCalledWith('root.value[2]')
+  })
+
   it('draws all of it where asked to', async () => {
     const wrapper = mount(DJsonTree, { props: { data: Array.from({ length: 50 }, (_, i) => i), limits: false } })
     await flushPromises()

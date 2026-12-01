@@ -24,7 +24,10 @@
  *
  * Entries and keys that are shown keep their place - `value[3].name` is
  * the same path in the excerpt as in the answer - so a path chosen in the
- * tree still names the answer's own value.
+ * tree still names the answer's own value. What is not shown cannot be
+ * chosen: an entry past the first ones, or anything below the depth - the
+ * marker there sits on the path of the object it stands for, and is no
+ * more choosable than the others.
  */
 
 export interface ExcerptLimits {
@@ -83,7 +86,7 @@ export function excerptOf(
     if (keys.length > limits.keys) {
       cut = true
       let key = '…'
-      while (key in shown) key += '…'
+      while (key in (value as object)) key += '…'
       markers.add(childPath(path, key))
       shown[key] = more(keys.length - limits.keys)
     }

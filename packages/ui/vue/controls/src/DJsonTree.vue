@@ -33,6 +33,9 @@ Contributors:
  * longer than anyone waits. Lists show their first entries and say how
  * many more there are; see jsonExcerpt. The markers are not offered for
  * choosing, and a path chosen in the excerpt is the answer's own path.
+ * What the tree emits as edited data is the excerpt, markers and all -
+ * nothing listens to that today; a caller that wants edits passes
+ * `:limits="false"`.
  */
 import { computed, onBeforeUnmount, ref, useAttrs, watch } from 'vue'
 import VueJsonPretty from 'vue-json-pretty'
@@ -62,7 +65,7 @@ const shown = computed(() => {
     props.data,
     (count) => t('JsonTree.more', '… and {count} more', { count }),
     props.limits,
-    typeof attrs.rootPath === 'string' ? attrs.rootPath : 'root',
+    String(attrs.rootPath ?? attrs['root-path'] ?? 'root'),
   )
 })
 
