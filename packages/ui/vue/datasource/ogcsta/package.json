@@ -19,7 +19,7 @@
     "url": "https://github.com/eclipse-daanse/org.eclipse.daanse.board.app/issues"
   },
   "devDependencies": {
-    "@types/leaflet": "^1.9.16",
+    "@types/leaflet": "^1.9.23",
     "@vitejs/plugin-vue": "^5.2.3",
     "typescript": "^5.8.2",
     "vite": "6.4.5",
