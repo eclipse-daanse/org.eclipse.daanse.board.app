@@ -35,20 +35,20 @@
     "org.eclipse.daanse.board.app.lib.events": "0.0.1-next.1",
     "org.eclipse.daanse.board.app.ui.vue.composables": "^0.0.1-next.1",
     "vega": "~6.4.0",
-    "vega-embed": "~7.3.0",
+    "vega-embed": "~7.4.0",
     "vega-interpreter": "~2.3.2",
     "vega-lite": "~6.5.0"
   },
   "devDependencies": {
     "@types/node": "^25.0.8",
     "@vitejs/plugin-vue": "^5.2.3",
-    "rollup": "^4.36.0",
+    "rollup": "^4.70.0",
     "typescript": "^5.8.2",
     "vite": "6.4.5",
     "vite-plugin-dts": "4.5.4",
     "vite-plugin-libcss": "^1.1.1",
     "vue": "^3.5.13",
-    "vue-tsc": "^3.2.2"
+    "vue-tsc": "^3.4.0"
   },
   "publishConfig": {
     "access": "public"

@@ -34,13 +34,13 @@
     "@vitest/coverage-v8": "5.0.5",
     "@vitest/ui": "5.0.5",
     "ol": "^10.5.0",
-    "proj4": "^2.15.0",
-    "rollup": "^4.36.0",
+    "proj4": "^2.23.0",
+    "rollup": "^4.70.0",
     "typescript": "^5.8.2",
     "vite": "6.4.5",
     "vite-plugin-dts": "4.5.4",
     "vite-plugin-libcss": "^1.1.1",
-    "vue-tsc": "^3.2.2"
+    "vue-tsc": "^3.4.0"
   },
   "peerDependencies": {
     "vue": "^3.5.13"
@@ -51,9 +51,9 @@
   "dependencies": {
     "@camptocamp/ogc-client": "1.3.0",
     "@eclipse-daanse/tsm": "0.1.0-next.1",
-    "@turf/boolean-contains": "^7.2.0",
+    "@turf/boolean-contains": "^7.5.1",
     "@turf/helpers": "^7.2.0",
-    "@turf/point-on-feature": "^7.2.0",
+    "@turf/point-on-feature": "^7.5.1",
     "@vue-leaflet/vue-leaflet": "^0.10.1",
     "debug": "^4.4.3",
     "geojson": "^0.5.0",

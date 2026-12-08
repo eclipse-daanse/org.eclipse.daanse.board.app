@@ -44,12 +44,12 @@
     "@types/uuid": "10.0.0",
     "@vitejs/plugin-vue": "^5.2.3",
     "org.eclipse.daanse.board.app.ui.vue.uimodel": "^0.0.1-next.1",
-    "rollup": "^4.36.0",
+    "rollup": "^4.70.0",
     "typescript": "^5.8.2",
     "vite": "6.4.5",
     "vite-plugin-dts": "4.5.4",
     "vue": "^3.5.13",
-    "vue-tsc": "^3.2.2"
+    "vue-tsc": "^3.4.0"
   },
   "gitHead": "c5d831f34534a4bff713917fedce8c09892d5a24",
   "publishConfig": {
