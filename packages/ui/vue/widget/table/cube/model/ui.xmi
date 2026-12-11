@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+/*********************************************************************
+* Copyright (c) 2026 Contributors to the Eclipse Foundation.
+*
+* This program and the accompanying materials are made
+* available under the terms of the Eclipse Public License 2.0
+* which is available at https://www.eclipse.org/legal/epl-2.0/
+*
+* SPDX-License-Identifier: EPL-2.0
+**********************************************************************/
+
+The form for the cube widget.
+
+What the viewer may do comes first, then how much of the answer is drawn,
+then the colours. The layout itself is not a field: it is chosen on the
+cube, by turning it, and stored as the viewer leaves it.
+-->
+<uimodel:UIModel
+    xmlns:xmi="http://www.omg.org/XMI"
+    xmi:version="2.0"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns:uimodel="http://uimodel/1.0"
+    name="CubeSettingsForm">
+
+  <targetClasses href="http://org.eclipse.daanse.board.app.ui.vue.widget.table.cube#//CubeSettings"/>
+
+  <components xsi:type="uimodel:FormView" name="CubeSettingsFormView">
+
+    <fields xsi:type="uimodel:GroupWidget" name="viewGroup" layout="VERTICAL" label="tableCube:Form.viewGroup">
+      <fields xsi:type="uimodel:CheckboxWidget" name="showToolbar"
+          feature="http://org.eclipse.daanse.board.app.ui.vue.widget.table.cube#//CubeSettings/showToolbar" label="tableCube:Form.showToolbar"/>
+      <fields xsi:type="uimodel:InputWidget" name="fontSize"
+          feature="http://org.eclipse.daanse.board.app.ui.vue.widget.table.cube#//CubeSettings/fontSize" label="tableCube:Form.fontSize" placeholder="12"/>
+    </fields>
+
+    <fields xsi:type="uimodel:GroupWidget" name="sizeGroup" layout="VERTICAL" label="tableCube:Form.sizeGroup">
+      <fields xsi:type="uimodel:NumberWidget" name="maxColumns"
+          feature="http://org.eclipse.daanse.board.app.ui.vue.widget.table.cube#//CubeSettings/maxColumns" label="tableCube:Form.maxColumns"/>
+      <fields xsi:type="uimodel:NumberWidget" name="maxRows"
+          feature="http://org.eclipse.daanse.board.app.ui.vue.widget.table.cube#//CubeSettings/maxRows" label="tableCube:Form.maxRows"/>
+      <fields xsi:type="uimodel:NumberWidget" name="maxLayers"
+          feature="http://org.eclipse.daanse.board.app.ui.vue.widget.table.cube#//CubeSettings/maxLayers" label="tableCube:Form.maxLayers"/>
+    </fields>
+
+    <fields xsi:type="uimodel:GroupWidget" name="colourGroup" layout="VERTICAL" label="tableCube:Form.colourGroup">
+      <fields xsi:type="uimodel:InputWidget" name="cellColor"
+          feature="http://org.eclipse.daanse.board.app.ui.vue.widget.table.cube#//CubeSettings/cellColor" label="tableCube:Form.cellColor"/>
+      <fields xsi:type="uimodel:InputWidget" name="lineColor"
+          feature="http://org.eclipse.daanse.board.app.ui.vue.widget.table.cube#//CubeSettings/lineColor" label="tableCube:Form.lineColor"/>
+      <fields xsi:type="uimodel:InputWidget" name="textColor"
+          feature="http://org.eclipse.daanse.board.app.ui.vue.widget.table.cube#//CubeSettings/textColor" label="tableCube:Form.textColor"/>
+      <fields xsi:type="uimodel:InputWidget" name="rowColor"
+          feature="http://org.eclipse.daanse.board.app.ui.vue.widget.table.cube#//CubeSettings/rowColor" label="tableCube:Form.rowColor"/>
+      <fields xsi:type="uimodel:InputWidget" name="columnColor"
+          feature="http://org.eclipse.daanse.board.app.ui.vue.widget.table.cube#//CubeSettings/columnColor" label="tableCube:Form.columnColor"/>
+      <fields xsi:type="uimodel:InputWidget" name="layerColor"
+          feature="http://org.eclipse.daanse.board.app.ui.vue.widget.table.cube#//CubeSettings/layerColor" label="tableCube:Form.layerColor"/>
+    </fields>
+
+  </components>
+</uimodel:UIModel>

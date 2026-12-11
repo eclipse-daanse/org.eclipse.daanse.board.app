@@ -23,7 +23,7 @@ Contributors:
 import { computed, inject, provide, ref, watch } from 'vue'
 import { DButton, DIcon, DTabs } from 'org.eclipse.daanse.board.app.ui.vue.controls'
 import { useFormat, useTranslation } from 'org.eclipse.daanse.board.app.ui.vue.composables'
-import { PivotTable, RowsetGrid, SlicePicker } from 'org.eclipse.daanse.board.app.ui.vue.common.xmla'
+import { CubeView, PivotTable, RowsetGrid, SlicePicker, type CubeLayout } from 'org.eclipse.daanse.board.app.ui.vue.common.xmla'
 import {
   axisOptions,
   cellsetToCsv,
@@ -56,11 +56,20 @@ const views = computed(() => [
   { id: 'pivot', label: t('Results.pivot') },
   { id: 'grid', label: t('Results.grid') },
   { id: 'chart', label: t('Results.chart') },
+  { id: 'cube', label: t('Results.cube') },
   { id: 'list', label: t('Results.list') },
   { id: 'raw', label: t('Results.raw') },
 ])
 
 const cellset = computed<Cellset | null>(() => (props.result?.kind === 'cellset' ? (props.result.cellset ?? null) : null))
+
+/*
+ * The cube lays out the answer itself, from its hierarchies rather than its
+ * axes, so the axis zones do not apply to it. Its layout outlives a rerun:
+ * what still fits the new answer is kept.
+ */
+const cubeLayout = ref<Partial<CubeLayout> | null>(null)
+const cubeHidden = ref<string[]>([])
 
 /* ---- axis order ---------------------------------------------------- */
 
@@ -256,7 +265,7 @@ const rawText = computed(() => {
         <DButton size="sm" intent="quiet" @click="download"><DIcon name="download" size="sm" /> CSV</DButton>
       </div>
 
-      <div v-if="zones && cellset.axes.length > 1" class="results__axes">
+      <div v-if="zones && cellset.axes.length > 1 && view !== 'cube'" class="results__axes">
         <div v-for="zone in (['columns', 'rows', 'slices'] as const)" :key="zone" class="axis-zone" @dragover.prevent @drop="dropOn(zone)">
           <span class="axis-zone__label">{{ t(`Results.zone.${zone}`) }}</span>
           <span
@@ -280,7 +289,7 @@ const rawText = computed(() => {
         />
       </div>
 
-      <p v-if="tooMany && view !== 'list' && view !== 'raw'" class="results__empty">{{ t('Results.tooManyAxes') }}</p>
+      <p v-if="tooMany && view !== 'list' && view !== 'raw' && view !== 'cube'" class="results__empty">{{ t('Results.tooManyAxes') }}</p>
 
       <p v-else-if="noPositions && view !== 'raw'" class="results__empty">{{ t('Results.emptyAxis', { ms: result.durationMs }) }}</p>
 
@@ -310,6 +319,12 @@ const rawText = computed(() => {
           </tbody>
         </table>
         <ChartView v-else-if="view === 'chart' && matrix" :matrix="matrix" />
+        <CubeView
+          v-else-if="view === 'cube'"
+          v-model:layout="cubeLayout"
+          v-model:hidden-measures="cubeHidden"
+          :cellset="cellset"
+        />
         <RowsetGrid v-else-if="view === 'list'" :rows="listRows" file-name="mdx-cells" />
         <pre v-else-if="view === 'raw'" class="raw">{{ rawText }}</pre>
       </div>

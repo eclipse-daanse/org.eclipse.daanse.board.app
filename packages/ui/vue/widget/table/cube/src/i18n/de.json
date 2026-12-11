@@ -1,0 +1,24 @@
+{
+  "Widget": {
+    "name": "Würfel",
+    "loading": "Der Server wird gefragt…",
+    "failed": "Der Server hat die Abfrage abgelehnt: {{error}}",
+    "empty": "Eine XMLA-Datenquelle wählen, deren Abfrage die Hierarchien zum Auslegen hat."
+  },
+  "Form": {
+    "viewGroup": "Ansicht",
+    "showToolbar": "Betrachter dürfen die Kanten wählen und den Würfel drehen",
+    "fontSize": "Schriftgröße (px)",
+    "sizeGroup": "Wie viel gezeichnet wird",
+    "maxColumns": "Elemente quer, höchstens",
+    "maxRows": "Elemente abwärts, höchstens",
+    "maxLayers": "Schichten in die Tiefe, höchstens",
+    "colourGroup": "Farben",
+    "cellColor": "Zelle",
+    "lineColor": "Linien",
+    "textColor": "Text",
+    "rowColor": "Hervorgehobene Zeile",
+    "columnColor": "Hervorgehobene Spalte",
+    "layerColor": "Umriss der vorderen Schicht"
+  }
+}

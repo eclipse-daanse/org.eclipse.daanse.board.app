@@ -112,6 +112,19 @@ describe('the results view', () => {
     expect(view.text()).toContain('1040 rows')
   })
 
+  it('draws the answer as a cube, both measures in every cell, without the axis zones', async () => {
+    const view = mountView()
+    await flushPromises()
+    await show(view, 'Cube')
+    expect(view.find('.results__axes').exists()).toBe(false)
+    const cube = view.findComponent({ name: 'CubeView' })
+    expect(cube.exists()).toBe(true)
+    expect(view.findAll('.cube__measure').map(m => m.text())).toEqual(['Unit Sales', 'Store Sales'])
+    // Products down, time into the depth, the stores across: the fourth axis has nowhere else to go.
+    expect(view.findAll('.cube__title').map(t => t.text())).toHaveLength(3)
+    expect(view.findAll('.cube__cell')[0]!.findAll('text').length).toBe(2)
+  })
+
   it('writes a number the server left unformatted in the language of the board', async () => {
     const answer = result()
     const cellset = answer.cellset as Cellset
