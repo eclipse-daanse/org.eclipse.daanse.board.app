@@ -71,7 +71,12 @@
     "measures": "Kennzahlen",
     "restrictions": "Einschränkungen: {{names}}",
     "noRestrictions": "Nimmt keine Einschränkungen",
-    "branchFailed": "Nicht lesbar: {{error}}"
+    "branchFailed": "Nicht lesbar: {{error}}",
+    "perspectives": "Perspektiven",
+    "perspectiveCount_one": "{{count}} Perspektive",
+    "perspectiveCount_other": "{{count}} Perspektiven",
+    "perspectiveOf": "Perspektive von {{cube}}",
+    "usePerspective": "diese Perspektive verwenden"
   },
   "Functions": {
     "filter": "Funktionen filtern…",

@@ -41,6 +41,7 @@ export interface ExplorerNode {
     | 'group'
     | 'catalog'
     | 'cube'
+    | 'perspective'
     | 'measure'
     | 'dimension'
     | 'hierarchy'
@@ -62,6 +63,8 @@ export interface ExplorerNode {
   /** Shown on hover - for a rowset, the restrictions it declares. */
   hint?: ExplorerText
   lazy?: boolean
+  /** For a cube: its perspectives, put in front of its dimensions when it opens. */
+  perspectives?: CubeEntry[]
   loading?: boolean
   children?: ExplorerNode[]
 }
@@ -190,3 +193,53 @@ export function isMeasuresDimension(row: Record<string, unknown>): boolean {
 
 /** How many rows of a rowset become tree nodes; the rest are in the grid. */
 export const TREE_ROW_LIMIT = 100
+
+/* ---- cubes and their perspectives --------------------------------- */
+
+/*
+ * A perspective is a view of a cube: a subset of its measures, dimensions
+ * and sets under a name of its own. MDSCHEMA_CUBES lists it as a cube of
+ * its own, and BASE_CUBE_NAME says which cube it shows - empty, or the
+ * cube's own name, for a cube that is no perspective. It is queried like
+ * a cube (FROM [Channel Sales]); that is all a switch to it takes.
+ */
+
+export interface CubeEntry {
+  name: string
+  caption: string
+  row: Record<string, unknown>
+  /** For a perspective: the cube it is a view of. */
+  base?: string
+  /** For a cube: its perspectives, in the server's order. */
+  perspectives: CubeEntry[]
+}
+
+/** The cube a row is a perspective of, or undefined for a cube. */
+export function baseCubeOf(row: Record<string, unknown> | undefined): string | undefined {
+  const base = row?.BASE_CUBE_NAME
+  if (typeof base !== 'string' || !base.trim()) return undefined
+  return base === row?.CUBE_NAME ? undefined : base
+}
+
+/**
+ * The cubes of a catalog, each with its perspectives under it. A
+ * perspective whose cube is not in the list - hidden from this user, say -
+ * stays at the top, where it can still be opened.
+ */
+export function cubeFamilies(rows: Record<string, unknown>[]): CubeEntry[] {
+  const entries = rows.map(row => ({
+    name: String(row.CUBE_NAME ?? ''),
+    caption: String(row.CUBE_CAPTION || row.CUBE_NAME || ''),
+    row,
+    base: baseCubeOf(row),
+    perspectives: [] as CubeEntry[],
+  }))
+  const cubes = new Map(entries.filter(e => !e.base).map(e => [e.name, e]))
+  const top: CubeEntry[] = []
+  for (const entry of entries) {
+    const parent = entry.base ? cubes.get(entry.base) : undefined
+    if (parent) parent.perspectives.push(entry)
+    else top.push(entry)
+  }
+  return top
+}

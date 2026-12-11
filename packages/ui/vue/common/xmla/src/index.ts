@@ -36,7 +36,7 @@ export {
   type FunctionParameter,
   type FunctionRow,
 } from './Functions/functions'
-export { dataTypeName, restrictionNames, rowLabel, scopesOf, type ExplorerNode, type ExplorerText } from './DiscoverExplorer/explorer'
+export { dataTypeName, restrictionNames, rowLabel, scopesOf, baseCubeOf, cubeFamilies, type ExplorerNode, type ExplorerText, type CubeEntry } from './DiscoverExplorer/explorer'
 export type { SlicePickerOption } from './SlicePicker/SlicePicker.vue'
 
 /* Its texts - collected by lib.i18next, see src/i18n. */
