@@ -252,8 +252,13 @@ const resolvedConfig = wrapParameters({
   xTicksLimit: computed(() => (settings.value as any)?.xTicksLimit?.value ?? 0),
 })
 
-/* The board's colours and font, followed when the theme changes (#1275). */
-const theme = useThemeTokens()
+/*
+ * The board's colours and font, followed when the theme changes (#1275).
+ * Read off the chart's own box: a page that embeds it sets the tokens on
+ * a container of its own, not on the document.
+ */
+const root = ref<HTMLElement | null>(null)
+const theme = useThemeTokens(root)
 
 
 // Apply settings to data (override dataset colors and apply per-series settings)
@@ -796,7 +801,9 @@ const chartOptions = computed(() => {
 <template>
   <!-- Relative and sized: with no ratio of its own the chart takes the
     size of this box, and Chart.js measures the box it sits in (#1275). -->
-  <div class="w-full h-full" style="position: relative; width: 100%; height: 100%" @click="emitClick" @contextmenu.prevent="emitRightClick">
+  <div ref="root" class="w-full h-full daanse-widget" style="position: relative; width: 100%; height: 100%" @click="emitClick" @contextmenu.prevent="emitRightClick">
+    <!-- daanse-widget: where the tokens of ui.vue.controls/src/widget-tokens.css
+      apply on a page that embeds the widget without the board's stylesheet. -->
     <component
       :is="chartComponent"
       :key="chartKey"

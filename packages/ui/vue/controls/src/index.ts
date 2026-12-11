@@ -102,5 +102,18 @@ export const CONTROLS = {
   DTabs,
 }
 
+/*
+ * Where menus and dialogs open - `body` on the board, an element of its own
+ * on a page that embeds a widget. See teleport.ts; the tokens such a page
+ * needs are in widget-tokens.css.
+ */
+export {
+  DEFAULT_TELEPORT_TARGET,
+  TELEPORT_TARGET,
+  provideTeleportTarget,
+  useTeleportTarget,
+  type TeleportTarget,
+} from './teleport'
+
 /* Its texts - collected by lib.i18next, see src/i18n. */
 export { ControlsTranslations } from './i18n'

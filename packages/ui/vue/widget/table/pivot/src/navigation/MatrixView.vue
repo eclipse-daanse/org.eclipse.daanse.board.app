@@ -20,8 +20,11 @@ import { positionsOf, type Cellset, type SliceRef } from 'org.eclipse.daanse.boa
 import type { NavigationStore, ScaleNormalization } from './store'
 import SliceMinimap from './SliceMinimap.vue'
 import { useTranslation } from 'org.eclipse.daanse.board.app.ui.vue.composables'
+import { useTeleportTarget } from 'org.eclipse.daanse.board.app.ui.vue.controls'
 
 const { t } = useTranslation('tablePivot')
+// body on the board, the embedding page's own element where one is provided
+const { to: teleportTo, disabled: teleportOff } = useTeleportTarget()
 // i18n-keys: tablePivot:Navigation.scale.*
 
 const props = defineProps<{
@@ -169,11 +172,11 @@ onBeforeUnmount(() => {
       @hover="(axis, key) => emit('hover', axis, key)"
     />
 
-    <Teleport to="body">
+    <Teleport :to="teleportTo" :disabled="teleportOff" defer>
       <section
         v-if="openFrom"
         ref="popover"
-        class="matrix-popover"
+        class="matrix-popover daanse-widget"
         role="dialog"
         :aria-label="title"
         tabindex="-1"
