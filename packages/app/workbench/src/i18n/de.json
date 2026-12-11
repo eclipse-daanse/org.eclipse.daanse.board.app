@@ -18,7 +18,9 @@
     "ready": "{{cube}} · {{functions}} Funktionen",
     "noConnection": "Kein Server",
     "fromLink": "{{name}} (aus einem Link)",
-    "failing": "{{name}} - antwortet nicht"
+    "failing": "{{name}} - antwortet nicht",
+    "cubes": "Würfel",
+    "perspectivesOf": "Perspektiven von {{cube}}"
   },
   "Notice": {
     "connectFailed": "Verbindung fehlgeschlagen: {{error}}",
@@ -64,6 +66,14 @@
     "loading": "Cube wird gelesen…",
     "noCube": "Noch kein Cube: mit einem Server verbinden und einen wählen.",
     "noServer": "Noch kein Server."
+  },
+  "Perspectives": {
+    "of": "Eine Perspektive von",
+    "toCubeHint": "Den ganzen Würfel öffnen; der Weg zurück bleibt hier",
+    "backHint": "Zurück zur Perspektive",
+    "title_one": "{{count}} Perspektive:",
+    "title_other": "{{count}} Perspektiven:",
+    "pick": "Eine Perspektive öffnen…"
   },
   "Editor": {
     "title": "Abfrage",
@@ -216,7 +226,13 @@
     "swap": "Zeilen und Spalten tauschen",
     "tooManyAxes": "Mehr als vier Achsen: Die Liste zeigt jede Zelle.",
     "chart": "Diagramm",
-    "emptyAxis": "Fertig in {{ms}} ms - eine Achse der Antwort enthält keine Elemente, es gibt also keine Zelle zu zeigen."
+    "emptyAxis": "Fertig in {{ms}} ms - eine Achse der Antwort enthält keine Elemente, es gibt also keine Zelle zu zeigen.",
+    "csvHint": "Die Zellen als Tabelle, für jede Tabellenkalkulation",
+    "jsonHint": "Ein Datensatz je Zelle, wie die Liste sie zeigt",
+    "excel": "Excel",
+    "excelHint": "Eine Verbindungsdatei (.odc), die diesen Würfel in Excel als PivotTable öffnet. Ein Passwort wird nicht gespeichert - Excel fragt danach.",
+    "excelQuery": "Excel (Abfrage)",
+    "excelQueryHint": "Eine Verbindungsdatei (.odc) mit dieser MDX-Anweisung als Befehl. Ein Passwort wird nicht gespeichert - Excel fragt danach."
   },
   "Problems": {
     "looking": "Suche nach Korrekturen…",
