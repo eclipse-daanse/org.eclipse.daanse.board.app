@@ -52,7 +52,7 @@ const containerWidth = computed(() => typeof props.width === "number" ? props.wi
   </div>
   <DIcon v-else :name="props.icon" class="icon-fallback" />
 </template>
-<style>
+<style scoped>
 .icon-fallback {
   margin-right: 4px;
 }
@@ -63,15 +63,16 @@ const containerWidth = computed(() => typeof props.width === "number" ? props.wi
   margin-right: 4px;
 }
 
-.stPrimary {
+/* The paths belong to the icon component inside, which this scope does not reach. */
+.icon-container :deep(.stPrimary) {
   fill: v-bind(primaryColor);
 }
 
-.stSecondary {
+.icon-container :deep(.stSecondary) {
   fill: v-bind(secondaryColor);
 }
 
-.st0 {
+.icon-container :deep(.st0) {
   fill: none;
 }
 </style>

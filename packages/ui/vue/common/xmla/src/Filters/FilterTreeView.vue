@@ -233,7 +233,11 @@ onMounted(() => {
     </div>
   </div>
 </template>
-<style lang="scss">
+<style scoped lang="scss">
+/*
+ * Scoped: the member rows and the spinner are this component's slot
+ * content, so they carry its scope; the keyframes are renamed with it.
+ */
 .filter-tree-view {
   .member {
     display: flex;

@@ -481,9 +481,6 @@ const { t } = useTranslation('xmla');
   </div>
 </template>
 
-<style>
-</style>
-
 <style scoped>
 .queryDesigner {
   display: flex;

@@ -82,3 +82,6 @@ export type { IPivotTable }
 
 /* Its texts - collected by lib.i18next, see src/i18n. */
 export { TablePivotTranslations } from './i18n'
+// For a page that shows the widget without the board: its model, and plain settings made into it.
+export { PivotTablePackage }
+export { modelledSettings } from './settings'
