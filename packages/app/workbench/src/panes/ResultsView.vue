@@ -37,6 +37,7 @@ import {
   type SliceRef,
 } from 'org.eclipse.daanse.board.app.lib.datasource.xmla'
 import { WORKBENCH, type RunResult } from '../state/workbench'
+import { odcFor, saveFile } from '../state/exports'
 import ChartView from './ChartView.vue'
 
 const props = defineProps<{ result: RunResult | null }>()
@@ -176,14 +177,27 @@ const listRows = computed(() => {
   return rows
 })
 
+/* ---- taking the result away --------------------------------------- */
+
 function download() {
   if (!turned.value) return
-  const blob = new Blob([cellsetToCsv(turned.value)], { type: 'text/csv;charset=utf-8' })
-  const link = document.createElement('a')
-  link.href = URL.createObjectURL(blob)
-  link.download = 'mdx-results.csv'
-  link.click()
-  URL.revokeObjectURL(link.href)
+  saveFile('mdx-results.csv', cellsetToCsv(turned.value), 'text/csv;charset=utf-8')
+}
+
+/* One record per cell, as the list shows them: the shape any tool reads. */
+function downloadJson() {
+  saveFile('mdx-results.json', JSON.stringify(listRows.value, null, 2), 'application/json;charset=utf-8')
+}
+
+/*
+ * For Excel: the connection to the cube, or the run's statement as its
+ * command. Excel connects to the server itself and asks for a password.
+ */
+function downloadOdc(query: boolean) {
+  const connection = wb.active.value
+  if (!connection || !props.result) return
+  const file = odcFor(connection, props.result, wb.lcid.value, query)
+  saveFile(file.name, file.content, 'text/x-ms-odc;charset=utf-8')
 }
 
 /* ---- writeback, through the board's pivot table -------------------- */
@@ -253,7 +267,10 @@ const rawText = computed(() => {
       <div class="results__bar">
         <DTabs v-model="view" :tabs="views" :label="t('Results.view')" />
         <span class="results__summary">{{ t('Results.summary', { ms: result.durationMs, cells: cellCount, shape }) }}</span>
-        <DButton size="sm" intent="quiet" @click="download"><DIcon name="download" size="sm" /> CSV</DButton>
+        <DButton size="sm" intent="quiet" :title="t('Results.csvHint')" @click="download"><DIcon name="download" size="sm" /> CSV</DButton>
+        <DButton size="sm" intent="quiet" :title="t('Results.jsonHint')" @click="downloadJson">JSON</DButton>
+        <DButton size="sm" intent="quiet" :disabled="!wb.active.value" :title="t('Results.excelHint')" @click="downloadOdc(false)">{{ t('Results.excel') }}</DButton>
+        <DButton size="sm" intent="quiet" :disabled="!wb.active.value" :title="t('Results.excelQueryHint')" @click="downloadOdc(true)">{{ t('Results.excelQuery') }}</DButton>
       </div>
 
       <div v-if="zones && cellset.axes.length > 1" class="results__axes">

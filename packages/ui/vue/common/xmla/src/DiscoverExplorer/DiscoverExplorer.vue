@@ -26,10 +26,12 @@ import TreeView from '../TreeView.vue'
 import {
   TABLE_ROWSETS,
   TREE_ROW_LIMIT,
+  cubeFamilies,
   dataTypeName,
   isMeasuresDimension,
   rowLabel,
   scopesOf,
+  type CubeEntry,
   type ExplorerNode,
   type ExplorerText,
   type RowsetScopes,
@@ -178,6 +180,8 @@ async function loadChildren(node: ExplorerNode) {
 /** What a cube holds, down to its levels: each a discover restricted to the one above. */
 const CUBE_PARTS: Record<string, { requestType: string; kind: ExplorerNode['kind']; key: string; label: string; next?: string; restrict?: string }> = {
   cube: { requestType: 'MDSCHEMA_DIMENSIONS', kind: 'dimension', key: 'DIMENSION_UNIQUE_NAME', label: 'DIMENSION_CAPTION', next: 'dimension' },
+  // A perspective holds what its cube holds, minus what it leaves out; the server answers for it by its own name.
+  perspective: { requestType: 'MDSCHEMA_DIMENSIONS', kind: 'dimension', key: 'DIMENSION_UNIQUE_NAME', label: 'DIMENSION_CAPTION', next: 'dimension' },
   dimension: { requestType: 'MDSCHEMA_HIERARCHIES', kind: 'hierarchy', key: 'HIERARCHY_UNIQUE_NAME', label: 'HIERARCHY_CAPTION', next: 'hierarchy', restrict: 'DIMENSION_UNIQUE_NAME' },
   hierarchy: { requestType: 'MDSCHEMA_LEVELS', kind: 'level', key: 'LEVEL_UNIQUE_NAME', label: 'LEVEL_CAPTION', restrict: 'HIERARCHY_UNIQUE_NAME' },
 }
@@ -200,7 +204,7 @@ async function fillCubePart(node: ExplorerNode) {
     lazy: !!part.next,
     children: [],
   }))
-  if (node.kind === 'cube') {
+  if (node.kind === 'cube' || node.kind === 'perspective') {
     const measures = await props.discover('MDSCHEMA_MEASURES', base)
     children.unshift({
       id: `${node.id}.measures`,
@@ -217,7 +221,33 @@ async function fillCubePart(node: ExplorerNode) {
       })),
     })
   }
+  if (node.perspectives?.length) {
+    children.unshift({
+      id: `${node.id}.perspectives`,
+      label: '',
+      text: { key: 'xmla:Explorer.perspectives' },
+      kind: 'group',
+      badge: String(node.perspectives.length),
+      children: node.perspectives.map((entry, index) => cubeNode(`${node.id}.perspective.${index}`, entry, node.catalog!)),
+    })
+  }
   node.children = children.length ? children : [message(`${node.id}.none`, 'xmla:Explorer.noRows')]
+}
+
+/* A cube or a perspective, opened lazily - a perspective's dimensions are its own subset. */
+function cubeNode(id: string, entry: CubeEntry, catalog: string): ExplorerNode {
+  return {
+    id,
+    label: entry.caption,
+    kind: entry.base ? 'perspective' : 'cube',
+    badgeText: entry.perspectives.length ? { key: 'xmla:Explorer.perspectiveCount', params: { count: entry.perspectives.length } } : undefined,
+    hint: entry.base ? { key: 'xmla:Explorer.perspectiveOf', params: { cube: entry.base } } : undefined,
+    catalog,
+    row: entry.row,
+    perspectives: entry.perspectives,
+    lazy: true,
+    children: [],
+  }
 }
 
 async function fill(node: ExplorerNode) {
@@ -225,15 +255,7 @@ async function fill(node: ExplorerNode) {
   if (node.kind === 'catalog' && node.id.startsWith('olap.')) {
     const cubes = await props.discover('MDSCHEMA_CUBES', { CATALOG_NAME: node.catalog })
     node.children = [
-      ...cubes.map((row, index) => ({
-        id: `${node.id}.cube.${index}`,
-        label: String(row.CUBE_CAPTION || row.CUBE_NAME),
-        kind: 'cube' as const,
-        catalog: node.catalog,
-        row,
-        lazy: true,
-        children: [],
-      })),
+      ...cubeFamilies(cubes).map((entry, index) => cubeNode(`${node.id}.cube.${index}`, entry, node.catalog!)),
       {
         id: `${node.id}.rowsets`,
         label: '',
@@ -316,7 +338,7 @@ function titleOf(node: ExplorerNode): string {
 }
 
 function activate(node: ExplorerNode) {
-  if (node.kind === 'cube' && node.catalog && node.row) {
+  if ((node.kind === 'cube' || node.kind === 'perspective') && node.catalog && node.row) {
     emit('use-cube', node.catalog, String(node.row.CUBE_NAME))
   } else if (node.row) {
     emit('inspect', { title: labelOf(node), kind: node.kind, row: node.row })
@@ -333,6 +355,7 @@ const ICONS: Record<ExplorerNode['kind'], string> = {
   group: 'folder',
   catalog: 'inventory_2',
   cube: 'view_in_ar',
+  perspective: 'filter_center_focus',
   measure: 'functions',
   dimension: 'category',
   hierarchy: 'account_tree',
@@ -359,10 +382,10 @@ watch(() => props.version, build)
           <div
             class="explorer__row"
             :class="{
-              'explorer__row--active': node.kind === 'cube' && node.catalog === catalog && (node.row as any)?.CUBE_NAME === cube,
+              'explorer__row--active': (node.kind === 'cube' || node.kind === 'perspective') && node.catalog === catalog && (node.row as any)?.CUBE_NAME === cube,
               'explorer__row--quiet': node.kind === 'message' || node.kind === 'more',
             }"
-            :title="node.kind === 'cube' ? t('Explorer.useCube') : node.hint ? say(node.hint as ExplorerText) : labelOf(node as any)"
+            :title="node.kind === 'cube' ? t('Explorer.useCube') : node.kind === 'perspective' ? `${say(node.hint as ExplorerText)} - ${t('Explorer.usePerspective')}` : node.hint ? say(node.hint as ExplorerText) : labelOf(node as any)"
             @click="activate(node as any)"
             @dblclick="activate(node as any)"
           >

@@ -10,7 +10,7 @@
  * Contributors:
  *   Smart City Jena
  **********************************************************************/
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { ref } from 'vue'
 import { flushPromises, mount } from '@vue/test-utils'
 import { parseCellset, type Cellset } from 'org.eclipse.daanse.board.app.lib.datasource.xmla'
@@ -51,8 +51,20 @@ function result(): RunResult {
   }
 }
 
+/* A server of the person's own, with a password - which no file may carry. */
+const SERVER = {
+  uid: 'xmla.own',
+  name: 'Own',
+  url: 'https://olap.example.org/xmla',
+  catalog: 'FoodMart',
+  cube: 'Sales',
+  security: 'Basic' as const,
+  user: 'analyst',
+  password: 'hunter2',
+}
+
 function fakeWorkbench() {
-  return { notify: () => {}, connection: () => null, run: async () => {}, execute: async () => {}, activeTab: { value: null }, abort: () => {}, resultView: ref('pivot') }
+  return { notify: () => {}, connection: () => null, run: async () => {}, execute: async () => {}, activeTab: { value: null }, abort: () => {}, resultView: ref('pivot'), active: { value: SERVER }, lcid: { value: 1031 } }
 }
 
 function mountView(workbench = fakeWorkbench(), answer: RunResult = result()) {
@@ -161,5 +173,53 @@ describe('the results view', () => {
       expect(view.find('.results__body').exists()).toBe(false)
       expect(view.text()).toContain('an axis of the answer holds no members')
     }
+  })
+
+  /* What the browser was handed to save: the Blob behind the link clicked. */
+  async function saved(view: ReturnType<typeof mountView>, name: string) {
+    const blobs: Blob[] = []
+    const names: string[] = []
+    const create = vi.spyOn(URL, 'createObjectURL').mockImplementation(blob => (blobs.push(blob as Blob), 'blob:test'))
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+      names.push(this.download)
+    })
+    try {
+      await view.findAll('button').find(b => b.text() === name)!.trigger('click')
+      return { names, text: await blobs[0]!.text() }
+    } finally {
+      create.mockRestore()
+      click.mockRestore()
+    }
+  }
+
+  it('hands Excel a connection to the cube, with the user name and without the password', async () => {
+    const view = mountView()
+    await flushPromises()
+    const file = await saved(view, 'Excel')
+    expect(file.names).toEqual(['FoodMart - Sales.odc'])
+    expect(file.text).toContain('<odc:CommandType>Cube</odc:CommandType>')
+    expect(file.text).toContain('Data Source=https://olap.example.org/xmla;Initial Catalog=FoodMart;User ID=analyst;LocaleIdentifier=1031')
+    expect(file.text).toContain('<o:Description>SELECT ... FROM [Sales]</o:Description>')
+    expect(file.text).not.toContain('hunter2')
+  })
+
+  it('hands Excel the query itself as the command', async () => {
+    const view = mountView()
+    await flushPromises()
+    const file = await saved(view, 'Excel (query)')
+    expect(file.names).toEqual(['FoodMart - Sales - query.odc'])
+    expect(file.text).toContain('<odc:CommandType>Default</odc:CommandType>')
+    expect(file.text).toContain('<odc:CommandText>SELECT ... FROM [Sales]</odc:CommandText>')
+    expect(file.text).not.toContain('hunter2')
+  })
+
+  it('saves the cells as JSON, one record per cell', async () => {
+    const view = mountView()
+    await flushPromises()
+    const file = await saved(view, 'JSON')
+    const rows = JSON.parse(file.text)
+    expect(file.names).toEqual(['mdx-results.json'])
+    expect(rows.length).toBe(2 * 4 * 10 * 13)
+    expect(Object.keys(rows[0])).toEqual(['COLUMNS', 'ROWS', 'PAGES', 'AXIS(3)', 'Value', 'Formatted'])
   })
 })

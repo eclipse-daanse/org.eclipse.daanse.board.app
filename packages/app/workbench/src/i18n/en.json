@@ -18,7 +18,9 @@
     "ready": "{{cube}} · {{functions}} functions",
     "noConnection": "No server",
     "fromLink": "{{name}} (from a link)",
-    "failing": "{{name}} - not answering"
+    "failing": "{{name}} - not answering",
+    "cubes": "Cubes",
+    "perspectivesOf": "Perspectives of {{cube}}"
   },
   "Notice": {
     "connectFailed": "Could not connect: {{error}}",
@@ -64,6 +66,14 @@
     "loading": "Reading the cube…",
     "noCube": "No cube yet: connect to a server and pick one.",
     "noServer": "No server yet."
+  },
+  "Perspectives": {
+    "of": "A perspective of",
+    "toCubeHint": "Open the whole cube; the way back stays here",
+    "backHint": "Back to the perspective",
+    "title_one": "{{count}} perspective:",
+    "title_other": "{{count}} perspectives:",
+    "pick": "Open a perspective…"
   },
   "Editor": {
     "title": "Query",
@@ -216,7 +226,13 @@
     "swap": "Swap rows and columns",
     "tooManyAxes": "More than four axes: the list shows every cell.",
     "chart": "Chart",
-    "emptyAxis": "Done in {{ms}} ms - an axis of the answer holds no members, so there is no cell to show."
+    "emptyAxis": "Done in {{ms}} ms - an axis of the answer holds no members, so there is no cell to show.",
+    "csvHint": "The cells as a table, for any spreadsheet",
+    "jsonHint": "One record per cell, as the list shows them",
+    "excel": "Excel",
+    "excelHint": "A connection file (.odc) that opens this cube in Excel as a PivotTable. No password is stored - Excel asks for it.",
+    "excelQuery": "Excel (query)",
+    "excelQueryHint": "A connection file (.odc) with this MDX statement as its command. No password is stored - Excel asks for it."
   },
   "Problems": {
     "looking": "Looking for fixes…",
