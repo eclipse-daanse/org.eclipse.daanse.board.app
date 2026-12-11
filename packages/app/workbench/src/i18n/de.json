@@ -215,6 +215,7 @@
     "view": "Ansicht",
     "pivot": "Pivot",
     "grid": "Raster",
+    "cube": "Würfel",
     "list": "Liste",
     "raw": "Antwort",
     "summary": "{{ms}} ms · {{cells}} Zellen · {{shape}}",

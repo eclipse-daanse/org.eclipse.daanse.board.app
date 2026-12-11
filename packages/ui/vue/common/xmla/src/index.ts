@@ -21,7 +21,24 @@ import DiscoverExplorer from './DiscoverExplorer/DiscoverExplorer.vue'
 import FunctionBrowser from './Functions/FunctionBrowser.vue'
 import FunctionInfo from './Functions/FunctionInfo.vue'
 
-export { MetadataTree, QueryDesigner, PivotTable, FiltersModal, SlicePicker, RowsetGrid, DiscoverExplorer, FunctionBrowser, FunctionInfo }
+import CubeView from './CubeView/CubeView.vue'
+
+export { MetadataTree, QueryDesigner, PivotTable, FiltersModal, SlicePicker, RowsetGrid, DiscoverExplorer, FunctionBrowser, FunctionInfo, CubeView }
+export type { CubeColors, CubeCellEvent } from './CubeView/CubeView.vue'
+export {
+  cubeShape,
+  cubeFaces,
+  fitLayout,
+  placeOn,
+  rotate,
+  hierarchyCaption,
+  type CubeShape,
+  type CubeLayout,
+  type CubeDimension,
+  type CubeMember,
+  type CubeFaces,
+  type FaceLimits,
+} from './CubeView/cube'
 export {
   entryGroupLabel,
   groupFunctions,

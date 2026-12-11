@@ -1,0 +1,24 @@
+{
+  "Widget": {
+    "name": "Cube",
+    "loading": "Asking the server…",
+    "failed": "The server refused the query: {{error}}",
+    "empty": "Pick an XMLA datasource whose query has the hierarchies to lay out."
+  },
+  "Form": {
+    "viewGroup": "View",
+    "showToolbar": "Let viewers choose the edges and turn the cube",
+    "fontSize": "Font size (px)",
+    "sizeGroup": "How much is drawn",
+    "maxColumns": "Members across, at most",
+    "maxRows": "Members down, at most",
+    "maxLayers": "Layers into the depth, at most",
+    "colourGroup": "Colours",
+    "cellColor": "Cell",
+    "lineColor": "Lines",
+    "textColor": "Text",
+    "rowColor": "Picked-out row",
+    "columnColor": "Picked-out column",
+    "layerColor": "Front layer outline"
+  }
+}

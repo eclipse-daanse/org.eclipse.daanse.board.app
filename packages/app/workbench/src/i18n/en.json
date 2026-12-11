@@ -215,6 +215,7 @@
     "view": "View",
     "pivot": "Pivot",
     "grid": "Grid",
+    "cube": "Cube",
     "list": "List",
     "raw": "Answer",
     "summary": "{{ms}} ms · {{cells}} cells · {{shape}}",
