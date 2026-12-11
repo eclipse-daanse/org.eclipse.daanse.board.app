@@ -23,51 +23,24 @@
  */
 
 import type { DatasourceRepository, IDataRetrieveable } from 'org.eclipse.daanse.board.app.lib.api.datasource'
-import { numericValue, type SliceMatrix } from 'org.eclipse.daanse.board.app.lib.datasource.xmla'
+import { chartTable, LABEL_COLUMN as CHART_LABEL_COLUMN, type ChartTable, type SliceMatrix } from 'org.eclipse.daanse.board.app.lib.xmla.answer'
 
 /** The service the datasource type resolves its store through. */
 export const ANSWER_SOURCE = 'WorkbenchAnswerSource'
 /** The datasource type - registered by this bundle, in this frame only. */
 export const ANSWER_TYPE = 'workbench.answer'
 /** The table's label column; not a caption any answer can carry. */
-export const LABEL_COLUMN = '\u0000label'
+export const LABEL_COLUMN = CHART_LABEL_COLUMN
 
-export interface AnswerTable {
-  headers: string[]
-  rows: unknown[][]
-  items: Record<string, unknown>[]
-}
-
-/** Captions made unique: the composer keys rows and series by them. */
-function unique(labels: string[]): string[] {
-  const seen = new Map<string, number>()
-  return labels.map(label => {
-    const count = (seen.get(label) ?? 0) + 1
-    seen.set(label, count)
-    return count === 1 ? label : `${label} (${count})`
-  })
-}
+export type AnswerTable = ChartTable
 
 /**
- * The slice on screen as the composer's table. `valueLabel` names the one
- * series of an answer that has no rows.
+ * The slice on screen as the composer's table, read the way every chart of
+ * an answer is (lib.xmla.answer). `valueLabel` names the one series of an
+ * answer that has no rows.
  */
 export function answerTable(matrix: SliceMatrix, valueLabel: string): AnswerTable {
-  const byRows = matrix.rows.length > 0
-  const labels = unique(byRows ? matrix.rows.map(r => r.label) : matrix.columns.map(c => c.label))
-  const series = byRows ? unique(matrix.columns.map(c => c.label)) : [valueLabel]
-  const value = (row: number, column: number) => {
-    const cell = byRows ? matrix.cells[row]?.[column] : matrix.cells[0]?.[row]
-    // An empty cell is a gap in the line, not a zero.
-    return numericValue(cell ?? null) ?? undefined
-  }
-  const items = labels.map((label, row) => {
-    const item: Record<string, unknown> = { [LABEL_COLUMN]: label }
-    series.forEach((name, column) => (item[name] = value(row, column)))
-    return item
-  })
-  const headers = [LABEL_COLUMN, ...series]
-  return { headers, items, rows: items.map(item => headers.map(h => item[h])) }
+  return chartTable(matrix, { valueLabel })
 }
 
 /** Hands out its table; there is nothing to ask and nothing to poll. */
