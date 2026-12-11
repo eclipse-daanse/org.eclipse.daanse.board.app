@@ -10,10 +10,12 @@
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
+      "types": "./dist/index.d.ts",
       "import": "./dist/lib.core.js",
-      "require": "./dist/lib.core.umd.cjs",
-      "types": "./dist/index.d.ts"
-    }
+      "require": "./dist/lib.core.umd.cjs"
+    },
+    "./package.json": "./package.json",
+    "./*": "./*"
   },
   "type": "module",
   "repository": {
@@ -38,5 +40,9 @@
   "gitHead": "aecb37efd418b32c929d0657474b25cce42c17cd",
   "publishConfig": {
     "access": "public"
-  }
+  },
+  "files": [
+    "dist",
+    "src"
+  ]
 }

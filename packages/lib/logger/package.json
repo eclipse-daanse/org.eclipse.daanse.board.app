@@ -5,7 +5,7 @@
   "author": "undefined",
   "homepage": "",
   "license": "EPL-2.0",
-  "main": "./dist/lib.logger.js",
+  "main": "./dist/lib.logger.umd.cjs",
   "types": "./dist/index.d.ts",
   "type": "module",
   "repository": {
@@ -23,13 +23,33 @@
     "@eclipse-daanse/tsm": "0.1.0-next.1",
     "typescript": "^5.8.2",
     "vite": "6.4.5",
-    "vite-plugin-dts": "4.5.4"
+    "vite-plugin-dts": "4.5.4",
+    "org.eclipse.daanse.board.app.lib.core": "0.0.1-next.1"
   },
   "publishConfig": {
     "access": "public"
   },
   "dependencies": {
-    "org.eclipse.daanse.board.app.lib.core": "0.0.1-next.1",
-    "org.eclipse.daanse.board.app.lib.api.logger": "^0.0.1-next.1"
+    "org.eclipse.daanse.board.app.lib.api.logger": "^0.0.1-next.1",
+    "debug": "^4.4.3"
+  },
+  "module": "./dist/lib.logger.js",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/lib.logger.js",
+      "require": "./dist/lib.logger.umd.cjs"
+    },
+    "./package.json": "./package.json",
+    "./manifest.json": "./manifest.json",
+    "./*": "./*"
+  },
+  "files": [
+    "dist",
+    "src",
+    "manifest.json"
+  ],
+  "peerDependencies": {
+    "org.eclipse.daanse.board.app.lib.core": "0.0.1-next.1"
   }
 }
