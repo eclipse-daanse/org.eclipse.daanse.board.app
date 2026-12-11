@@ -20,6 +20,7 @@ import { computed, inject } from 'vue'
 import { DButton, DIcon, DSelect } from 'org.eclipse.daanse.board.app.ui.vue.controls'
 import { useTranslation } from 'org.eclipse.daanse.board.app.ui.vue.composables'
 import { LOCALES, WORKBENCH, type SavedConnection } from '../state/workbench'
+import { cubeOptions as cubeOptionsOf } from '../state/perspectives'
 
 const emit = defineEmits<{ (event: 'connect'): void; (event: 'edit-connection'): void }>()
 
@@ -41,8 +42,9 @@ const connectionOptions = computed(() =>
   })),
 )
 const catalogOptions = computed(() => wb.catalogs.value.map(row => ({ uid: String(row.CATALOG_NAME), name: String(row.CATALOG_NAME) })))
+/* Cubes first, then each cube's perspectives under its name. */
 const cubeOptions = computed(() =>
-  wb.cubes.value.map(row => ({ uid: String(row.CUBE_NAME), name: String(row.CUBE_CAPTION || row.CUBE_NAME) })),
+  cubeOptionsOf(wb.cubes.value, t('Topbar.cubes'), cube => t('Topbar.perspectivesOf', { cube })),
 )
 const localeOptions = LOCALES.map(l => ({ uid: l.lcid, name: `${l.lcid} · ${l.tag}` }))
 
@@ -122,6 +124,7 @@ const status = computed(() => {
         v-model="cube"
         size="sm"
         :options="cubeOptions"
+        group-key="group"
         :aria-label="t('Topbar.cube')"
         :title="t('Topbar.cube')"
       />
