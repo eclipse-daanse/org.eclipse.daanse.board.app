@@ -386,7 +386,9 @@ const tableListeners = {
 </script>
 
 <template>
-  <div class="text-container" @click="emitClick" @contextmenu.prevent="emitRightClick">
+  <div class="text-container daanse-widget" @click="emitClick" @contextmenu.prevent="emitRightClick">
+    <!-- daanse-widget: where the tokens of ui.vue.controls/src/widget-tokens.css
+      apply on a page that embeds the widget without the board's stylesheet. -->
     <div class="component">
       <PivotNavigator
         v-if="data && cellset && navigation.hasNavigation.value"

@@ -12,7 +12,7 @@
  **********************************************************************/
 
 import { describe, expect, it } from 'vitest'
-import { createApp, defineComponent, h, nextTick } from 'vue'
+import { createApp, defineComponent, h, nextTick, provide } from 'vue'
 import { mount } from '@vue/test-utils'
 import i18next from 'i18next'
 import { useTranslation } from './useTranslation'
@@ -139,6 +139,29 @@ describe('useTranslation', () => {
     i18n.addResourceBundle('en', 'demo', { title: 'Overview' })
     const view = mount(screen('demo'), { global: { provide: { I18next: i18n } } })
     expect(view.text()).toBe('Overview')
+  })
+
+  it('takes a translator provided on its own part of the tree over the application\'s', async () => {
+    /*
+     * A widget embedded in a page of its own brings its texts along on its
+     * subtree (ui.vue.embed), next to whatever the page provides: two
+     * widgets in two languages, side by side.
+     */
+    const page = await fresh()
+    page.addResourceBundle('en', 'demo', { title: 'Page' })
+    const own = await fresh()
+    await own.changeLanguage('de')
+    own.addResourceBundle('de', 'demo', { title: 'Übersicht' })
+    const withOwn = defineComponent({
+      setup() {
+        provide('i18n', own)
+        return () => h(screen('demo'))
+      },
+    })
+    const view = mount(defineComponent({ setup: () => () => [h(withOwn), h(screen('demo'))] }), {
+      global: { provide: { i18n: page } },
+    })
+    expect(view.text()).toBe('ÜbersichtPage')
   })
 
   it('renders the key rather than failing when nothing is provided', () => {

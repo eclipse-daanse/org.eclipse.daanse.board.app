@@ -20,8 +20,8 @@
  */
 import { ref } from 'vue'
 import { parseCellset, positionsOf, type Cellset } from 'org.eclipse.daanse.board.app.lib.datasource.xmla'
-import sales from '../../../../../../../lib/datasource/xmla/src/utils/__fixtures__/sales-4-axes.json'
-import salesMetadata from '../../../../../../../lib/datasource/xmla/src/utils/__fixtures__/sales-4-axes.metadata.json'
+import sales from '../../../../../../../lib/xmla/answer/src/__fixtures__/sales-4-axes.json'
+import salesMetadata from '../../../../../../../lib/xmla/answer/src/__fixtures__/sales-4-axes.metadata.json'
 import { createNavigationStore, type NavigationSettings } from './store'
 import english from '../i18n/en.json'
 import xmlaEnglish from '../../../../../common/xmla/src/i18n/en.json'

@@ -20,13 +20,13 @@
     "url": "https://github.com/eclipse-daanse/org.eclipse.daanse.board.app/issues"
   },
   "dependencies": {
-    "@emfts/core": "^0.3.0-next.6",
     "org.eclipse.daanse.board.app.lib.annotations": "0.0.1-next.1",
     "org.eclipse.daanse.board.app.lib.datasource.base": "^0.0.1-next.1",
-    "org.eclipse.daanse.board.app.lib.core": "^0.0.1-next.1",
     "org.eclipse.daanse.board.app.lib.api.connection": "^0.0.1-next.1",
     "org.eclipse.daanse.board.app.lib.connection.xmla": "^0.0.1-next.1",
-    "org.eclipse.daanse.board.app.ui.vue.connection.xmla": "^0.0.1-next.1"
+    "org.eclipse.daanse.board.app.ui.vue.connection.xmla": "^0.0.1-next.1",
+    "org.eclipse.daanse.board.app.lib.xmla.answer": "^0.0.1-next.1",
+    "@eclipse-daanse/tsm": "0.1.0-next.1"
   },
   "devDependencies": {
     "@eclipse-daanse/tsm": "0.1.0-next.1",
@@ -34,10 +34,32 @@
     "org.eclipse.daanse.board.app.lib.utils.helpers": "^0.0.1-next.1",
     "typescript": "^5.8.2",
     "vite": "6.4.5",
-    "vite-plugin-dts": "4.5.4"
+    "vite-plugin-dts": "4.5.4",
+    "@emfts/core": "^0.3.0-next.6",
+    "org.eclipse.daanse.board.app.lib.core": "^0.0.1-next.1"
   },
   "gitHead": "aecb37efd418b32c929d0657474b25cce42c17cd",
   "publishConfig": {
     "access": "public"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/lib.core.js",
+      "require": "./dist/lib.core.umd.cjs"
+    },
+    "./package.json": "./package.json",
+    "./manifest.json": "./manifest.json",
+    "./*": "./*"
+  },
+  "files": [
+    "dist",
+    "src",
+    "model",
+    "manifest.json"
+  ],
+  "peerDependencies": {
+    "@emfts/core": "^0.3.0-next.6",
+    "org.eclipse.daanse.board.app.lib.core": "^0.0.1-next.1"
   }
 }
