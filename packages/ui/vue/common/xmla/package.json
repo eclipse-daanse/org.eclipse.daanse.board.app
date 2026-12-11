@@ -10,7 +10,9 @@
   "module": "./dist/org.eclipse.daanse.board.app.ui.vue.common.xmla.js",
   "types": "./dist/org.eclipse.daanse.board.app.ui.vue.common.xmla.d.ts",
   "files": [
-    "src"
+    "src",
+    "dist",
+    "manifest.json"
   ],
   "repository": {
     "type": "git",
@@ -27,7 +29,10 @@
     "vuedraggable": "^4.1.0",
     "org.eclipse.daanse.board.app.ui.vue.composables": "^0.0.1-next.1",
     "org.eclipse.daanse.board.app.ui.vue.controls": "^0.0.1-next.1",
-    "org.eclipse.daanse.board.app.lib.datasource.xmla": "^0.0.1-next.1"
+    "org.eclipse.daanse.board.app.lib.datasource.xmla": "^0.0.1-next.1",
+    "lodash": "^4.17.16",
+    "tiny-emitter": "^2.1.0",
+    "@vueuse/core": "^14.2.0"
   },
   "peerDependencies": {
     "vue": "^3.5.13"
@@ -43,5 +48,15 @@
   "gitHead": "aecb37efd418b32c929d0657474b25cce42c17cd",
   "publishConfig": {
     "access": "public"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/org.eclipse.daanse.board.app.ui.vue.common.xmla.d.ts",
+      "import": "./dist/org.eclipse.daanse.board.app.ui.vue.common.xmla.js",
+      "require": "./dist/org.eclipse.daanse.board.app.ui.vue.common.xmla.umd.cjs"
+    },
+    "./package.json": "./package.json",
+    "./manifest.json": "./manifest.json",
+    "./*": "./*"
   }
 }

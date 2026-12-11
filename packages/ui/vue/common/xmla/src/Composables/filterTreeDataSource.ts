@@ -15,7 +15,6 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 import { ref, watch } from "vue";
 import { MDSchemaHierarchy } from "../MetadataTree/TreeViewItems";
-import { c } from "vite/dist/node/moduleRunnerTransport.d-DJ_mE5sf";
 
 function optionalArrayToArray(el: any): any[] {
   if (Array.isArray(el)) return el

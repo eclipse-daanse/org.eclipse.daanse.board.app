@@ -1,0 +1,45 @@
+name: Embed packages check
+
+# Whether the widget packages a page outside the board installs work as npm
+# would hand them out: packed, installed into a plain Vite + Vue page, built
+# and type-checked there (scripts/check-embed-packages.mjs). Nothing is
+# published - this is what has to hold before anything is.
+
+concurrency:
+  group: embed-packages-${{ github.ref }}
+  cancel-in-progress: true
+on:
+  workflow_dispatch:
+  pull_request:
+    branches:
+      - 'main'
+    paths:
+      - 'packages/lib/**'
+      - 'packages/ui/vue/**'
+      - 'test/embed-package/**'
+      - 'scripts/check-embed-packages.mjs'
+      - 'yarn.lock'
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Embed packages
+    timeout-minutes: 30
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 #v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+      - name: Install
+        run: yarn --immutable --network-timeout 100000
+      # Only what an embedding page installs, not the whole board.
+      - name: Build the packages and what they depend on
+        run: >-
+          yarn turbo run build
+          --filter=org.eclipse.daanse.board.app.ui.vue.embed...
+          --filter=org.eclipse.daanse.board.app.lib.xmla.answer...
+      - name: Pack, install outside the monorepo, build and type-check
+        run: node scripts/check-embed-packages.mjs
