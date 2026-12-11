@@ -99,5 +99,24 @@
     "nested_one": "{{count}} entry",
     "nested_other": "{{count}} entries",
     "empty": "No rows."
+  },
+  "Cube": {
+    "nothing": "There is no answer to draw.",
+    "edge": {
+      "x": "Across",
+      "y": "Down",
+      "z": "Into the depth"
+    },
+    "none": "—",
+    "rotate": "Turn",
+    "rotateHint": "Turn the cube a quarter: across goes down, down goes into the depth, the depth comes across",
+    "previousLayer": "The layer before",
+    "nextLayer": "The next layer",
+    "frontHint": "The layer at the front. A layer's caption on the top face brings it here.",
+    "clear": "Clear selection",
+    "label": "A cube: {{x}} across, {{y}} down, {{z}} into the depth",
+    "measures": "Measures",
+    "measureHint": "Show or hide this measure in the cells",
+    "clipped": "Not all members fit: {{columns}} columns, {{rows}} rows and {{layers}} layers are left out."
   }
 }
