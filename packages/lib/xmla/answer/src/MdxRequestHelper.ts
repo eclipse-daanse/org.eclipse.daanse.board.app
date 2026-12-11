@@ -10,7 +10,7 @@
  * Contributors:
  *   Smart City Jena
  **********************************************************************/
-import { optionalArrayToArray } from './helpers'
+import { optionalArrayToArray } from './array'
 
 interface QueryParams {
   rows: any[]

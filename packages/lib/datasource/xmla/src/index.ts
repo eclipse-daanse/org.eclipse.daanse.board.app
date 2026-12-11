@@ -58,6 +58,8 @@ export function deactivate({ services }: ActivationContext) {
 
 export { XmlaStore, IXmlaStoreConfiguration, XMLA_STORE_FACTORY, factorySymbol }
 export { XmlastorePackage, XmlastoreFactory, IXmlaStoreConfigurationImpl, XMLARequestParamsImpl }
-export * from './utils/Cellset'
-export * from './utils/Tabular'
-export { pivotSlice, type PivotSliceParams } from './utils/PivotSlice'
+/*
+ * What an answer is moved to lib.xmla.answer, where it needs no connection
+ * and no registry; still offered here, so no consumer has to change.
+ */
+export * from 'org.eclipse.daanse.board.app.lib.xmla.answer'

@@ -13,6 +13,7 @@
 
 import { BaseDatasource, IBaseConnectionConfiguration, type ConfigurationOf } from 'org.eclipse.daanse.board.app.lib.datasource.base'
 import { identifier, DatasourceRepository } from 'org.eclipse.daanse.board.app.lib.api.datasource';
+import { chartDataOf, chartDatasets, seriesColor } from 'org.eclipse.daanse.board.app.lib.xmla.answer';
 
 export interface IChartComposerConfiguration extends ConfigurationOf<IBaseConnectionConfiguration> {
   connectedDatasources: string[];
@@ -25,14 +26,11 @@ export interface IChartComposerConfiguration extends ConfigurationOf<IBaseConnec
 }
 
 /*
- * One colour per series, so a legend can tell them apart. A colour set on
- * the chart widget or its series still wins over these.
+ * The colours and the mapping from a table to Chart.js data are the
+ * answer package's, shared with the XMLA store, the workbench and a page
+ * that embeds the chart; kept exported here for who imported them here.
  */
-const SERIES_COLORS = ['#4e79a7', '#f28e2b', '#e15759', '#76b7b2', '#59a14f', '#edc948', '#b07aa1', '#ff9da7', '#9c755f', '#bab0ac']
-
-export function seriesColor(index: number): string {
-  return SERIES_COLORS[index % SERIES_COLORS.length]!
-}
+export { seriesColor }
 
 /** A period of a chart played through time: its rows by the label left once the member of time is taken out. */
 export interface ChartFrame {
@@ -283,28 +281,14 @@ export class ChartComposer extends BaseDatasource {
   }
 
   private parseToChartData(data: any): any {
-    const chartData = {} as any;
-    chartData.labels = data.items.map((e: any) => e[this.labelColumn]);
-    chartData.datasets = this.datasetsOf(data.items);
+    const chartData: any = chartDataOf(data, this.labelColumn, this.usedSets);
     const frames = chartFrames(data, this.labelColumn)
-      ?.map((frame) => ({ label: frame.label, labels: frame.labels, datasets: this.datasetsOf(frame.items) }))
+      ?.map((frame) => ({ label: frame.label, labels: frame.labels, datasets: chartDatasets(frame.items, this.usedSets) }))
       // A period nobody has a value in - 1998 asked beside 1997 - is one the cube does not hold, not one where everything fell to zero.
-      .filter((frame) => frame.datasets.some((dataset) => dataset.data.some((value: number | null) => value !== null && Number.isFinite(value))));
+      .filter((frame) => frame.datasets.some((dataset) => dataset.data.some((value) => value !== null && Number.isFinite(value))));
     if (frames && frames.length > 1) chartData.frames = frames;
 
     return chartData;
-  }
-
-  private datasetsOf(items: any[]): any[] {
-    return this.usedSets.map((set, index) => {
-      return {
-        label: set,
-        // The value as a number - read, not changed: the items are the table's own. A row a period lacks is a gap.
-        data: items.map((e: any) => (e === undefined ? null : Number(e[set]))),
-        backgroundColor: seriesColor(index),
-        borderColor: seriesColor(index),
-      }
-    });
   }
 
   /**
