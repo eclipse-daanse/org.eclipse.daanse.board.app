@@ -14,6 +14,8 @@
 import type { XMLAApi } from 'org.eclipse.daanse.board.app.lib.connection.xmla'
 import { cacheKey, readCached, writeCached, type CachedMetadata } from './metadataCache'
 
+const MEASURES = '[Measures]'
+
 interface MetadataStorage {
   hierarchies: MDSchemaHierarchy[]
   dimensions: MDSchemaDimension[]
@@ -334,7 +336,8 @@ export class MetadataStore {
 
   private async loadTree() {
     const { entry } = await this.keptEntry()
-    let explorer = entry.explorer
+    // A kept cube with nothing in it is a load that went wrong, not a cube: asked again.
+    let explorer = entry.explorer && !isEmpty(entry.explorer) ? entry.explorer : undefined
     if (!explorer) {
       /*
        * The dimensions' names from MDSCHEMA_MEASUREGROUP_DIMENSIONS, which
@@ -360,7 +363,18 @@ export class MetadataStore {
       ])
       explorer = { dimensionNames: names, measureGroups, measures, sets }
       const loaded = explorer
-      await this.keep(e => (e.explorer = loaded))
+      // Nothing is kept for a cube that came back empty, so the next load asks again.
+      if (!isEmpty(loaded)) await this.keep(e => (e.explorer = loaded))
+    }
+    /*
+     * Analysis Services leaves the measures out of
+     * MDSCHEMA_MEASUREGROUP_DIMENSIONS - a measure group is not related to
+     * them, it holds them - so a cube whose measures came would show none.
+     * Applied to a kept entry as well: one written before this was known
+     * lacks them too.
+     */
+    if (explorer.measures.length && !explorer.dimensionNames.includes(MEASURES)) {
+      explorer = { ...explorer, dimensionNames: [...explorer.dimensionNames, MEASURES] }
     }
     await this.loadProperties()
     this.storage.measureGroups = explorer.measureGroups
@@ -394,6 +408,11 @@ export class MetadataStore {
 }
 
 /** A dimension known by name only, until its row comes. */
+/** Whether a cube's explorer holds neither a dimension nor a measure. */
+function isEmpty(explorer: { dimensionNames: string[]; measures: unknown[] }): boolean {
+  return !explorer.dimensionNames.length && !explorer.measures.length
+}
+
 function standIn(name: string): MDSchemaDimension {
   return {
     DIMENSION_UNIQUE_NAME: name,

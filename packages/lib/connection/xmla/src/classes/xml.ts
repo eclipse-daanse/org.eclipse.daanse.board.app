@@ -79,6 +79,17 @@ export function isLostSession(error: unknown): boolean {
   return /session/i.test(message) && /(does not exist|not found|expired|invalid|unknown)/i.test(message)
 }
 
+/**
+ * A fault saying the session fixed a property the request sets again.
+ * Analysis Services fixes LocaleIdentifier when a session opens, and refuses
+ * every later request in it that names one - the same value included, when
+ * the session was opened without it.
+ */
+export function isFixedBySession(error: unknown): boolean {
+  const message = error instanceof Error ? error.message : String(error)
+  return /not overwritable/i.test(message)
+}
+
 class XMLAApi {
   public url: string
   public catalog: string | undefined
@@ -187,10 +198,29 @@ class XMLAApi {
     try {
       return await send()
     } catch (error) {
+      if (session && isFixedBySession(error)) {
+        this.leaveSession(session)
+        return send()
+      }
       if (!session || !isLostSession(error)) throw error
       await this.renewSession(session)
       return send()
     }
+  }
+
+  /*
+   * The language of the answers is chosen per request, and Analysis Services
+   * takes it per request only outside a session: inside one it is fixed when
+   * the session opens, which here carries no properties. So a connection whose
+   * server refuses it goes on without a session, as it does with a server that
+   * opens none. Requests failing at the same time leave it once.
+   */
+  private leaveSession(fixed: string): void {
+    if (this.client.sessionId !== fixed) return
+    const closing = this.client
+    this.client = this.client.withSession(null)
+    this.clearCache()
+    closing.endSession().catch(() => {})
   }
 
   /**

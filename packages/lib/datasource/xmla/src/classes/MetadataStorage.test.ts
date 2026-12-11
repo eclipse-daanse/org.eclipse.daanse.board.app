@@ -13,7 +13,7 @@
 
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { MetadataStore } from './MetadataStorage'
-import { clearMemoryCache } from './metadataCache'
+import { cacheKey, clearMemoryCache, readCached, writeCached } from './metadataCache'
 
 type Restrictions = Record<string, string>
 
@@ -33,7 +33,7 @@ const levels: Record<string, object[]> = {
 const dimensions = ['[Airline]', '[Time]']
 
 /** An API that answers by restriction and writes down what it was asked. */
-function api(schemaVersion = '2026-10-13T22:05:09') {
+function api(schemaVersion = '2026-10-13T22:05:09', { measuresRelated = true } = {}) {
   const asked: { type: string; restrictions: Restrictions }[] = []
   return {
     asked,
@@ -44,7 +44,7 @@ function api(schemaVersion = '2026-10-13T22:05:09') {
         case 'MDSCHEMA_CUBES':
           return [{ CUBE_NAME: 'OnTime', LAST_SCHEMA_UPDATE: schemaVersion }]
         case 'MDSCHEMA_MEASUREGROUP_DIMENSIONS':
-          return [...dimensions, '[Measures]'].map(d => ({ DIMENSION_UNIQUE_NAME: d }))
+          return [...dimensions, ...(measuresRelated ? ['[Measures]'] : [])].map(d => ({ DIMENSION_UNIQUE_NAME: d }))
         case 'MDSCHEMA_DIMENSIONS':
           return (restrictions.DIMENSION_UNIQUE_NAME ? [restrictions.DIMENSION_UNIQUE_NAME] : [...dimensions, '[Measures]'])
             .map(name => ({
@@ -58,6 +58,8 @@ function api(schemaVersion = '2026-10-13T22:05:09') {
             : [{ HIERARCHY_UNIQUE_NAME: restrictions.DIMENSION_UNIQUE_NAME }]
         case 'MDSCHEMA_LEVELS':
           return levels[restrictions.HIERARCHY_UNIQUE_NAME] ?? []
+        case 'MDSCHEMA_MEASURES':
+          return [{ MEASURE_UNIQUE_NAME: '[Measures].[Flights]', MEASUREGROUP_NAME: 'Flights' }]
         default:
           return []
       }
@@ -119,6 +121,16 @@ describe('MetadataStore for the cube explorer', () => {
     expect(store.getDimensions().map(d => d.DIMENSION_UNIQUE_NAME)).toEqual(['[Airline]', '[Time]', '[Measures]'])
     expect(store.getDimensions().find(d => d.DIMENSION_UNIQUE_NAME === '[Measures]')?.DIMENSION_TYPE).toBe('2')
     await expect(store.getMetadataStorage()).resolves.toMatchObject({ measures: expect.any(Array) })
+  })
+
+  it('shows the measures where the server leaves them out of the measure groups\' dimensions, as Analysis Services does', async () => {
+    const source = api(undefined, { measuresRelated: false })
+    const store = storeOn(source)
+
+    await store.loadMetadata('OnTime', 'OnTime')
+
+    expect(store.getDimensions().map(d => d.DIMENSION_UNIQUE_NAME)).toEqual(['[Airline]', '[Time]', '[Measures]'])
+    expect(store.getDimensions().find(d => d.DIMENSION_UNIQUE_NAME === '[Measures]')?.DIMENSION_TYPE).toBe('2')
   })
 
   it('replaces the stand-ins with the dimensions\' own rows', async () => {
@@ -190,6 +202,36 @@ describe('MetadataStore kept between page loads', () => {
     expect(types(second)).toEqual(['MDSCHEMA_CUBES'])
     expect(two.getLevels()).toHaveLength(2)
     expect(two.getHierarchies()).toHaveLength(2)
+  })
+
+  it('shows the measures from an entry kept before they were added, as Analysis Services answers', async () => {
+    const first = storeOn(api(undefined, { measuresRelated: false }))
+    await first.loadMetadata('OnTime', 'OnTime')
+    const key = cacheKey('https://xmla.test', 'OnTime', 'OnTime', '2026-10-13T22:05:09')
+    const kept = (await readCached(key))!
+    kept.explorer!.dimensionNames = kept.explorer!.dimensionNames.filter(name => name !== '[Measures]')
+    await writeCached(key, kept)
+
+    const second = storeOn(api(undefined, { measuresRelated: false }))
+    await second.loadMetadata('OnTime', 'OnTime')
+
+    expect(second.getDimensions().map(d => d.DIMENSION_UNIQUE_NAME)).toContain('[Measures]')
+  })
+
+  it('asks again for a cube kept empty, rather than showing it empty', async () => {
+    const first = storeOn(api())
+    await first.loadMetadata('OnTime', 'OnTime')
+    const key = cacheKey('https://xmla.test', 'OnTime', 'OnTime', '2026-10-13T22:05:09')
+    const kept = (await readCached(key))!
+    kept.explorer = { dimensionNames: [], measureGroups: [], measures: [], sets: [] } as any
+    await writeCached(key, kept)
+
+    const second = api()
+    const store = storeOn(second)
+    await store.loadMetadata('OnTime', 'OnTime')
+
+    expect(types(second)).toContain('MDSCHEMA_MEASUREGROUP_DIMENSIONS')
+    expect(store.getDimensions().map(d => d.DIMENSION_UNIQUE_NAME)).toEqual(['[Airline]', '[Time]', '[Measures]'])
   })
 
   it('asks again once the schema has changed', async () => {

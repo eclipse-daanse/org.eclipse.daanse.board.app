@@ -15,7 +15,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import MetadataTree from './MetadataTree.vue'
-import { hierarchyChildren, loadLevelMembers } from './XMLAMetadataTree'
+import { getTreeViewNodes, hierarchyChildren, loadLevelMembers } from './XMLAMetadataTree'
 import { TreeItemTypesEnum } from './TreeViewItems'
 import english from '../i18n/en.json'
 import { readTreeItem, TREE_ITEM_TYPE } from '../QueryDesigner/treeItemTransfer'
@@ -305,5 +305,37 @@ describe('a level of the tree', () => {
     await Promise.all([loadLevelMembers(gender!, loader, 1), loadLevelMembers(gender!, loader, 1)])
 
     expect(loader).toHaveBeenCalledTimes(1)
+  })
+})
+
+/* A cube as Analysis Services describes it may have no [Measures] row. */
+const plainStorage = (dimensions: string[]) =>
+  ({
+    dimensions: dimensions.map(name => ({
+      DIMENSION_UNIQUE_NAME: name,
+      DIMENSION_CAPTION: name,
+      DIMENSION_TYPE: name === '[Measures]' ? '2' : '0',
+    })),
+    hierarchies: [],
+    levels: [],
+    measureGroups: [],
+    measures: [],
+    sets: [],
+    properties: [],
+  }) as any
+
+describe('the cube tree', () => {
+  it('is drawn for a cube without a measures dimension, holding only what is there', () => {
+    const tree = getTreeViewNodes(plainStorage(['[Product]', '[Date]']))
+
+    expect(tree.every(node => node !== undefined)).toBe(true)
+    const dimensions = tree.find(node => node.id === 'dimensions_folder')
+    expect(dimensions.children.map((d: any) => d.caption)).toEqual(['[Product]', '[Date]'])
+  })
+
+  it('puts the measures first when the cube has them', () => {
+    const tree = getTreeViewNodes(plainStorage(['[Product]', '[Measures]']))
+
+    expect(tree[0].isMeasureDimension).toBe(true)
   })
 })

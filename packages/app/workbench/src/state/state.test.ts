@@ -28,7 +28,7 @@ import {
   searchEntries,
   SHORT_SEARCH_LIMIT,
 } from './metadata'
-import { connectionConfig, loadConnections, storeConnections, PRESETS } from './connections'
+import { connectionConfig, loadConnections, readyConnections, storeConnections, PRESETS, type SavedConnection } from './connections'
 import { answerTable, AnswerSource, LABEL_COLUMN } from './answer'
 import { rowColumns } from './rowInfo'
 import { createWorkbench, linkedServerName, type RunResult } from './workbench'
@@ -100,6 +100,18 @@ describe('the connections', () => {
 
   it('becomes the configuration XmlaConnection reads', () => {
     expect(connectionConfig(PRESETS[0])).toMatchObject({ type: 'xmla', url: 'https://demo.emondrian.com/xmla', catalogName: 'FoodMart', cubeName: 'Sales' })
+  })
+
+  it('lists a preset behind Basic auth only once it is stored, and no preset carries a password', () => {
+    const open: SavedConnection = { uid: 'p.open', name: 'Open', url: 'https://open.example.test/xmla', catalog: 'C', cube: 'K', security: 'None', preset: true }
+    const guarded: SavedConnection = { uid: 'p.basic', name: 'Guarded', url: 'https://olap.example.test/msmdpump.dll', catalog: 'C', cube: 'K', security: 'Basic', user: 'reader', preset: true }
+
+    // Listed ready, it would open without the password and fail at once.
+    expect(readyConnections([], [open, guarded]).map(c => c.uid)).toEqual(['p.open'])
+    // Once typed in the dialog and stored, it is the user's own server.
+    const stored = { ...guarded, preset: false, password: 'typed' }
+    expect(readyConnections([stored], [open, guarded]).map(c => c.uid)).toEqual(['p.basic', 'p.open'])
+    expect(PRESETS.every(p => !p.password)).toBe(true)
   })
 })
 

@@ -39,8 +39,12 @@ export interface SavedConnection {
 }
 
 /*
- * Public endpoints answering XMLA in a browser. eMondrian's demo sends CORS
+ * Endpoints answering XMLA in a browser. eMondrian's demo sends CORS
  * headers; the msmdpump.dll servers are SSAS demos that do as well.
+ *
+ * A preset with Basic security names its server and user, never a password:
+ * it is offered in the connection dialog, where the password is typed, and
+ * is not listed as a ready connection - see readyConnections.
  */
 export const PRESETS: SavedConnection[] = [
   {
@@ -126,4 +130,14 @@ export function connectionConfig(connection: SavedConnection) {
 
 export function newConnectionId(): string {
   return `xmla.${randomUUID()}`
+}
+
+/**
+ * The servers the picker lists: the stored ones, then every preset that
+ * needs nothing typed and has not been stored under its own id. A preset
+ * behind Basic auth stays in the connection dialog, where its password is
+ * asked for - listed here it would open and fail at once.
+ */
+export function readyConnections(saved: SavedConnection[], presets: SavedConnection[] = PRESETS): SavedConnection[] {
+  return [...saved, ...presets.filter(p => p.security === 'None' && !saved.some(s => s.uid === p.uid))]
 }
