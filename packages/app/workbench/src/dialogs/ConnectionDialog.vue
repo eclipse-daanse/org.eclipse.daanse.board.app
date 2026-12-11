@@ -74,7 +74,9 @@ watch(preset, uid => {
   name.value = chosen.name
   config.url = chosen.url
   config.catalogName = chosen.catalog
-  config.security = 'None'
+  config.security = chosen.security
+  config.user = chosen.user ?? ''
+  config.password = ''
   cube.value = chosen.cube
 })
 

@@ -17,9 +17,10 @@ export function getTreeViewNodes(storage: MetadataStorage) {
   const dimensions = getDimensions(storage);
   const measuresGroup = dimensions.find(d => d.isMeasureDimension);
 
+  // A cube may have no measures dimension to show; the tree holds only what is there.
   const tree = [
     getSets(storage),
-    measuresGroup,
+    ...(measuresGroup ? [measuresGroup] : []),
     {
       caption: 'Dimensions',
       id: 'dimensions_folder',
