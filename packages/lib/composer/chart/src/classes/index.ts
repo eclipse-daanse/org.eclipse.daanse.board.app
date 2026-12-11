@@ -13,6 +13,7 @@
 
 import { BaseDatasource, IBaseConnectionConfiguration, type ConfigurationOf } from 'org.eclipse.daanse.board.app.lib.datasource.base'
 import { identifier, DatasourceRepository } from 'org.eclipse.daanse.board.app.lib.api.datasource';
+import { chartDataOf, seriesColor } from 'org.eclipse.daanse.board.app.lib.xmla.answer';
 
 export interface IChartComposerConfiguration extends ConfigurationOf<IBaseConnectionConfiguration> {
   connectedDatasources: string[];
@@ -25,14 +26,11 @@ export interface IChartComposerConfiguration extends ConfigurationOf<IBaseConnec
 }
 
 /*
- * One colour per series, so a legend can tell them apart. A colour set on
- * the chart widget or its series still wins over these.
+ * The colours and the mapping from a table to Chart.js data are the
+ * answer package's, shared with the XMLA store, the workbench and a page
+ * that embeds the chart; kept exported here for who imported them here.
  */
-const SERIES_COLORS = ['#4e79a7', '#f28e2b', '#e15759', '#76b7b2', '#59a14f', '#edc948', '#b07aa1', '#ff9da7', '#9c755f', '#bab0ac']
-
-export function seriesColor(index: number): string {
-  return SERIES_COLORS[index % SERIES_COLORS.length]!
-}
+export { seriesColor }
 
 export class ChartComposer extends BaseDatasource {
   /**
@@ -189,19 +187,7 @@ export class ChartComposer extends BaseDatasource {
   }
 
   private parseToChartData(data: any): any {
-    const chartData = {} as any;
-    chartData.labels = data.items.map((e: any) => e[this.labelColumn]);
-    chartData.datasets = this.usedSets.map((set, index) => {
-      return {
-        label: set,
-        // The value as a number - read, not changed: the items are the table's own.
-        data: data.items.map((e: any) => Number(e[set])),
-        backgroundColor: seriesColor(index),
-        borderColor: seriesColor(index),
-      }
-    });
-
-    return chartData;
+    return chartDataOf(data, this.labelColumn, this.usedSets);
   }
 
   /**
