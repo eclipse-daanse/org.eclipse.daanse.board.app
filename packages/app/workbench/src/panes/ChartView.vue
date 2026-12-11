@@ -66,6 +66,9 @@ const config = computed({
 const ready = ref(0)
 const failed = ref<string | null>(null)
 const showSettings = ref(false)
+/* The mounted chart widget: it draws itself as PNG (ChartWidgetInterface.exportAsImage). */
+const drawn = ref<{ exportAsImage?: (type?: string) => void } | null>(null)
+const savePng = () => drawn.value?.exportAsImage?.('image/png')
 
 function forget(id: string) {
   try {
@@ -123,14 +126,21 @@ onUnmounted(() => {
     <template v-else-if="ready && config">
       <div class="chart-view__bar">
         <span class="chart-view__hint">{{ t('Chart.hint') }}</span>
-        <DButton v-if="form" size="sm" intent="quiet" @click="showSettings = !showSettings">{{ showSettings ? t('Chart.hideSettings') : t('Chart.settings') }}</DButton>
+        <DButton v-if="form || chart.settingsComponent" size="sm" intent="quiet" @click="showSettings = !showSettings">{{ showSettings ? t('Chart.hideSettings') : t('Chart.settings') }}</DButton>
+        <DButton size="sm" intent="quiet" :title="t('Chart.pngHint')" @click="savePng">PNG</DButton>
       </div>
       <div class="chart-view__main">
         <div class="chart-view__chart">
-          <component :is="chart.component" :key="ready" :datasource-id="COMPOSER" id="workbench-chart" v-model:configv="config" />
+          <component :is="chart.component" ref="drawn" :key="ready" :datasource-id="COMPOSER" id="workbench-chart" v-model:configv="config" />
         </div>
-        <aside v-if="showSettings && form" class="chart-view__settings">
+        <!--
+          As on a board: the form the model describes - type, palette, series
+          colours, axes - and below it the hand-written part for what the
+          Ecore does not type, the reference lines.
+        -->
+        <aside v-if="showSettings && (form || chart.settingsComponent)" class="chart-view__settings">
           <SettingsForm
+            v-if="form"
             v-model="settings"
             :create="form.create"
             :ui-model-xmi="form.xmi"
@@ -139,6 +149,7 @@ onUnmounted(() => {
             :entry-forms="form.entryForms"
             :ecore="form.ecore"
           />
+          <component :is="chart.settingsComponent" v-if="chart.settingsComponent" v-model="settings" />
         </aside>
       </div>
     </template>
@@ -183,10 +194,18 @@ onUnmounted(() => {
 }
 
 .chart-view__chart {
+  position: relative;
   flex: 1;
   min-width: 0;
-  min-height: 320px;
+  min-height: 0;
+  overflow: hidden;
   padding: 8px;
+}
+
+/* The widget fills the pane rather than growing with its width. */
+.chart-view__chart > :deep(*) {
+  width: 100%;
+  height: 100%;
 }
 
 .chart-view__settings {

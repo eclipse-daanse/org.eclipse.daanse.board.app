@@ -32,6 +32,7 @@ export interface ChartSettings extends EObject {
   barOrientation?: VariableWrapper<string>;
   stacked?: VariableWrapper<boolean>;
   borderColor?: VariableWrapper<string>;
+  palette?: VariableWrapper<string>;
   borderWidth?: VariableWrapper<number>;
   borderDash?: VariableWrapper<unknown>;
   backgroundColor?: VariableWrapper<string>;

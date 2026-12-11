@@ -29,7 +29,7 @@ import { UimodelFactory } from '@emfts/uimodel-composer'
 import type { UIModel, WidgetComponent } from '@emfts/uimodel-composer'
 
 /** How a feature should be edited, from its name and type. */
-export type FieldKind = 'colour' | 'number' | 'text' | 'flag' | 'moment'
+export type FieldKind = 'colour' | 'palette' | 'number' | 'text' | 'flag' | 'moment'
 
 /*
  * The settings models express nearly everything as a string wrapper, so the
@@ -44,6 +44,8 @@ export type FieldKind = 'colour' | 'number' | 'text' | 'flag' | 'moment'
  * any other kind.
  */
 const COLOUR = /color|colour|background|^fill$|^stroke$/i
+/* Several colours in order, written as one text: a chart's series colours. */
+const PALETTE = /palette/i
 const NUMBER = /size|width|height|radius|blur|padding|transparence|transparency|opacity|zoom|count|index/i
 const FLAG = /^(is|has|show|enable|fullscreen|visible)/i
 /* A point in time, the same way a colour is known: by what it is called. */
@@ -61,6 +63,7 @@ export function kindOf(feature: EStructuralFeature): FieldKind {
    * picker gives you no way to say a number at all.
    */
   if (type === 'EInt' || type === 'EDouble' || NUMBER.test(name)) return 'number'
+  if (PALETTE.test(name)) return 'palette'
   if (COLOUR.test(name)) return 'colour'
   if (MOMENT.test(name)) return 'moment'
   return 'text'
@@ -109,6 +112,7 @@ function widgetFor(factory: typeof UimodelFactory.eINSTANCE, feature: EStructura
     // metamodel; the renderer picks the control from the feature name, the
     // same way this does
     case 'colour':
+    case 'palette':
     case 'moment':
     case 'text':
     default:

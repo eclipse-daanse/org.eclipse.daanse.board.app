@@ -50,6 +50,7 @@ import DIcon from './DIcon.vue'
 import DIconPicker from './DIconPicker.vue'
 import DInput from './DInput.vue'
 import DModal from './DModal.vue'
+import DPaletteInput from './DPaletteInput.vue'
 import DRadioGroup from './DRadioGroup.vue'
 import DSelect from './DSelect.vue'
 import DSlider from './DSlider.vue'
@@ -71,6 +72,7 @@ export {
   DIconPicker,
   DInput,
   DModal,
+  DPaletteInput,
   DRadioGroup,
   DSelect,
   DSlider,
@@ -94,6 +96,7 @@ export const CONTROLS = {
   DIconPicker,
   DInput,
   DModal,
+  DPaletteInput,
   DRadioGroup,
   DSelect,
   DSlider,
@@ -101,6 +104,9 @@ export const CONTROLS = {
   DTable,
   DTabs,
 }
+
+/* Colours to pick from: ready palettes and the person's own. */
+export { PALETTES, parsePalette, formatPalette, useOwnColors, reloadOwnColors, type Palette } from './colors'
 
 /* Its texts - collected by lib.i18next, see src/i18n. */
 export { ControlsTranslations } from './i18n'

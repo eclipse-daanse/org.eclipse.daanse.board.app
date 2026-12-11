@@ -275,6 +275,7 @@
     "settings": "Chart settings",
     "hideSettings": "Hide the settings",
     "noComposer": "The board's chart composer is not loaded.",
-    "value": "Value"
+    "value": "Value",
+    "pngHint": "Save the chart as a picture (PNG)"
   }
 }

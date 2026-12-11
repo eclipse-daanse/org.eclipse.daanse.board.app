@@ -18,19 +18,43 @@ Contributors:
  * Both are needed. The picker is how you find a colour, the text is how you
  * paste the one from the spec - and how you read back what is set without
  * opening anything.
+ *
+ * A third way is to pick it from a list: the person's own colours, which
+ * any colour field can add to, and the ready palettes (colors.ts). The list
+ * opens on demand, so a form full of colours stays a column of rows.
  */
-import { computed, useId } from 'vue'
+import { computed, ref, useId } from 'vue'
 import { useText } from './useText'
+// i18n-keys: controls:Palette.*
+import { PALETTES, useOwnColors } from './colors'
 
 const model = defineModel<string>()
 
-withDefaults(
-  defineProps<{ label?: string; hint?: string; disabled?: boolean; stacked?: boolean }>(),
-  { disabled: false, stacked: false },
+const props = withDefaults(
+  defineProps<{ label?: string; hint?: string; disabled?: boolean; stacked?: boolean; swatches?: boolean }>(),
+  { disabled: false, stacked: false, swatches: true },
 )
 
 const id = useId()
 const t = useText()
+const own = useOwnColors()
+const open = ref(false)
+
+const current = computed(() => (model.value ?? '').trim())
+const saveable = computed(() => current.value !== '' && !own.has(current.value))
+
+function pick(color: string) {
+  if (props.disabled) return
+  model.value = color
+}
+
+/* Delete or Backspace on one of the own colours takes it off the list. */
+function onOwnKey(event: KeyboardEvent, color: string) {
+  if (event.key === 'Delete' || event.key === 'Backspace') {
+    event.preventDefault()
+    own.remove(color)
+  }
+}
 
 /** The native picker only speaks #rrggbb; anything else keeps it from opening. */
 const pickable = computed(() => {
@@ -66,6 +90,59 @@ const pickable = computed(() => {
           :disabled="disabled"
           :aria-label="label ? t('Color.hexOf', '{label} as hex value', { label }) : t('Color.hex', 'Colour as hex value')"
         />
+        <button
+          v-if="swatches"
+          type="button"
+          class="toggle"
+          :aria-expanded="open"
+          :aria-controls="`${id}-swatches`"
+          :disabled="disabled"
+          :title="t('Color.swatches', 'Pick from a list')"
+          @click="open = !open"
+        >
+          <span class="toggle__dots" aria-hidden="true" />
+        </button>
+      </div>
+      <div v-if="swatches && open" :id="`${id}-swatches`" class="swatches">
+        <div class="swatches__row" role="group" :aria-label="t('Color.own', 'Your colours')">
+          <span class="swatches__name">{{ t('Color.own', 'Your colours') }}</span>
+          <button
+            v-for="color in own.colors.value"
+            :key="color"
+            type="button"
+            class="swatch"
+            :class="{ 'swatch--on': color.toLowerCase() === current.toLowerCase() }"
+            :style="{ background: color }"
+            :title="t('Color.ownHint', '{color} - Delete removes it from your colours', { color })"
+            :aria-label="color"
+            :disabled="disabled"
+            @click="pick(color)"
+            @keydown="onOwnKey($event, color)"
+          />
+          <button
+            type="button"
+            class="swatch swatch--add"
+            :disabled="disabled || !saveable"
+            :title="t('Color.save', 'Add this colour to your colours')"
+            :aria-label="t('Color.save', 'Add this colour to your colours')"
+            @click="own.add(current)"
+          >+</button>
+        </div>
+        <div v-for="palette in PALETTES" :key="palette.id" class="swatches__row" role="group" :aria-label="t(`Palette.${palette.id}`, palette.name)">
+          <span class="swatches__name">{{ t(`Palette.${palette.id}`, palette.name) }}</span>
+          <button
+            v-for="color in palette.colors"
+            :key="color"
+            type="button"
+            class="swatch"
+            :class="{ 'swatch--on': color.toLowerCase() === current.toLowerCase() }"
+            :style="{ background: color }"
+            :title="color"
+            :aria-label="color"
+            :disabled="disabled"
+            @click="pick(color)"
+          />
+        </div>
       </div>
       <p v-if="hint" class="field__hint">{{ hint }}</p>
     </div>
@@ -147,7 +224,96 @@ const pickable = computed(() => {
 }
 
 .picker:disabled,
-.hex:disabled {
+.hex:disabled,
+.toggle:disabled {
   opacity: 0.5;
+}
+
+.toggle {
+  width: 26px;
+  height: 26px;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background-color: var(--color-bg);
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-xs);
+  cursor: pointer;
+}
+
+.toggle[aria-expanded='true'] {
+  border-color: var(--color-accent);
+}
+
+/* Four dots in a square: a swatch card, drawn without an icon font. */
+.toggle__dots {
+  width: 12px;
+  height: 12px;
+  background:
+    radial-gradient(circle, #e15759 2.5px, transparent 3px) 0 0 / 6px 6px no-repeat,
+    radial-gradient(circle, #4e79a7 2.5px, transparent 3px) 6px 0 / 6px 6px no-repeat,
+    radial-gradient(circle, #59a14f 2.5px, transparent 3px) 0 6px / 6px 6px no-repeat,
+    radial-gradient(circle, #edc948 2.5px, transparent 3px) 6px 6px / 6px 6px no-repeat;
+}
+
+.toggle:focus-visible,
+.swatch:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+}
+
+.swatches {
+  margin-top: 6px;
+  padding: 6px;
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-xs);
+  background-color: var(--color-bg);
+}
+
+.swatches__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 3px;
+  margin-bottom: 4px;
+}
+
+.swatches__row:last-child {
+  margin-bottom: 0;
+}
+
+.swatches__name {
+  width: 100%;
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  color: var(--color-dim);
+}
+
+.swatch {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 1px solid var(--color-divider);
+  border-radius: var(--radius-xs);
+  cursor: pointer;
+}
+
+.swatch--on {
+  outline: 2px solid var(--color-fg);
+  outline-offset: 1px;
+}
+
+.swatch--add {
+  background-color: var(--color-bg);
+  color: var(--color-dim);
+  font-size: var(--text-sm);
+  line-height: 1;
+}
+
+.swatch:disabled {
+  cursor: default;
+  opacity: 0.4;
 }
 </style>

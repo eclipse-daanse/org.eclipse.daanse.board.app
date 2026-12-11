@@ -42,6 +42,7 @@ import {
   DCheckbox,
   DColorInput,
   DInput,
+  DPaletteInput,
   DSelect,
 } from 'org.eclipse.daanse.board.app.ui.vue.controls'
 import { describeClass, useEObject, useTranslation } from 'org.eclipse.daanse.board.app.ui.vue.composables'
@@ -485,7 +486,7 @@ const numberBounds = computed(() => ({
 }))
 
 const kind = computed<
-  'flag' | 'number' | 'colour' | 'choice' | 'lines' | 'set' | 'text' | 'moment'
+  'flag' | 'number' | 'colour' | 'palette' | 'choice' | 'lines' | 'set' | 'text' | 'moment'
 >(() => {
   /* Several values are a set of choices however the form names the field */
   if (isMany.value) return 'set'
@@ -508,7 +509,7 @@ const kind = computed<
        * left to go on, the same way kindOf reads it.
        */
       const byName = props.feature ? kindOf(props.feature) : 'text'
-      return byName === 'colour' || byName === 'moment' ? byName : 'text'
+      return byName === 'colour' || byName === 'palette' || byName === 'moment' ? byName : 'text'
     }
     default:
       return props.feature ? kindOf(props.feature) : 'text'
@@ -622,6 +623,14 @@ const noVariables = computed(() => bindingMode.value && variableNames.value.leng
         :label="label"
         :disabled="!editable"
         :hint="fieldHint ?? placeholder"
+      />
+
+      <DPaletteInput
+        v-else-if="kind === 'palette'"
+        v-model="value"
+        :label="label"
+        :disabled="!editable"
+        :hint="boundHint ?? custom?.resolvedStyle?.placeholder"
       />
 
       <DInput

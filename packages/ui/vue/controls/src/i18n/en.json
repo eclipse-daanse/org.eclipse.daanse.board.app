@@ -18,7 +18,11 @@
   "Color": {
     "label": "Colour",
     "hexOf": "{{label}} as hex value",
-    "hex": "Colour as hex value"
+    "hex": "Colour as hex value",
+    "swatches": "Pick from a list",
+    "own": "Your colours",
+    "ownHint": "{{color}} - Delete removes it from your colours",
+    "save": "Add this colour to your colours"
   },
   "Modal": {
     "close": "Close"
@@ -34,5 +38,19 @@
   },
   "Table": {
     "empty": "No rows"
+  },
+  "Palette": {
+    "tableau10": "Tableau 10",
+    "okabeIto": "Colour-blind safe",
+    "pastel": "Pastel",
+    "blues": "Blues",
+    "greys": "Greys",
+    "colorAt": "Colour {{n}}",
+    "earlier": "Move earlier",
+    "remove": "Remove",
+    "add": "Add a colour",
+    "placeholder": "#4e79a7, #f28e2b, …",
+    "startFrom": "Start from…",
+    "none": "None - the data source decides"
   }
 }
