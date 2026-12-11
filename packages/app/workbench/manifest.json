@@ -22,7 +22,8 @@
     "ui.vue.common.xmla",
     "ui.vue.composables",
     "ui.vue.controls",
-    "ui.vue.uimodel"
+    "ui.vue.uimodel",
+    "lib.xmla.answer"
   ],
   "provides": [
     {
@@ -132,6 +133,10 @@
     },
     {
       "id": "org.eclipse.daanse.board.app.ui.vue.uimodel",
+      "versionRange": ">=0.0.1-0"
+    },
+    {
+      "id": "org.eclipse.daanse.board.app.lib.xmla.answer",
       "versionRange": ">=0.0.1-0"
     }
   ],

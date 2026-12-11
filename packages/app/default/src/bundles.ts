@@ -135,6 +135,7 @@ import b118 from 'org.eclipse.daanse.board.app.ui.vue.variable.constant/manifest
 import b119 from 'org.eclipse.daanse.board.app.ui.vue.variable.timepicker/manifest.json'
 import b120 from 'org.eclipse.daanse.board.app.lib.annotations/manifest.json'
 import b121 from 'org.eclipse.daanse.board.app.lib.utils.helpers/manifest.json'
+import xmlaAnswer from 'org.eclipse.daanse.board.app.lib.xmla.answer/manifest.json'
 import b122 from 'org.eclipse.daanse.board.app.ui.vue.composables/manifest.json'
 import b123 from 'org.eclipse.daanse.board.app.ui.vue.variable.components/manifest.json'
 import b124 from 'org.eclipse.daanse.board.app.ui.vue.controls/manifest.json'
@@ -299,6 +300,7 @@ export const bundles: ModuleManifest[] = [
   b119 as ModuleManifest,
   b120 as ModuleManifest,
   b121 as ModuleManifest,
+  xmlaAnswer as ModuleManifest,
   b122 as ModuleManifest,
   b123 as ModuleManifest,
   b124 as ModuleManifest,
