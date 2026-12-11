@@ -310,6 +310,53 @@ describe('XMLAApi when the server forgets its session', () => {
   })
 })
 
+/*
+ * A server that fixes LocaleIdentifier when a session opens, as Analysis
+ * Services does: a request in a session that names one gets its fault.
+ */
+class LocaleFixingTransport extends FakeTransport {
+  async send(request: XmlaHttpRequest) {
+    if (request.body.includes('SessionId=') && request.body.includes('LocaleIdentifier')) {
+      this.requests.push(request)
+      const fault = envelope(
+        '<SOAP-ENV:Fault><faultcode>XMLAnalysisError.0xc10e0004</faultcode>' +
+          "<faultstring>XML for Analysis parser: The 'LocaleIdentifier' property is not overwritable and cannot be assigned a new value.</faultstring></SOAP-ENV:Fault>",
+      )
+      return { status: 500, body: fault, headers: {} }
+    }
+    return super.send(request)
+  }
+}
+
+describe('XMLAApi when the session fixes the language', () => {
+  it('goes on without the session and sends the request again', async () => {
+    const transport = new LocaleFixingTransport()
+    const { api: xmla } = api(transport)
+    await xmla.startSession()
+
+    const answer = await xmla.getMDX('SELECT FROM [Sales]', undefined, undefined, { properties: { LocaleIdentifier: 1049 } })
+
+    expect(answer).toBeTruthy()
+    expect(xmla.sessionId).toBe('')
+    const execute = transport.requests.filter(r => r.body.includes('SELECT FROM [Sales]')).at(-1)!
+    expect(execute.body).not.toMatch(/SessionId=/)
+    expect(execute.body).toMatch(/<LocaleIdentifier>1049<\/LocaleIdentifier>/)
+  })
+
+  it('leaves the session once for requests failing together', async () => {
+    const transport = new LocaleFixingTransport()
+    const { api: xmla } = api(transport)
+    await xmla.startSession()
+
+    await Promise.all([
+      xmla.discover('MDSCHEMA_CUBES', {}, { LocaleIdentifier: '1031' }),
+      xmla.discover('MDSCHEMA_DIMENSIONS', {}, { LocaleIdentifier: '1031' }),
+    ])
+
+    expect(transport.requests.filter(r => r.body.includes('EndSession'))).toHaveLength(1)
+  })
+})
+
 describe('XMLAApi giving up on a request', () => {
   it('rejects a caller that aborts, with the reason it aborted with', async () => {
     const { api: xmla, transport } = api()

@@ -43,7 +43,7 @@ import {
   type Cellset,
 } from 'org.eclipse.daanse.board.app.lib.datasource.xmla'
 import {
-  PRESETS,
+  readyConnections,
   connectionConfig,
   loadConnections,
   newConnectionId,
@@ -118,7 +118,7 @@ export function createWorkbench(services: ServiceRegistry, log: ModuleLogger) {
   /* ---- connections ------------------------------------------------- */
 
   const saved = ref<SavedConnection[]>(loadConnections())
-  const connections = computed(() => [...saved.value, ...PRESETS.filter(p => !saved.value.some(s => s.uid === p.uid))])
+  const connections = computed(() => readyConnections(saved.value))
   const activeId = ref<string | null>(readStored<string | null>('active', null))
   const active = computed(() => connections.value.find(c => c.uid === activeId.value) ?? null)
 
@@ -192,6 +192,16 @@ export function createWorkbench(services: ServiceRegistry, log: ModuleLogger) {
     connectionError.value = null
     catalogs.value = []
     cubes.value = []
+    /*
+     * The catalog and cube of the server left behind are not this one's.
+     * Kept, every discover goes out with Catalog naming them - the catalog
+     * list included - and the new server refuses it: Analysis Services as
+     * a database the user may not open, eMondrian as an unknown catalog.
+     */
+    catalog.value = ''
+    cube.value = ''
+    generation.value++
+    void loadMetadata()
     try {
       /*
        * XmlaConnection will not be built without a catalog. Registered
