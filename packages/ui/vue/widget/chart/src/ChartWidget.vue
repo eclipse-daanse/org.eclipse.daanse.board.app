@@ -31,6 +31,7 @@ import { EventActionsRegistry, EVENT_ACTIONS_REGISTRY } from 'org.eclipse.daanse
 import { ChartWidgetInterface } from './api/ChartWidgetInterface';
 import { isOn, numberOf, useThemeTokens } from './chartTheme';
 import { DTimeline } from 'org.eclipse.daanse.board.app.ui.vue.controls';
+import { paletteColour } from './palette';
 
 const { wrapParameters } = useVariableRepository()
 
@@ -365,14 +366,25 @@ const chartData = computed(() => {
        * generates - so with the dataset in front, a colour set in the form
        * never took effect. Setting something and seeing nothing happen is
        * worse than losing a proposal nobody asked for.
+       *
+       * The palette sits between the two: it is the chart's own setting,
+       * but one colour per series, so it says more than one colour for all.
        */
+      const fromPalette = paletteColour(
+        settings.value?.palette?.value,
+        chartType,
+        index,
+        Array.isArray(dataset.data) ? dataset.data.length : 0,
+      )
       const borderColor = firstSet(
         seriesSettings?.borderColor?.value,
+        fromPalette,
         settings.value?.borderColor?.value,
         dataset.borderColor,
       )
       const backgroundColor = firstSet(
         seriesSettings?.backgroundColor?.value,
+        fromPalette,
         settings.value?.backgroundColor?.value,
         dataset.backgroundColor,
       )
@@ -424,6 +436,7 @@ const chartData = computed(() => {
           seriesSettings?.pointColor?.value,
           seriesSettings?.borderColor?.value,
           settings.value?.pointColor?.value,
+          fromPalette,
           settings.value?.borderColor?.value,
           dataset.pointBackgroundColor,
           borderColor,
