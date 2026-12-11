@@ -131,8 +131,20 @@ export function useTranslation(namespace?: string): Translation {
    * app, and that is a cycle.)
    */
   const host = getCurrentInstance()
+  /*
+   * The parent's provides, as inject reads them, not the app's: Vue
+   * chains them by prototype from the component up to the app, so the
+   * nearest translator wins and
+   * one put on the app late is still seen - the chain ends in the very
+   * object the app provides into. A widget embedded in a page of its own
+   * brings its translator along on its own subtree (ui.vue.embed); read
+   * from the app, it found none and showed keys.
+   */
   const read = (): Translator | undefined => {
-    const provides = host?.appContext?.provides as Record<string, Translator> | undefined
+    const parent = (host as unknown as { parent?: { provides?: object } | null } | null)?.parent
+    const provides = (parent?.provides ?? host?.appContext?.provides) as
+      | Record<string, Translator>
+      | undefined
     return provides?.[PROVIDED] ?? provides?.[SERVICE]
   }
 
