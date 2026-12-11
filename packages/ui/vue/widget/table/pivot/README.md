@@ -25,7 +25,7 @@ mode leaves out the chapter level.
   so there are parents to step through. No drilldown on these axes.
 - Hand-written MDX with `ON 2` / `ON 3` works the same way.
 - `XmlaStore.getData('PivotTable')` answers as before, plus `cellset` (every axis
-  and cell, see `lib/datasource/xmla/src/utils/Cellset.ts`), `sliceParams` and
+  and cell, see `lib/xmla/answer/src/Cellset.ts`), `sliceParams` and
   `axisMetadata` (the level and dimension rows that tell time from not-time).
 
 ### Modes
