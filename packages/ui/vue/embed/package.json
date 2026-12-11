@@ -25,7 +25,6 @@
     "url": "https://github.com/eclipse-daanse/org.eclipse.daanse.board.app/issues"
   },
   "dependencies": {
-    "@emfts/core": "^0.3.0-next.6",
     "i18next": "^25.0.1",
     "reflect-metadata": "^0.2.2",
     "tiny-emitter": "^2.1.0",
@@ -33,7 +32,6 @@
     "org.eclipse.daanse.board.app.lib.api.events": "^0.0.1-next.1",
     "org.eclipse.daanse.board.app.lib.api.pagecontext": "^0.0.1-next.1",
     "org.eclipse.daanse.board.app.lib.api.variable": "^0.0.1-next.1",
-    "org.eclipse.daanse.board.app.lib.core": "^0.0.1-next.1",
     "org.eclipse.daanse.board.app.ui.vue.common.xmla": "^0.0.1-next.1",
     "org.eclipse.daanse.board.app.ui.vue.composables": "^0.0.1-next.1",
     "org.eclipse.daanse.board.app.ui.vue.controls": "^0.0.1-next.1",
@@ -43,7 +41,9 @@
   },
   "peerDependencies": {
     "vue": "^3.5.13",
-    "vue-router": "^5.0.1"
+    "vue-router": "^4.5.0 || ^5.0.1",
+    "@emfts/core": "^0.3.0-next.6",
+    "org.eclipse.daanse.board.app.lib.core": "^0.0.1-next.1"
   },
   "devDependencies": {
     "@vitejs/plugin-vue": "^5.2.3",
@@ -53,9 +53,20 @@
     "vite-plugin-libcss": "^1.1.1",
     "vue": "^3.5.13",
     "vue-router": "^5.0.1",
-    "vue-tsc": "^3.2.2"
+    "vue-tsc": "^3.2.2",
+    "@emfts/core": "^0.3.0-next.6",
+    "org.eclipse.daanse.board.app.lib.core": "^0.0.1-next.1"
   },
   "publishConfig": {
     "access": "public"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/org.eclipse.daanse.board.app.ui.vue.embed.js",
+      "require": "./dist/org.eclipse.daanse.board.app.ui.vue.embed.umd.cjs"
+    },
+    "./package.json": "./package.json",
+    "./*": "./*"
   }
 }

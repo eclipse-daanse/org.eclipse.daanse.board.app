@@ -5,7 +5,7 @@
   "author": "undefined",
   "homepage": "",
   "license": "EPL-2.0",
-  "main": "./dist/lib.annotations.js",
+  "main": "./dist/lib.annotations.umd.cjs",
   "types": "./dist/index.d.ts",
   "type": "module",
   "repository": {
@@ -30,5 +30,21 @@
   },
   "publishConfig": {
     "access": "public"
-  }
+  },
+  "module": "./dist/lib.annotations.js",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/lib.annotations.js",
+      "require": "./dist/lib.annotations.umd.cjs"
+    },
+    "./package.json": "./package.json",
+    "./manifest.json": "./manifest.json",
+    "./*": "./*"
+  },
+  "files": [
+    "dist",
+    "src",
+    "manifest.json"
+  ]
 }
