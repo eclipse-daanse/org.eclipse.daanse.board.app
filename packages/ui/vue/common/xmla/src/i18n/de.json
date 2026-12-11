@@ -99,5 +99,24 @@
     "nested_one": "{{count}} Eintrag",
     "nested_other": "{{count}} Einträge",
     "empty": "Keine Zeilen."
+  },
+  "Cube": {
+    "nothing": "Es gibt keine Antwort zum Zeichnen.",
+    "edge": {
+      "x": "Quer",
+      "y": "Abwärts",
+      "z": "In die Tiefe"
+    },
+    "none": "—",
+    "rotate": "Drehen",
+    "rotateHint": "Den Würfel um eine Vierteldrehung drehen: quer geht nach unten, abwärts in die Tiefe, die Tiefe nach vorn quer",
+    "previousLayer": "Die vorige Schicht",
+    "nextLayer": "Die nächste Schicht",
+    "frontHint": "Die vordere Schicht. Die Beschriftung einer Schicht auf der Oberseite holt sie nach vorn.",
+    "clear": "Auswahl aufheben",
+    "label": "Ein Würfel: {{x}} quer, {{y}} abwärts, {{z}} in die Tiefe",
+    "measures": "Kennzahlen",
+    "measureHint": "Diese Kennzahl in den Zellen zeigen oder ausblenden",
+    "clipped": "Nicht alle Elemente passen: {{columns}} Spalten, {{rows}} Zeilen und {{layers}} Schichten fehlen."
   }
 }

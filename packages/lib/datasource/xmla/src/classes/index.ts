@@ -294,7 +294,7 @@ export class XmlaStore extends BaseDatasource {
     let response = null
 
     // Before the query, not after: an unknown type is not worth a round trip.
-    if (type !== 'PivotTable' && type !== 'DataTable') {
+    if (type !== 'PivotTable' && type !== 'DataTable' && type !== 'Cellset') {
       throw new Error('Invalid data type')
     }
 
@@ -360,6 +360,13 @@ export class XmlaStore extends BaseDatasource {
       }
     } else if (type === 'DataTable') {
       response = this.parseToDataTable(mdxResponse)
+    } else if (type === 'Cellset') {
+      /*
+       * Every axis as it came, whatever their number: for a widget that
+       * lays the answer out itself, such as the cube. Wrapped, so that an
+       * answer without cells is still an object and not the absence of one.
+       */
+      response = { cellset: parseCellset(mdxResponse) }
     } else {
       throw new Error('Invalid data type')
     }

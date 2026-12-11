@@ -75,7 +75,7 @@ export interface RunResult {
   error?: string
 }
 
-export type ResultViewKind = 'pivot' | 'grid' | 'chart' | 'list' | 'raw'
+export type ResultViewKind = 'pivot' | 'grid' | 'chart' | 'cube' | 'list' | 'raw'
 
 export interface QueryTab {
   id: string
