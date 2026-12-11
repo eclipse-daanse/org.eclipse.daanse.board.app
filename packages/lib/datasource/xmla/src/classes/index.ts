@@ -13,9 +13,15 @@
 
 import { randomUUID } from 'org.eclipse.daanse.board.app.lib.core'
 import { getMdxRequest, queryAxes, type NavigationItem } from '../utils/MdxRequestConstructor'
-import { parseMdxRequest, parseRequestToTable } from '../utils/MdxRequestHelper'
-import { parseCellset, slicesOf, type Cellset } from '../utils/Cellset'
-import { pivotSlice, type PivotSliceParams } from '../utils/PivotSlice'
+import {
+  parseCellset,
+  parseMdxRequest,
+  parseRequestToTable,
+  pivotSlice,
+  slicesOf,
+  type Cellset,
+  type PivotSliceParams,
+} from 'org.eclipse.daanse.board.app.lib.xmla.answer'
 import { DrilldownHandler, DrilldownPayload } from './DrilldownHandler'
 import { MetadataStore } from './MetadataStorage'
 import { BaseDatasource, IBaseConnectionConfiguration, type ConfigurationOf } from 'org.eclipse.daanse.board.app.lib.datasource.base'

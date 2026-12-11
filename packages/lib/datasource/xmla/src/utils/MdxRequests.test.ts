@@ -14,7 +14,7 @@
 import { describe, expect, it } from 'vitest'
 import { getMdxRequest } from './MdxRequestConstructor'
 import { getRowsDrilldownRequestString } from './Drilldown'
-import { parseMdxRequest, parseRequestToTable } from './MdxRequestHelper'
+import { parseMdxRequest, parseRequestToTable } from 'org.eclipse.daanse.board.app.lib.xmla.answer'
 
 const levels = [
   { HIERARCHY_UNIQUE_NAME: '[Gender]', LEVEL_UNIQUE_NAME: '[Gender].[(All)]', LEVEL_NUMBER: '0' },
