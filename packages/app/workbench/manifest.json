@@ -123,6 +123,10 @@
       "versionRange": ">=0.0.1-0"
     },
     {
+      "id": "org.eclipse.daanse.board.app.ui.vue.uimodel",
+      "versionRange": ">=0.0.1-0"
+    },
+    {
       "id": "org.eclipse.daanse.board.app.ui.vue.composables",
       "versionRange": ">=0.0.1-0"
     },

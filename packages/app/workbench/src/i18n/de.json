@@ -275,6 +275,7 @@
     "settings": "Diagramm-Einstellungen",
     "hideSettings": "Einstellungen ausblenden",
     "noComposer": "Der Diagramm-Composer des Boards ist nicht geladen.",
-    "value": "Wert"
+    "value": "Wert",
+    "pngHint": "Das Diagramm als Bild speichern (PNG)"
   }
 }

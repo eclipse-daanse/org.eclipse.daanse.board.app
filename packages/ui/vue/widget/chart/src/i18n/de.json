@@ -83,7 +83,9 @@
     "backgroundColorHint": "Balken, Torte, gefüllte Fläche",
     "lineTension": "Linienkrümmung (0 = gerade, 0,35 = weich)",
     "xTicksHorizontal": "Beschriftung der x-Achse waagerecht",
-    "xTicksLimit": "Höchstens so viele Beschriftungen der x-Achse (0 = so viele wie passen)"
+    "xTicksLimit": "Höchstens so viele Beschriftungen der x-Achse (0 = so viele wie passen)",
+    "colourGroup": "Farben",
+    "palette": "Farben der Reihen"
   },
   "Options": {
     "borderDash": {

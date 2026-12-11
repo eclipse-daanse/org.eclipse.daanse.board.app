@@ -80,6 +80,7 @@ export class ChartsettingsPackage extends BasicEPackage {
     CHART_SETTINGS__BAR_ORIENTATION: null as unknown as EAttribute | EReference,
     CHART_SETTINGS__STACKED: null as unknown as EAttribute | EReference,
     CHART_SETTINGS__BORDER_COLOR: null as unknown as EAttribute | EReference,
+    CHART_SETTINGS__PALETTE: null as unknown as EAttribute | EReference,
     CHART_SETTINGS__BORDER_WIDTH: null as unknown as EAttribute | EReference,
     CHART_SETTINGS__BORDER_DASH: null as unknown as EAttribute | EReference,
     CHART_SETTINGS__BACKGROUND_COLOR: null as unknown as EAttribute | EReference,
@@ -321,6 +322,15 @@ export class ChartsettingsPackage extends BasicEPackage {
     chartSettings_borderColor.setUpperBound(1);
     chartSettingsClass.getEStructuralFeatures().push(chartSettings_borderColor);
     ChartsettingsPackage.Literals.CHART_SETTINGS__BORDER_COLOR = chartSettings_borderColor;
+
+    // Create palette feature
+    const chartSettings_palette = new BasicEReference();
+    chartSettings_palette.setContainment(false);
+    chartSettings_palette.setName('palette');
+    chartSettings_palette.setLowerBound(0);
+    chartSettings_palette.setUpperBound(1);
+    chartSettingsClass.getEStructuralFeatures().push(chartSettings_palette);
+    ChartsettingsPackage.Literals.CHART_SETTINGS__PALETTE = chartSettings_palette;
 
     // Create borderWidth feature
     const chartSettings_borderWidth = new BasicEReference();
@@ -564,6 +574,7 @@ export class ChartsettingsPackage extends BasicEPackage {
     (ChartsettingsPackage.Literals.CHART_SETTINGS__BAR_ORIENTATION as BasicEReference).setEType(requireEPackage('http://org.eclipse.daanse.board.app.lib.variables').getEClassifier('VariableWrapper')!);
     (ChartsettingsPackage.Literals.CHART_SETTINGS__STACKED as BasicEReference).setEType(requireEPackage('http://org.eclipse.daanse.board.app.lib.variables').getEClassifier('VariableWrapper')!);
     (ChartsettingsPackage.Literals.CHART_SETTINGS__BORDER_COLOR as BasicEReference).setEType(requireEPackage('http://org.eclipse.daanse.board.app.lib.variables').getEClassifier('VariableWrapper')!);
+    (ChartsettingsPackage.Literals.CHART_SETTINGS__PALETTE as BasicEReference).setEType(requireEPackage('http://org.eclipse.daanse.board.app.lib.variables').getEClassifier('VariableWrapper')!);
     (ChartsettingsPackage.Literals.CHART_SETTINGS__BORDER_WIDTH as BasicEReference).setEType(requireEPackage('http://org.eclipse.daanse.board.app.lib.variables').getEClassifier('VariableWrapper')!);
     (ChartsettingsPackage.Literals.CHART_SETTINGS__BORDER_DASH as BasicEReference).setEType(requireEPackage('http://org.eclipse.daanse.board.app.lib.variables').getEClassifier('VariableWrapper')!);
     (ChartsettingsPackage.Literals.CHART_SETTINGS__BACKGROUND_COLOR as BasicEReference).setEType(requireEPackage('http://org.eclipse.daanse.board.app.lib.variables').getEClassifier('VariableWrapper')!);

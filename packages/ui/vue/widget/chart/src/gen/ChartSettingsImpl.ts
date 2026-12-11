@@ -37,30 +37,31 @@ export class ChartSettingsImpl extends BasicEObject implements ChartSettings {
   static readonly BAR_ORIENTATION: number = 2;
   static readonly STACKED: number = 3;
   static readonly BORDER_COLOR: number = 4;
-  static readonly BORDER_WIDTH: number = 5;
-  static readonly BORDER_DASH: number = 6;
-  static readonly BACKGROUND_COLOR: number = 7;
-  static readonly FILL: number = 8;
-  static readonly SHOW_POINTS: number = 9;
-  static readonly POINT_COLOR: number = 10;
-  static readonly POINT_SIZE: number = 11;
-  static readonly SHOW_HORIZONTAL_GRID: number = 12;
-  static readonly HORIZONTAL_GRID_COLOR: number = 13;
-  static readonly HORIZONTAL_GRID_WIDTH: number = 14;
-  static readonly SHOW_VERTICAL_GRID: number = 15;
-  static readonly VERTICAL_GRID_COLOR: number = 16;
-  static readonly VERTICAL_GRID_WIDTH: number = 17;
-  static readonly X_AXIS_TITLE: number = 18;
-  static readonly Y_AXIS_TITLE: number = 19;
-  static readonly ANNOTATIONS_EDIT_MODE: number = 20;
-  static readonly HORIZONTAL_LINES: number = 21;
-  static readonly VERTICAL_LINES: number = 22;
-  static readonly HORIZONTAL_BOXES: number = 23;
-  static readonly VERTICAL_BOXES: number = 24;
-  static readonly LINE_TENSION: number = 25;
-  static readonly X_TICKS_HORIZONTAL: number = 26;
-  static readonly X_TICKS_LIMIT: number = 27;
-  static readonly DATE_DISPLAY_FORMAT: number = 28;
+  static readonly PALETTE: number = 5;
+  static readonly BORDER_WIDTH: number = 6;
+  static readonly BORDER_DASH: number = 7;
+  static readonly BACKGROUND_COLOR: number = 8;
+  static readonly FILL: number = 9;
+  static readonly SHOW_POINTS: number = 10;
+  static readonly POINT_COLOR: number = 11;
+  static readonly POINT_SIZE: number = 12;
+  static readonly SHOW_HORIZONTAL_GRID: number = 13;
+  static readonly HORIZONTAL_GRID_COLOR: number = 14;
+  static readonly HORIZONTAL_GRID_WIDTH: number = 15;
+  static readonly SHOW_VERTICAL_GRID: number = 16;
+  static readonly VERTICAL_GRID_COLOR: number = 17;
+  static readonly VERTICAL_GRID_WIDTH: number = 18;
+  static readonly X_AXIS_TITLE: number = 19;
+  static readonly Y_AXIS_TITLE: number = 20;
+  static readonly ANNOTATIONS_EDIT_MODE: number = 21;
+  static readonly HORIZONTAL_LINES: number = 22;
+  static readonly VERTICAL_LINES: number = 23;
+  static readonly HORIZONTAL_BOXES: number = 24;
+  static readonly VERTICAL_BOXES: number = 25;
+  static readonly LINE_TENSION: number = 26;
+  static readonly X_TICKS_HORIZONTAL: number = 27;
+  static readonly X_TICKS_LIMIT: number = 28;
+  static readonly DATE_DISPLAY_FORMAT: number = 29;
 
   // Private fields
   private _seriesSettings!: EList<SeriesSettings>;
@@ -68,6 +69,7 @@ export class ChartSettingsImpl extends BasicEObject implements ChartSettings {
   private _barOrientation: VariableWrapper<string> = new VariableWrapper<string>();
   private _stacked: VariableWrapper<boolean> = new VariableWrapper<boolean>();
   private _borderColor: VariableWrapper<string> = new VariableWrapper<string>();
+  private _palette: VariableWrapper<string> = new VariableWrapper<string>();
   private _borderWidth: VariableWrapper<number> = new VariableWrapper<number>();
   private _borderDash: VariableWrapper<unknown> = new VariableWrapper<unknown>();
   private _backgroundColor: VariableWrapper<string> = new VariableWrapper<string>();
@@ -199,6 +201,30 @@ export class ChartSettingsImpl extends BasicEObject implements ChartSettings {
         isTouch: () => false,
         isReset: () => false,
         getFeatureID: () => ChartSettingsImpl.BORDER_COLOR,
+        merge: () => false
+      });
+    }
+  }
+
+  get palette(): VariableWrapper<string> {
+    return this._palette!;
+  }
+
+  set palette(value: VariableWrapper<string>) {
+    const oldValue = this._palette;
+    this._palette = value;
+    if (this.eDeliver()) {
+      this.eNotify({
+        getNotifier: () => this,
+        getEventType: () => 1, // SET
+        getFeature: () => this.eClass().getEStructuralFeature(ChartSettingsImpl.PALETTE),
+        getOldValue: () => oldValue,
+        getNewValue: () => value,
+        getPosition: () => -1,
+        wasSet: () => true,
+        isTouch: () => false,
+        isReset: () => false,
+        getFeatureID: () => ChartSettingsImpl.PALETTE,
         merge: () => false
       });
     }
@@ -730,6 +756,8 @@ export class ChartSettingsImpl extends BasicEObject implements ChartSettings {
         return this.stacked;
       case ChartSettingsImpl.BORDER_COLOR:
         return this.borderColor;
+      case ChartSettingsImpl.PALETTE:
+        return this.palette;
       case ChartSettingsImpl.BORDER_WIDTH:
         return this.borderWidth;
       case ChartSettingsImpl.BORDER_DASH:
@@ -808,6 +836,10 @@ export class ChartSettingsImpl extends BasicEObject implements ChartSettings {
         break;
       case ChartSettingsImpl.BORDER_COLOR:
         this.borderColor = newValue as VariableWrapper<string>;
+        super.eSet(feature, newValue);
+        break;
+      case ChartSettingsImpl.PALETTE:
+        this.palette = newValue as VariableWrapper<string>;
         super.eSet(feature, newValue);
         break;
       case ChartSettingsImpl.BORDER_WIDTH:
@@ -931,6 +963,8 @@ export class ChartSettingsImpl extends BasicEObject implements ChartSettings {
         return this._stacked !== new VariableWrapper<boolean>();
       case ChartSettingsImpl.BORDER_COLOR:
         return this._borderColor !== new VariableWrapper<string>();
+      case ChartSettingsImpl.PALETTE:
+        return this._palette !== new VariableWrapper<string>();
       case ChartSettingsImpl.BORDER_WIDTH:
         return this._borderWidth !== new VariableWrapper<number>();
       case ChartSettingsImpl.BORDER_DASH:
@@ -1004,6 +1038,9 @@ export class ChartSettingsImpl extends BasicEObject implements ChartSettings {
         return;
       case ChartSettingsImpl.BORDER_COLOR:
         this._borderColor = new VariableWrapper<string>();
+        return;
+      case ChartSettingsImpl.PALETTE:
+        this._palette = new VariableWrapper<string>();
         return;
       case ChartSettingsImpl.BORDER_WIDTH:
         this._borderWidth = new VariableWrapper<number>();
@@ -1097,6 +1134,7 @@ export class ChartSettingsImpl extends BasicEObject implements ChartSettings {
       barOrientation: this.barOrientation,
       stacked: this.stacked,
       borderColor: this.borderColor,
+      palette: this.palette,
       borderWidth: this.borderWidth,
       borderDash: this.borderDash,
       backgroundColor: this.backgroundColor,

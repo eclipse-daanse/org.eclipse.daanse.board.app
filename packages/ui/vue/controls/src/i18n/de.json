@@ -18,7 +18,11 @@
   "Color": {
     "label": "Farbe",
     "hexOf": "{{label}} als Hexwert",
-    "hex": "Farbe als Hexwert"
+    "hex": "Farbe als Hexwert",
+    "swatches": "Aus einer Liste wählen",
+    "own": "Ihre Farben",
+    "ownHint": "{{color}} - Entf entfernt sie aus Ihren Farben",
+    "save": "Diese Farbe zu Ihren Farben hinzufügen"
   },
   "Modal": {
     "close": "Schließen"
@@ -34,5 +38,19 @@
   },
   "Table": {
     "empty": "Keine Zeilen"
+  },
+  "Palette": {
+    "tableau10": "Tableau 10",
+    "okabeIto": "Farbenblind-sicher",
+    "pastel": "Pastell",
+    "blues": "Blautöne",
+    "greys": "Grautöne",
+    "colorAt": "Farbe {{n}}",
+    "earlier": "Nach vorn",
+    "remove": "Entfernen",
+    "add": "Farbe hinzufügen",
+    "placeholder": "#4e79a7, #f28e2b, …",
+    "startFrom": "Beginnen mit…",
+    "none": "Keine - die Datenquelle entscheidet"
   }
 }

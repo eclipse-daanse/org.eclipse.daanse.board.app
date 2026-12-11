@@ -23,6 +23,7 @@ import workbenchEnglish from '../i18n/en.json'
 import { registerAnswerSource } from '../state/answer'
 import { WORKBENCH } from '../state/workbench'
 import ChartView from './ChartView.vue'
+import { ChartSettingsImpl, ChartsettingsPackage, chartSettingsFormXmi, seriesSettingsFormXmi } from 'org.eclipse.daanse.board.app.ui.vue.widget.chart'
 
 const i18n = {
   language: 'en',
@@ -151,5 +152,66 @@ describe('the chart view', () => {
     await flushPromises()
     expect(again.view.findComponent(ChartWidgetStub).props('configv')).toBe(next)
     expect(first.wb.chartSettings.value).toBe(next)
+  })
+})
+
+/*
+ * With the chart model's real form, not a stub: what it offers, and that a
+ * setting changed in it reaches the chart while both are on screen.
+ */
+describe('the chart settings beside the chart', () => {
+  const ChartStub = defineComponent({
+    name: 'ChartStub',
+    props: { datasourceId: { type: String, required: true }, configv: { type: Object, default: null } },
+    // Draws the chart type it is given, read as the chart widget reads it.
+    setup: props => () => h('canvas', { 'data-type': (props.configv as any)?.chartType?.value ?? 'bar' }),
+  })
+  const chartWidget = {
+    component: ChartStub,
+    settingsComponent: defineComponent({ name: 'ReferenceLines', render: () => h('p', { class: 'reference-lines' }, 'reference lines') }),
+    settingsForm: {
+      xmi: chartSettingsFormXmi,
+      uri: '/chart-settings.ui.xmi',
+      ePackage: () => ChartsettingsPackage.eINSTANCE,
+      create: () => new ChartSettingsImpl(),
+      entryForms: [{ xmi: seriesSettingsFormXmi, uri: '/chart-series.ui.xmi' }],
+      ecore: '',
+    },
+  }
+
+  async function openSettings() {
+    const { datasources } = board()
+    const view = mount(ChartView, {
+      props: { matrix: getSlice(parseCellset(sales) as Cellset, { axis2: 0, axis3: 0 }) },
+      global: {
+        provide: { i18n, [WORKBENCH as symbol]: workbench(), [Symbol.for(DATASOURCE_REPOSITORY)]: datasources, [Symbol.for(WIDGET_REPOSITORY)]: { getWidget: () => chartWidget } },
+      },
+    })
+    await flushPromises()
+    await view.find('button').trigger('click')
+    await flushPromises()
+    return view
+  }
+
+  it('offers the palette and the series colours the chart model describes, beside the reference lines', async () => {
+    const view = await openSettings()
+
+    const settings = view.find('.chart-view__settings')
+    expect(settings.text()).toContain('controls:Palette.tableau10')
+    expect(settings.text()).toContain('controls:Color.own')
+    expect(settings.text()).toContain('backgroundColor')
+    expect(settings.find('.reference-lines').exists()).toBe(true)
+  })
+
+  it('redraws the chart as a setting changes in the form', async () => {
+    const view = await openSettings()
+    expect(view.find('canvas').attributes('data-type')).toBe('bar')
+
+    const type = view.find('.chart-view__settings select')
+    const line = [...(type.element as HTMLSelectElement).options].find(o => o.text === 'line')!
+    await type.setValue(line.value)
+    await flushPromises()
+
+    expect(view.find('canvas').attributes('data-type')).toBe('line')
   })
 })
