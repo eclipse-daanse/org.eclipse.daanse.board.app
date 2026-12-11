@@ -87,7 +87,9 @@
     "timeGroup": "Time",
     "timeline": "Play time as a timeline",
     "autoplay": "Start playing by itself",
-    "frameDuration": "Time per period (ms)"
+    "frameDuration": "Time per period (ms)",
+    "colourGroup": "Colours",
+    "palette": "Series colours"
   },
   "Options": {
     "borderDash": {
