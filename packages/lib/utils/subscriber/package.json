@@ -5,7 +5,7 @@
   "author": "undefined",
   "homepage": "",
   "license": "EPL-2.0",
-  "main": "./dist/lib.utils.subscriber.js",
+  "main": "./dist/lib.utils.subscriber.umd.cjs",
   "types": "./dist/index.d.ts",
   "type": "module",
   "repository": {
@@ -29,5 +29,21 @@
   },
   "publishConfig": {
     "access": "public"
-  }
+  },
+  "module": "./dist/lib.utils.subscriber.js",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/lib.utils.subscriber.js",
+      "require": "./dist/lib.utils.subscriber.umd.cjs"
+    },
+    "./package.json": "./package.json",
+    "./manifest.json": "./manifest.json",
+    "./*": "./*"
+  },
+  "files": [
+    "dist",
+    "src",
+    "manifest.json"
+  ]
 }

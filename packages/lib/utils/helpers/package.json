@@ -38,5 +38,20 @@
   "gitHead": "aecb37efd418b32c929d0657474b25cce42c17cd",
   "publishConfig": {
     "access": "public"
-  }
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/lib.core.js",
+      "require": "./dist/lib.core.umd.cjs"
+    },
+    "./package.json": "./package.json",
+    "./manifest.json": "./manifest.json",
+    "./*": "./*"
+  },
+  "files": [
+    "dist",
+    "src",
+    "manifest.json"
+  ]
 }

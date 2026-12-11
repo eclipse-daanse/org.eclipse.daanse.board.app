@@ -30,5 +30,20 @@
   },
   "publishConfig": {
     "access": "public"
-  }
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/lib.xmla.answer.js",
+      "require": "./dist/lib.xmla.answer.umd.cjs"
+    },
+    "./package.json": "./package.json",
+    "./manifest.json": "./manifest.json",
+    "./*": "./*"
+  },
+  "files": [
+    "dist",
+    "src",
+    "manifest.json"
+  ]
 }
