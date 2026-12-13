@@ -39,6 +39,7 @@ import b16 from 'org.eclipse.daanse.board.app.ui.vue.connection.ws/manifest.json
 import b17 from 'org.eclipse.daanse.board.app.ui.vue.connection.xmla/manifest.json'
 import b18 from 'org.eclipse.daanse.board.app.ui.vue.datasource.csv/manifest.json'
 import uiWfs from 'org.eclipse.daanse.board.app.ui.vue.datasource.wfs/manifest.json'
+import uiOData from 'org.eclipse.daanse.board.app.ui.vue.datasource.odata/manifest.json'
 import b19 from 'org.eclipse.daanse.board.app.ui.vue.datasource.graphql/manifest.json'
 import b20 from 'org.eclipse.daanse.board.app.ui.vue.datasource.kpi/manifest.json'
 import b21 from 'org.eclipse.daanse.board.app.ui.vue.datasource.ogcsta/manifest.json'
@@ -91,6 +92,7 @@ import b67 from 'org.eclipse.daanse.board.app.lib.connection.websocket/manifest.
 import b68 from 'org.eclipse.daanse.board.app.lib.connection.xmla/manifest.json'
 import b69 from 'org.eclipse.daanse.board.app.lib.datasource.csv/manifest.json'
 import libWfs from 'org.eclipse.daanse.board.app.lib.datasource.wfs/manifest.json'
+import libOData from 'org.eclipse.daanse.board.app.lib.datasource.odata/manifest.json'
 import b70 from 'org.eclipse.daanse.board.app.lib.datasource.graphql/manifest.json'
 import b71 from 'org.eclipse.daanse.board.app.lib.datasource.kpi_tmp/manifest.json'
 import b72 from 'org.eclipse.daanse.board.app.lib.datasource.ogcsta/manifest.json'
@@ -201,6 +203,7 @@ export const bundles: ModuleManifest[] = [
   b17 as ModuleManifest,
   b18 as ModuleManifest,
   uiWfs as ModuleManifest,
+  uiOData as ModuleManifest,
   b19 as ModuleManifest,
   b20 as ModuleManifest,
   b21 as ModuleManifest,
@@ -253,6 +256,7 @@ export const bundles: ModuleManifest[] = [
   b68 as ModuleManifest,
   b69 as ModuleManifest,
   libWfs as ModuleManifest,
+  libOData as ModuleManifest,
   b70 as ModuleManifest,
   b71 as ModuleManifest,
   b72 as ModuleManifest,

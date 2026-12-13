@@ -1,0 +1,44 @@
+{
+  "name": "org.eclipse.daanse.board.app.lib.datasource.odata",
+  "version": "0.0.1-next.1",
+  "description": "A data source that reads an entity set of an OData v4 service",
+  "author": "",
+  "homepage": "https://github.com/eclipse-daanse/org.eclipse.daanse.board.app#readme",
+  "license": "EPL-2.0",
+  "main": "./dist/lib.datasource.odata.umd.cjs",
+  "module": "./dist/lib.datasource.odata.js",
+  "types": "./dist/index.d.ts",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/eclipse-daanse/org.eclipse.daanse.board.app.git"
+  },
+  "scripts": {
+    "build": "vite build"
+  },
+  "bugs": {
+    "url": "https://github.com/eclipse-daanse/org.eclipse.daanse.board.app/issues"
+  },
+  "dependencies": {
+    "@emfts/core": "^0.3.0-next.6",
+    "org.eclipse.daanse.board.app.lib.annotations": "0.0.1-next.1",
+    "org.eclipse.daanse.board.app.lib.datasource.base": "^0.0.1-next.1",
+    "org.eclipse.daanse.board.app.lib.repository.connection": "^0.0.1-next.1",
+    "org.eclipse.daanse.board.app.lib.variables": "^0.0.1-next.1",
+    "org.eclipse.daanse.board.app.lib.core": "^0.0.1-next.1",
+    "org.eclipse.daanse.board.app.lib.api.connection": "^0.0.1-next.1",
+    "saxes": "^6.0.0"
+  },
+  "devDependencies": {
+    "@eclipse-daanse/tsm": "0.1.0-next.1",
+    "typescript": "^5.8.2",
+    "vite": "6.4.5",
+    "vite-plugin-dts": "4.5.4",
+    "org.eclipse.daanse.board.app.lib.api.variable": "^0.0.1-next.1",
+    "org.eclipse.daanse.board.app.lib.connection.rest": "^0.0.1-next.1",
+    "tiny-emitter": "2.1.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

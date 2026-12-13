@@ -1,0 +1,41 @@
+{
+  "Fields": {
+    "connection": "Verbindung (der OData-Dienst)",
+    "entitySet": "Entity-Set",
+    "select": "Eigenschaften ($select)",
+    "expand": "Mitlesen ($expand)",
+    "filter": "Filter ($filter)",
+    "orderBy": "Reihenfolge ($orderby)",
+    "top": "Höchstens so viele Zeilen ($top)",
+    "skip": "Übersprungene Zeilen ($skip)"
+  },
+  "Hints": {
+    "connection": "Eine REST-Verbindung, deren Adresse die Wurzel des Dienstes ist, z. B. https://services.odata.org/V4/Northwind/Northwind.svc",
+    "select": "Leer: alle Eigenschaften.",
+    "expand": "Eine Verknüpfung zu einem Eintrag wird in einer Tabelle zu Spalten Verknüpfung/Eigenschaft.",
+    "filter": "Ein OData-Ausdruck, z. B. UnitPrice gt 20 and Discontinued eq false. Variablen als $name.",
+    "orderBy": "Durch Kommas getrennt, desc für absteigend, z. B. UnitPrice desc,ProductName.",
+    "top": "Seiten, die der Dienst abschneidet, werden bis zu dieser Zahl gelesen. 0: keine Grenze."
+  },
+  "Settings": {
+    "reload": "$metadata erneut lesen",
+    "noSets": "Der Dienst nennt kein Entity-Set.",
+    "failure": {
+      "unreachable": "Der Dienst ist nicht erreichbar oder erlaubt dem Board das Lesen nicht (CORS).",
+      "unreadable": "Die Antwort auf $metadata ist nicht lesbar: {{message}}",
+      "answered": "Der Dienst hat $metadata mit einem Fehler beantwortet: {{message}}"
+    }
+  },
+  "Preview": {
+    "entitySets": "Entity-Sets ({{count}})",
+    "set": "Entity-Set",
+    "key": "Schlüssel",
+    "properties": "Eigenschaften",
+    "links": "Verknüpfungen",
+    "noQuery": "Wählen Sie eine Verbindung und ein Entity-Set, um Zeilen zu lesen.",
+    "loading": "Wird gelesen …",
+    "count": "{{count}} Zeilen",
+    "empty": "Die Abfrage hat keine Zeilen ergeben.",
+    "failed": "Der Dienst hat mit einem Fehler geantwortet: {{message}}"
+  }
+}
