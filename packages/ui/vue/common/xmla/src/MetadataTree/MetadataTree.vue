@@ -376,6 +376,11 @@ const populateDragEvent = (e: any, element: any) => {
   animation: xmla-spin 700ms linear infinite;
 }
 
+/* In the block that uses it: a scoped block renames its own keyframes. */
+@keyframes xmla-spin {
+  to { transform: rotate(360deg); }
+}
+
 .load-more {
   padding: 0 4px;
   border: 0;
@@ -383,11 +388,5 @@ const populateDragEvent = (e: any, element: any) => {
   color: var(--color-accent);
   font: inherit;
   cursor: pointer;
-}
-</style>
-
-<style>
-@keyframes xmla-spin {
-  to { transform: rotate(360deg); }
 }
 </style>

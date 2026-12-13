@@ -1,0 +1,73 @@
+/*********************************************************************
+ * Copyright (c) 2026 Contributors to the Eclipse Foundation.
+ *
+ * This program and the accompanying materials are made
+ * available under the terms of the Eclipse Public License 2.0
+ * which is available at https://www.eclipse.org/legal/epl-2.0/
+ *
+ * SPDX-License-Identifier: EPL-2.0
+ *
+ * Contributors:
+ *   Smart City Jena
+ **********************************************************************/
+
+/*
+ * The design tokens a widget needs, for a page that shows widgets without
+ * the board's stylesheet:
+ *
+ *   import 'org.eclipse.daanse.board.app.ui.vue.controls/src/widget-tokens.css'
+ *
+ * Only custom properties, only on `.daanse-widget` - the root of a chart or
+ * pivot widget and of whatever opens from it (menus, popovers, dialogs). It
+ * sets no rule on the page around them, so embedding a widget leaves the
+ * page's own look alone.
+ *
+ * The values are the board's light theme. `:where()` gives them no weight:
+ * any rule of the page that matches the widget wins, so a page adapts the
+ * colours and fonts with nothing but these variables -
+ *
+ *   .my-docs .daanse-widget { --color-accent: var(--vp-c-brand-1); }
+ *
+ * The board does not load this file. It defines the same tokens on :root
+ * (app.shell, src/assets/main.css) for its dark and light themes, and a
+ * declaration here would win over those inherited ones.
+ *
+ * A token a component uses without its own fallback belongs here; the test
+ * in src/__tests__/widgetTokens.spec.ts checks that against the sources of
+ * the widgets and what they use.
+ */
+
+:where(.daanse-widget) {
+  --font-sans: 'Barlow', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-bg: #eef1f4;
+  --color-pane: #f7f9fb;
+  --color-raised: #ffffff;
+  --color-sunken: #eef1f4;
+  --color-canvas: #e2e7ec;
+  --color-divider: #d3dae1;
+  --color-outline: #b3bec9;
+
+  --color-fg: #16202a;
+  --color-dim: #55646f;
+  --color-accent: #1f6690;
+  --color-onAccent: #ffffff;
+  --color-ok: #1f6f4a;
+  --color-warn: #8a5a0c;
+  --color-err: #b02a1c;
+  --color-fn: #7b3fa0;
+
+  --text-xs: 11px;
+  --text-sm: 12px;
+  --text-base: 13px;
+  --text-lg: 15px;
+
+  --radius-xs: 2px;
+  --radius-sm: 3px;
+  --radius-md: 4px;
+
+  --shadow-e3: 0 8px 24px rgba(22, 32, 42, 0.14);
+
+  --spacing-panelHeader: 30px;
+}

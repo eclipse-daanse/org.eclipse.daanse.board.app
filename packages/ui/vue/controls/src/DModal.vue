@@ -21,6 +21,7 @@ Contributors:
  */
 import { onBeforeUnmount, onMounted, watch } from 'vue'
 import { useText } from './useText'
+import { useTeleportTarget } from './teleport'
 
 const open = defineModel<boolean>({ default: false })
 
@@ -37,6 +38,7 @@ const props = withDefaults(
 
 const emit = defineEmits(['cancel'])
 const t = useText()
+const { to: teleportTo, disabled: teleportOff } = useTeleportTarget()
 
 function close() {
   if (props.persistent) return
@@ -60,8 +62,8 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <Teleport to="body">
-    <div v-if="open" class="scrim" @click.self="close">
+  <Teleport :to="teleportTo" :disabled="teleportOff" defer>
+    <div v-if="open" class="scrim daanse-widget" @click.self="close">
       <div :class="['dialog', `dialog--${size}`]" role="dialog" aria-modal="true" :aria-label="title">
         <header v-if="title || $slots.header" class="dialog__head">
           <slot name="header">

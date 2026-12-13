@@ -15,6 +15,7 @@ Contributors:
 import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue";
 import type { MenuAction, MenuTarget } from "./context";
 import { useTranslation } from "org.eclipse.daanse.board.app.ui.vue.composables";
+import { useTeleportTarget } from "org.eclipse.daanse.board.app.ui.vue.controls";
 
 // One right-click menu for the whole table, opened at the pointer
 const props = defineProps<{
@@ -29,6 +30,8 @@ const emit = defineEmits<{
 }>();
 
 const { t } = useTranslation("xmla");
+// body on the board, the embedding page's own element where one is provided
+const { to: teleportTo, disabled: teleportOff } = useTeleportTarget();
 
 const items = computed((): { action: MenuAction; label: string }[] => {
   const target = props.target;
@@ -111,8 +114,8 @@ const run = (action: MenuAction) => {
 </script>
 
 <template>
-  <Teleport to="body">
-    <div v-if="target" ref="menu" class="pivotContextMenu" role="menu"
+  <Teleport :to="teleportTo" :disabled="teleportOff" defer>
+    <div v-if="target" ref="menu" class="pivotContextMenu daanse-widget" role="menu"
       :style="{ left: `${position.left}px`, top: `${position.top}px` }" @contextmenu.prevent>
       <button v-for="item in items" :key="item.action" type="button" role="menuitem" @click="run(item.action)">
         {{ item.label }}
