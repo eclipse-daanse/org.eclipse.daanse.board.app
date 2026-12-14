@@ -405,8 +405,13 @@ const options = computed<Array<{ value: string | number; text: string }>>(() => 
   const raw = props.custom?.rawWidget
   const values = raw?.values
   const listed: string[] = values && typeof values.map === 'function' ? [...values] : []
-  /* A held value the answer does not name stays a choice, so it is not lost - a source not loaded yet, say. */
-  const held = selecting.value && !isMany.value && value.value != null && value.value !== '' ? [String(value.value)] : []
+  /*
+   * A held value the answer does not name stays a choice, so it is not lost - a source not loaded yet, say.
+   * An enum held by its member name is read as its literal first: listed as it is, it was a second
+   * option under the same label beside the one the select shows as chosen.
+   */
+  const kept = asLiteral(value.value)
+  const held = selecting.value && !isMany.value && kept != null && kept !== '' ? [String(kept)] : []
   const list = suggesting.value
     ? [...new Set([...listed, ...suggestions.value, ...chosen.value.map(String)])]
     : selecting.value

@@ -17,7 +17,7 @@
  * settings arrive once they went through the variable wrappers.
  */
 
-import { onMounted, onUnmounted, ref } from 'vue'
+import { onMounted, onUnmounted, ref, type Ref } from 'vue'
 
 export interface ThemeTokens {
   fg: string
@@ -36,8 +36,15 @@ export const FALLBACK_TOKENS: ThemeTokens = {
   font: "'Helvetica Neue', 'Helvetica', 'Arial', sans-serif",
 }
 
-/** The theme tokens as they are now on the document. */
-export function readThemeTokens(root: Element | null = typeof document === 'undefined' ? null : document.documentElement): ThemeTokens {
+/** The document's root element, or null where there is no document (SSR). */
+const documentRoot = (): Element | null => (typeof document === 'undefined' ? null : document.documentElement)
+
+/**
+ * The theme tokens as they are now on `root` - the chart's own box where
+ * there is one, so that a token set on a container around it counts, as
+ * it does for every element drawn with CSS; the document otherwise.
+ */
+export function readThemeTokens(root: Element | null = documentRoot()): ThemeTokens {
   if (!root || typeof getComputedStyle !== 'function') return FALLBACK_TOKENS
   const style = getComputedStyle(root)
   const token = (name: string, fallback: string) => style.getPropertyValue(name).trim() || fallback
@@ -51,15 +58,17 @@ export function readThemeTokens(root: Element | null = typeof document === 'unde
 }
 
 /**
- * The theme tokens, read again when the theme changes: a switch of the
- * theme attribute or class on the document, or of the system's colour
- * scheme. A canvas does not follow CSS by itself.
+ * The theme tokens, read off `root` (the document until it is bound) and
+ * read again when the theme changes: a switch of the theme attribute or
+ * class on the document or on `root`, or of the system's colour scheme.
+ * A canvas does not follow CSS by itself.
  */
-export function useThemeTokens() {
-  const tokens = ref<ThemeTokens>(readThemeTokens())
+export function useThemeTokens(root?: Ref<Element | null | undefined>) {
+  const source = () => root?.value ?? documentRoot()
+  const tokens = ref<ThemeTokens>(readThemeTokens(source()))
   /* Only a real change: a new object rebuilds the options, and with them the chart. */
   const refresh = () => {
-    const next = readThemeTokens()
+    const next = readThemeTokens(source())
     const held = tokens.value
     if ((Object.keys(next) as (keyof ThemeTokens)[]).some((key) => next[key] !== held[key])) tokens.value = next
   }
@@ -69,7 +78,9 @@ export function useThemeTokens() {
     refresh()
     if (typeof MutationObserver !== 'undefined') {
       observer = new MutationObserver(refresh)
-      observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class', 'style'] })
+      const watched = { attributes: true, attributeFilter: ['data-theme', 'class', 'style'] }
+      observer.observe(document.documentElement, watched)
+      if (root?.value && root.value !== document.documentElement) observer.observe(root.value, watched)
     }
     scheme = typeof matchMedia === 'function' ? matchMedia('(prefers-color-scheme: dark)') : undefined
     scheme?.addEventListener?.('change', refresh)

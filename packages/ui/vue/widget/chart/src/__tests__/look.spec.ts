@@ -142,6 +142,36 @@ describe('a line chart', () => {
     view.unmount()
   })
 
+  it('takes a token set on a container around it, as an embedding page sets them', async () => {
+    document.documentElement.style.setProperty('--color-dim', 'rgb(1, 2, 3)')
+    const container = document.createElement('div')
+    container.style.setProperty('--color-dim', 'rgb(10, 20, 30)')
+    container.style.setProperty('--font-sans', 'Inter')
+    document.body.appendChild(container)
+    const view = mount(ChartWidget, {
+      props: { datasourceId: 'ds', configv: markRaw(lineChart()) } as any,
+      global: { provide },
+      attachTo: container,
+    })
+    await flushPromises()
+    await nextTick()
+
+    expect(view.find('.daanse-widget').exists()).toBe(true)
+    const chart = Chart.getChart(view.find('canvas').element as HTMLCanvasElement)!
+    const scales = chart.options.scales as any
+    expect(scales.x.ticks.color).toBe('rgb(10, 20, 30)')
+    expect(scales.y.ticks.font.family).toBe('Inter')
+
+    /* And a theme switch on the document still has it read again. */
+    container.style.setProperty('--color-dim', 'rgb(40, 50, 60)')
+    document.documentElement.setAttribute('data-theme', 'dark')
+    await flushPromises()
+    await nextTick()
+    expect((Chart.getChart(view.find('canvas').element as HTMLCanvasElement)!.options.scales as any).x.ticks.color).toBe('rgb(40, 50, 60)')
+    view.unmount()
+    container.remove()
+  })
+
   it('draws a zone without a dashed edge when its edit mode is off, the name small at its left', async () => {
     const settings = lineChart() as any
     settings.annotationsEditMode = new VariableWrapper<boolean>(false)

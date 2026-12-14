@@ -12,7 +12,7 @@
  **********************************************************************/
 
 import { describe, expect, it } from 'vitest'
-import { ChartComposer, seriesColor } from './index'
+import { ChartComposer, chartFrames, seriesColor } from './index'
 
 describe('ChartComposer', () => {
   it('charts the values as they are, without touching the table', async () => {
@@ -66,6 +66,63 @@ describe('ChartComposer', () => {
     expect(new Set(colours).size).toBe(3)
     expect(colours[0]).toBe(seriesColor(0))
     expect(seriesColor(10)).toBe(seriesColor(0))
+  })
+
+  it('hands out a period per quarter when the source names the quarters as time', async () => {
+    const member = (caption: string, level: string) => ({ Caption: caption, UName: `[${caption}]`, LName: level })
+    const captions = ['Drink - Q1', 'Food - Q1', 'Drink - Q2']
+    const table = {
+      headers: ['Caption', 'Unit Sales'],
+      items: captions.map((caption, index) => ({ Caption: caption, 'Unit Sales': String(index + 1) })),
+      rows: [],
+      rowProperties: Object.fromEntries(
+        captions.map((caption) => {
+          const [family, quarter] = caption.split(' - ')
+          return [caption, [member(family, '[Product].[Family]'), member(quarter, '[Time].[Quarter]')]]
+        }),
+      ),
+      timeLevels: ['[Time].[Quarter]'],
+    }
+    const source = { getData: async () => table, subscribe() {} }
+    const composer = new ChartComposer({ getDatasource: () => source } as any)
+    composer.init({
+      uid: 'chart',
+      name: 'chart',
+      type: 'chart',
+      connectedDatasources: ['source'],
+      composeBy: 'Caption',
+      labelColumn: 'Caption',
+      usedSets: ['Unit Sales'],
+    } as any)
+
+    const chart = await composer.getData('ChartData')
+    expect(chart.frames.map((frame: any) => frame.label)).toEqual(['Q1', 'Q2'])
+    expect(chart.frames[0].labels).toEqual(['Drink', 'Food'])
+    expect(chart.frames[0].datasets[0].data).toEqual([1, 2])
+    // Food sold nothing in Q2: a gap where its bar stood, the bars keeping their places.
+    expect(chart.frames[1].datasets[0].data).toEqual([3, null])
+  })
+
+  it('tells two periods of the same caption apart by their members, as two years have a Q1 each', () => {
+    const member = (caption: string, unique: string, level: string) => ({ Caption: caption, UName: unique, LName: level })
+    const rows: [string, string, string][] = [
+      ['Drink', '[Time].[1997].[Q1]', '1'],
+      ['Drink', '[Time].[1998].[Q1]', ''],
+    ]
+    const items = rows.map(([family, quarter, value]) => ({ Caption: `${family} - ${quarter}`, 'Unit Sales': value }))
+    const rowProperties = Object.fromEntries(
+      rows.map(([family, quarter]) => [`${family} - ${quarter}`, [member(family, `[Product].[${family}]`, '[Product].[Family]'), member('Q1', quarter, '[Time].[Quarter]')]]),
+    )
+    const frames = chartFrames({ items, rowProperties, timeLevels: ['[Time].[Quarter]'] }, 'Caption')!
+    expect(frames.map((frame) => frame.label)).toEqual(['1997 › Q1', '1998 › Q1'])
+    expect(frames[0].items[0]?.['Unit Sales']).toBe('1')
+  })
+
+  it('has no periods where time is all a row holds, or where nothing is named time', () => {
+    const quarter = (caption: string) => ({ Caption: caption, LName: '[Time].[Quarter]' })
+    const items = [{ Caption: 'Q1' }, { Caption: 'Q2' }]
+    expect(chartFrames({ items, rowProperties: { Q1: quarter('Q1'), Q2: quarter('Q2') }, timeLevels: ['[Time].[Quarter]'] }, 'Caption')).toBeNull()
+    expect(chartFrames({ items, rowProperties: { Q1: quarter('Q1'), Q2: quarter('Q2') } }, 'Caption')).toBeNull()
   })
 
   it('names what a configuration lacks, compose-by among it', () => {

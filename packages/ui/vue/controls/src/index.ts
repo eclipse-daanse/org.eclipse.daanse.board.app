@@ -56,6 +56,7 @@ import DSlider from './DSlider.vue'
 import DSwitch from './DSwitch.vue'
 import DTable from './DTable.vue'
 import DTabs from './DTabs.vue'
+import DTimeline from './DTimeline.vue'
 
 export {
   DButton,
@@ -77,6 +78,7 @@ export {
   DSwitch,
   DTable,
   DTabs,
+  DTimeline,
 }
 
 /** Every control, for registering them all at once. */
@@ -100,7 +102,21 @@ export const CONTROLS = {
   DSwitch,
   DTable,
   DTabs,
+  DTimeline,
 }
+
+/*
+ * Where menus and dialogs open - `body` on the board, an element of its own
+ * on a page that embeds a widget. See teleport.ts; the tokens such a page
+ * needs are in widget-tokens.css.
+ */
+export {
+  DEFAULT_TELEPORT_TARGET,
+  TELEPORT_TARGET,
+  provideTeleportTarget,
+  useTeleportTarget,
+  type TeleportTarget,
+} from './teleport'
 
 /* Its texts - collected by lib.i18next, see src/i18n. */
 export { ControlsTranslations } from './i18n'

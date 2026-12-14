@@ -15,29 +15,61 @@ Contributors:
 /**
  * A table drawn as something to look at.
  *
- * Everything that decides what is drawn is in drawing.ts and runs without
- * a canvas; this component reads the settings and the data, hands the
- * result to ECharts - or, for the cube, to the three.js view - and keeps
- * it the size of its tile.
+ * Everything that decides what is drawn is in drawing.ts and film.ts and
+ * runs without a canvas; this component reads the settings and the data,
+ * and lays out what comes back: one chart, or one per member of the rows
+ * or the columns side by side, with a timeline under them when the table
+ * is played through time. One timeline drives every cell, so the cells
+ * always show the same period.
+ *
+ * The widget that compares (index.ts) lays out two parts of the table
+ * against each other instead (VisualCompare.vue), from the same answer and
+ * the same settings, with a few of its own.
  */
-import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, toRefs, watch } from 'vue'
+// The generated package first: it reaches the factory, the factory every
+// class, and the compare settings extend VisualSettingsImpl. Entered from the
+// base class instead, the chain reaches the compare settings while their base
+// is not yet initialised - the order the control widgets need too.
+import './gen/VisualwidgetsPackage'
+import { computed, inject, onBeforeUnmount, onMounted, ref, toRefs, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useDatasourceRepository, useEObject, useTranslation } from 'org.eclipse.daanse.board.app.ui.vue.composables'
+import { DTimeline } from 'org.eclipse.daanse.board.app.ui.vue.controls'
 import { identifiers } from 'org.eclipse.daanse.board.app.lib.core'
 import type { TinyEmitter } from 'tiny-emitter'
 import { EVENT_ACTIONS_REGISTRY, type EventActionsRegistry } from 'org.eclipse.daanse.board.app.lib.api.events'
 import type { VisualSettings } from './gen/VisualSettings'
 import { VisualSettingsImpl } from './gen/VisualSettingsImpl'
+import { VisualCompareSettingsImpl } from './gen/VisualCompareSettingsImpl'
+import type { VisualCompareSettings } from './gen/VisualCompareSettings'
+import { VisualCompareLayout } from './gen/VisualCompareLayout'
 import { VisualWidgetInterface } from './api/VisualWidgetInterface'
 import { asTable } from './table'
-import { draw, homeOf, kindOf, shapeOf, SMALL, SPATIAL, WORDS, type Look, type Word } from './drawing'
-import { createChart, type Chart } from './echarts'
-import type { CubeView } from './cube-view'
+import { kindOf, SMALL, SPATIAL, WORDS, type Drawing, type Look, type Word } from './drawing'
+import { cutOf, filmOf, gridOf } from './film'
+import VisualChart from './VisualChart.vue'
+import VisualCompare from './VisualCompare.vue'
+import { COMPARE_BY, DIFF_TYPES, DISPLAYS, LAYOUTS, literalOf, type CompareLayout } from './compare'
 
-const WIDGET_TYPE = 'VisualWidget'
-
-const props = defineProps<{ datasourceId: string; id?: string }>()
+/*
+ * Which of the palette's visual widgets this is - the one of every kind, or
+ * a family's (index.ts). What it raises on the board, and the actions a
+ * board finds on it, are named after it.
+ */
+const props = withDefaults(
+  defineProps<{
+    datasourceId: string
+    id?: string
+    widgetType?: string
+    /** What it is drawn as when it comes without settings: its family's first kind. */
+    startKind?: VisualSettings['kind']
+    /** Two parts of the table against each other, rather than the table played and repeated. */
+    compare?: boolean
+  }>(),
+  { widgetType: 'VisualWidget', startKind: undefined, compare: false },
+)
 const { datasourceId, id: widgetId } = toRefs(props)
+const WIDGET_TYPE = props.widgetType
 
 const config = defineModel<VisualSettings>('configv', { required: true })
 
@@ -81,9 +113,10 @@ const waiting = computed(() => loading.value || !answered.value)
  * that it changed. A wrapper's value reaches the computed by itself.
  */
 const settings = useEObject(() => config.value as VisualSettings | undefined)
-const defaults = new VisualSettingsImpl()
+const defaults = props.compare ? new VisualCompareSettingsImpl() : new VisualSettingsImpl()
+type Key = keyof VisualSettings | keyof VisualCompareSettings
 
-function setting(key: keyof VisualSettings): unknown {
+function setting(key: Key): unknown {
   for (const source of [settings.value, defaults] as unknown as Record<string, unknown>[]) {
     let value = source?.[key]
     // A wrapper holds its value; one read back from a stored board may hold another wrapper, or an empty object.
@@ -95,11 +128,16 @@ function setting(key: keyof VisualSettings): unknown {
   }
   return undefined
 }
-const text = (key: keyof VisualSettings) => String(setting(key) ?? '')
-const flag = (key: keyof VisualSettings) => setting(key) !== false && setting(key) !== 'false'
-const count = (key: keyof VisualSettings, fallback: number) => {
+const text = (key: Key) => String(setting(key) ?? '')
+const flag = (key: Key) => setting(key) !== false && setting(key) !== 'false'
+const count = (key: Key, fallback: number) => {
   const parsed = Number(setting(key))
   return Number.isFinite(parsed) ? parsed : fallback
+}
+/** The enum's name (ROWS) or its literal (rows), as a stored board may hold either. */
+const repeatBy = (): Look['repeatBy'] => {
+  const stored = text('repeatBy').toLowerCase()
+  return stored === 'rows' || stored === 'columns' ? stored : 'none'
 }
 
 /* The board's own text colour, read off the tile, so a dark board gets light labels. */
@@ -110,22 +148,23 @@ function readTextColor() {
 }
 
 /*
- * The tile's shape, in steps coarse enough that dragging a tile's edge
+ * The tile's size, in steps coarse enough that dragging a tile's edge
  * redraws only now and then: a redraw puts a 3D camera back home.
  */
-const aspect = ref(0)
-const small = ref(false)
+const width = ref(0)
+const height = ref(0)
 function readShape() {
-  const { clientWidth: width = 0, clientHeight: height = 0 } = host.value ?? {}
-  if (!width || !height) return
-  aspect.value = Math.round((width / height) * 4) / 4
-  small.value = width < SMALL.width || height < SMALL.height
+  const { clientWidth = 0, clientHeight = 0 } = host.value ?? {}
+  if (!clientWidth || !clientHeight) return
+  width.value = Math.round(clientWidth / 8) * 8
+  height.value = Math.round(clientHeight / 8) * 8
 }
 
 /* The words a tooltip says, in the board's language. i18n-keys: visual:Words.* */
 const words = computed(() => Object.fromEntries(WORDS.map((word) => [word, t(`Words.${word}`)])) as Record<Word, string>)
 
-const look = computed<Look>(() => ({
+/** The settings as every drawing reads them, before the size of the box it is drawn in is known. */
+const base = computed<Omit<Look, 'aspect' | 'small'>>(() => ({
   kind: kindOf(setting('kind')),
   title: text('title'),
   palette: text('palette').toLowerCase(),
@@ -140,87 +179,123 @@ const look = computed<Look>(() => ({
   showLabels: flag('showLabels'),
   topN: count('topN', 10),
   frameDuration: count('frameDuration', 1500),
+  timeline: flag('timeline'),
+  autoplay: setting('autoplay') === true || setting('autoplay') === 'true',
+  repeatBy: repeatBy(),
+  openColumn: text('openColumn'),
+  closeColumn: text('closeColumn'),
+  lowColumn: text('lowColumn'),
+  highColumn: text('highColumn'),
   textColor: textColor.value,
   locale: language.value ?? '',
   words: words.value,
-  aspect: aspect.value,
-  small: small.value,
 }))
 
-const drawing = computed(() => draw(asTable(data.value), look.value))
-/* Said in words, one text per problem drawing.ts can name. i18n-keys: visual:Problem.* */
-const problem = computed(() => ('problem' in drawing.value ? drawing.value.problem : undefined))
-const isCube = computed(() => 'cube' in drawing.value)
+const table = computed(() => asTable(data.value))
 
-/* --------------------------------------------------------------- chart */
+/* ------------------------------------------------------------- compare */
 
-const canvas = ref<HTMLElement>()
-const cubeHost = ref<HTMLElement>()
-const chart = shallowRef<Chart>()
+/** What the widget that compares reads beyond what every visual widget does. */
+const comparing = computed(() => ({
+  by: literalOf(setting('compareBy'), COMPARE_BY, 'time'),
+  a: text('sideA'),
+  b: text('sideB'),
+  layout: literalOf(setting('layout'), LAYOUTS, 'sideBySideDiff'),
+  diffType: literalOf(setting('diffType'), DIFF_TYPES, 'absolute'),
+  display: literalOf(setting('display'), DISPLAYS, 'chart'),
+  threshold: Math.max(0, count('threshold', 0)),
+  hideUnchanged: setting('hideUnchanged') === true || setting('hideUnchanged') === 'true',
+}))
+
+/* Picked on the widget, kept in the settings: set on the same instance, which tells whoever watches it. */
+function pick(side: 'a' | 'b', label: string) {
+  const held = config.value as VisualCompareSettings | undefined
+  if (!held) return
+  if (side === 'a') held.sideA = label
+  else held.sideB = label
+}
+/* The layout as the model names it: a literal the model gains and this table lacks does not compile. */
+const LAYOUT_OF: Record<CompareLayout, VisualCompareLayout> = {
+  sideBySide: VisualCompareLayout.SIDE_BY_SIDE,
+  sideBySideDiff: VisualCompareLayout.SIDE_BY_SIDE_DIFF,
+  diffOnly: VisualCompareLayout.DIFF_ONLY,
+}
+function arrange(layout: CompareLayout) {
+  const held = config.value as VisualCompareSettings | undefined
+  if (held) held.layout = LAYOUT_OF[layout]
+}
+
+/* The room the timeline and a repeated chart's own title take from the tile. */
+const TIMELINE = 32
+const HEADING = 22
+
 /*
- * Made when the cube is first asked for and let go when another kind is:
- * WebGL contexts are few. three.js is fetched only then, as its own chunk -
- * a board without a cube never loads it.
+ * The table cut first, into its periods and cells, which the size of each
+ * cell follows from; then drawn for that size - a cell's shape decides how
+ * small its labels are.
  */
-let cubeView: CubeView | undefined
-let cubeLoading: Promise<void> | undefined
-let unmounted = false
-
-function startCube(): Promise<void> {
-  cubeLoading ??= import('./cube-view')
-    .then(({ createCubeView }) => {
-      if (unmounted || !cubeHost.value || !('cube' in drawing.value)) return
-      cubeView = createCubeView(cubeHost.value)
-      cubeView.on('click', (params) => emit('click', params))
-      cubeView.on('contextmenu', (params) => emit('right_click', params))
-    })
-    .catch((error) => console.warn('The visual widget could not start its cube', error))
-    .finally(() => (cubeLoading = undefined))
-  return cubeLoading
-}
-let resizing: ResizeObserver | undefined
-let charting: ResizeObserver | undefined
-/** The kind and the shape last drawn: a new kind or shape starts from nothing, a new value of the same moves to it. */
-let drawnKind: string | undefined
-let drawnShape: string | undefined
-
-function render() {
-  const now = drawing.value
-  if ('cube' in now) {
-    drawnKind = 'cube'
-    // Drawn once it is there; by then the cube shown is whatever is current.
-    if (cubeView) cubeView.show(now.cube)
-    else void startCube().then(() => 'cube' in drawing.value && cubeView?.show(drawing.value.cube))
-    return
+// The widget that compares cuts the table its own way: nothing here is worked out for it.
+const cut = computed(() => (props.compare ? null : cutOf(table.value, { ...base.value, aspect: 0, small: false })))
+const grid = computed(() => {
+  const played = (cut.value?.frames.length ?? 0) > 1
+  const repeated = (cut.value?.cells.length ?? 0) > 0
+  const room = height.value - (played ? TIMELINE : 0) - (repeated && base.value.title ? HEADING : 0)
+  return gridOf(Math.max(1, cut.value?.cells.length ?? 0), width.value, Math.max(0, room))
+})
+const look = computed<Look>(() => {
+  const cell = grid.value
+  return {
+    ...base.value,
+    aspect: cell.width && cell.height ? Math.round((cell.width / cell.height) * 4) / 4 : 0,
+    small: !!cell.width && (cell.width < SMALL.width || cell.height < SMALL.height),
   }
-  cubeView?.dispose()
-  cubeView = undefined
-  if (!chart.value || !('option' in now)) return
-  const kind = look.value.kind
-  // A tooltip left standing would name what the new answer has at the old place, until the mouse moves.
-  chart.value.dispatchAction({ type: 'hideTip' })
-  const shape = shapeOf(now.option)
-  chart.value.setOption(now.option, { notMerge: kind !== drawnKind || shape !== drawnShape || kind === 'race' })
-  drawnKind = kind
-  drawnShape = shape
-}
+})
+const film = computed(() => filmOf(table.value, look.value, cut.value))
 
-watch(drawing, () => nextTick(render))
+/* ------------------------------------------------------------ timeline */
 
-/* A double click on a 3D box brings its camera back to where it started; the cube does the same by itself. */
-function home() {
-  if (chart.value && SPATIAL.has(look.value.kind) && 'option' in drawing.value) {
-    chart.value.setOption({ grid3D: { viewControl: homeOf(look.value) } })
-  }
-}
+const frame = ref(0)
+const playing = ref(false)
+const periods = computed(() => film.value.frames)
+// A new answer with the same periods stays on the one shown; one with fewer starts over.
+watch(
+  () => periods.value.length,
+  (length) => {
+    if (frame.value >= length) frame.value = 0
+  },
+)
+watch(
+  () => base.value.autoplay && periods.value.length > 1,
+  (start) => {
+    playing.value = start
+  },
+  { immediate: true },
+)
 
-function emit(event: 'click' | 'right_click', params: { name?: string; value?: unknown }) {
+const shown = computed<Drawing[]>(() => film.value.drawings[Math.min(frame.value, film.value.drawings.length - 1)] ?? [])
+const single = computed<Drawing | undefined>(() => (film.value.cells.length ? undefined : shown.value[0]))
+/* Said in words, one text per problem drawing.ts can name. i18n-keys: visual:Problem.* */
+const problemText = (drawing: Drawing | undefined) =>
+  drawing && 'problem' in drawing && !waiting.value ? t(`Problem.${drawing.problem}`) : ''
+
+/* --------------------------------------------------------------- events */
+
+function emit(event: 'click' | 'right_click', params: { name?: string; value?: unknown }, cell?: string) {
   if (!widgetId?.value) return
   const type = `widget:${WIDGET_TYPE}:${event}`
+  const period = periods.value[frame.value]
   eventBus.emit(type, {
     type,
     widgetId: widgetId.value,
-    payload: { widgetId: widgetId.value, name: params.name, value: params.value, timestamp: Date.now() },
+    payload: {
+      widgetId: widgetId.value,
+      name: params.name,
+      value: params.value,
+      // Where it was clicked, for a board that acts on the member of a cell or on the period on screen.
+      ...(cell ? { cell } : {}),
+      ...(period !== undefined ? { period } : {}),
+      timestamp: Date.now(),
+    },
   })
 }
 
@@ -235,92 +310,149 @@ class VisualWidgetApi extends VisualWidgetInterface {
 const api = new VisualWidgetApi()
 defineExpose<VisualWidgetInterface>(api)
 
+let sizing: ResizeObserver | undefined
+
 onMounted(() => {
   if (widgetId?.value) actionsRegistry.registerInstance(widgetId.value, api, WIDGET_TYPE, pageId)
-  if (!config.value) config.value = new VisualSettingsImpl()
+  if (!config.value) {
+    const fresh = props.compare ? new VisualCompareSettingsImpl() : new VisualSettingsImpl()
+    if (props.startKind !== undefined) fresh.kind = props.startKind
+    config.value = fresh
+  }
   readTextColor()
   readShape()
-  if (cubeHost.value) {
-    resizing = new ResizeObserver(() => cubeView?.resize())
-    resizing.observe(cubeHost.value)
+  if (host.value) {
+    sizing = new ResizeObserver(() => {
+      readTextColor()
+      readShape()
+    })
+    sizing.observe(host.value)
   }
-  if (canvas.value) {
-    try {
-      chart.value = createChart(canvas.value)
-      chart.value.on('click', (params) => emit('click', params))
-      chart.value.on('contextmenu', (params) => emit('right_click', params))
-      charting = new ResizeObserver(() => {
-        readTextColor()
-        readShape()
-        chart.value?.resize()
-      })
-      charting.observe(canvas.value)
-    } catch (error) {
-      // No WebGL - an old machine, a locked-down browser: the 2D kinds still have a chance next time.
-      console.warn('The visual widget could not start its chart', error)
-    }
-  }
-  render()
 })
 
 onBeforeUnmount(() => {
-  unmounted = true
   if (widgetId?.value) actionsRegistry.unregisterInstance(widgetId.value)
-  resizing?.disconnect()
-  charting?.disconnect()
-  cubeView?.dispose()
-  cubeView = undefined
-  chart.value?.dispose()
-  chart.value = undefined
+  sizing?.disconnect()
 })
 
-const spatial = computed(() => SPATIAL.has(look.value.kind))
+const spatial = computed(() => SPATIAL.has(base.value.kind))
+const columns = computed(() => `repeat(${grid.value.columns}, minmax(0, 1fr))`)
 </script>
 
 <template>
   <div ref="host" class="visual" :data-kind="look.kind">
-    <div
-      ref="canvas"
-      class="visual__canvas"
-      :class="{ 'visual__canvas--hidden': problem || isCube }"
-      @contextmenu.prevent
-      @dblclick="home"
+    <VisualCompare
+      v-if="compare"
+      :table="table"
+      :base="base"
+      :settings="comparing"
+      :width="width"
+      :height="height"
+      :waiting="waiting"
+      @pick="pick"
+      @layout="arrange"
+      @click="(params, side) => emit('click', params, side)"
+      @right-click="(params, side) => emit('right_click', params, side)"
     />
-    <div ref="cubeHost" class="visual__canvas" :class="{ 'visual__canvas--hidden': !isCube }" @contextmenu.prevent />
-    <p v-if="problem && !waiting" class="visual__problem">{{ t(`Problem.${problem}`) }}</p>
-    <p v-else-if="spatial && !problem" class="visual__hint">{{ t('Hint.turn') }}</p>
+    <div v-else class="visual__body">
+      <VisualChart
+        v-if="single"
+        :drawing="single"
+        :look="look"
+        :problem-text="problemText(single)"
+        @click="(params) => emit('click', params)"
+        @right-click="(params) => emit('right_click', params)"
+      />
+      <template v-else>
+        <p v-if="look.title" class="visual__heading">{{ look.title }}</p>
+        <div class="visual__cells" :style="{ gridTemplateColumns: columns }">
+          <div v-for="(cell, index) in film.cells" :key="cell" class="visual__cell">
+            <VisualChart
+              :drawing="shown[index]"
+              :look="{ ...look, title: cell }"
+              :problem-text="problemText(shown[index])"
+              @click="(params) => emit('click', params, cell)"
+              @right-click="(params) => emit('right_click', params, cell)"
+            />
+          </div>
+        </div>
+        <p v-if="film.hidden" class="visual__more">{{ t('Repeat.more', { count: film.hidden }) }}</p>
+      </template>
+    </div>
+    <DTimeline
+      v-if="!compare && periods.length > 1"
+      v-model="frame"
+      v-model:playing="playing"
+      class="visual__timeline"
+      :labels="periods"
+      :interval="look.frameDuration"
+      :compact="!!width && width < SMALL.width"
+    />
+    <p v-if="!compare && spatial && single && !('problem' in single)" class="visual__hint" :class="{ 'visual__hint--raised': periods.length > 1 }">{{ t('Hint.turn') }}</p>
   </div>
 </template>
 
 <style scoped>
 .visual {
   position: relative;
+  display: flex;
+  flex-direction: column;
   width: 100%;
   height: 100%;
   min-height: 120px;
   overflow: hidden;
 }
 
-.visual__canvas {
-  position: absolute;
-  inset: 0;
-}
-
-.visual__canvas--hidden {
-  visibility: hidden;
-}
-
-.visual__problem {
-  position: absolute;
-  inset: 0;
+.visual__body {
+  position: relative;
   display: flex;
-  align-items: center;
-  justify-content: center;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+.visual__heading {
+  flex: none;
   margin: 0;
-  padding: 1rem;
+  padding: 2px 8px 0;
+  height: 22px;
   text-align: center;
-  font-size: 0.875rem;
-  opacity: 0.7;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.visual__cells {
+  display: grid;
+  flex: 1;
+  min-height: 0;
+  grid-auto-rows: minmax(0, 1fr);
+}
+
+.visual__cell {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* Between cells a hairline, so that the charts read as several rather than one with gaps. */
+.visual__cell + .visual__cell {
+  box-shadow: inset 1px 0 0 color-mix(in srgb, currentColor 10%, transparent);
+}
+
+.visual__more {
+  position: absolute;
+  right: 8px;
+  bottom: 2px;
+  margin: 0;
+  font-size: 0.6875rem;
+  opacity: 0.6;
+}
+
+.visual__timeline {
+  flex: none;
 }
 
 .visual__hint {
@@ -331,5 +463,10 @@ const spatial = computed(() => SPATIAL.has(look.value.kind))
   font-size: 0.6875rem;
   opacity: 0.45;
   pointer-events: none;
+}
+
+/* Above the timeline, when there is one: it would otherwise lie across the buttons. */
+.visual__hint--raised {
+  bottom: 38px;
 }
 </style>

@@ -34,5 +34,12 @@
   },
   "Table": {
     "empty": "Keine Zeilen"
+  },
+  "Timeline": {
+    "back": "Vorheriger Zeitraum",
+    "forward": "Nächster Zeitraum",
+    "play": "Abspielen",
+    "pause": "Anhalten",
+    "period": "Zeitraum"
   }
 }

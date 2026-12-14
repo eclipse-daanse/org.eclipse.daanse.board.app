@@ -35,7 +35,13 @@ export const VisualKind = {
   WATERFALL: 'WATERFALL',
   CHORD: 'CHORD',
   BOXPLOT: 'BOXPLOT',
-  CUBE: 'CUBE'
+  CUBE: 'CUBE',
+  CANDLESTICK: 'CANDLESTICK',
+  SANKEY3D: 'SANKEY3D',
+  BAR: 'BAR',
+  LINE: 'LINE',
+  AREA: 'AREA',
+  PIE: 'PIE'
 } as const;
 
 export type VisualKind = typeof VisualKind[keyof typeof VisualKind];
@@ -64,5 +70,11 @@ export function getVisualKindByLiteral(literal: string): VisualKind | undefined 
   if (literal === 'chord') return VisualKind.CHORD;
   if (literal === 'boxplot') return VisualKind.BOXPLOT;
   if (literal === 'cube') return VisualKind.CUBE;
+  if (literal === 'candlestick') return VisualKind.CANDLESTICK;
+  if (literal === 'sankey3d') return VisualKind.SANKEY3D;
+  if (literal === 'bar') return VisualKind.BAR;
+  if (literal === 'line') return VisualKind.LINE;
+  if (literal === 'area') return VisualKind.AREA;
+  if (literal === 'pie') return VisualKind.PIE;
   return undefined;
 }

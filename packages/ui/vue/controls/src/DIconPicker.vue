@@ -29,9 +29,11 @@ import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 import DIcon from './DIcon.vue'
 import DField from './DField.vue'
 import { useText } from './useText'
+import { useTeleportTarget } from './teleport'
 
 const model = defineModel<string>({ default: '' })
 const t = useText()
+const { to: teleportTo, disabled: teleportOff } = useTeleportTarget()
 
 const props = withDefaults(
   defineProps<{
@@ -193,10 +195,10 @@ function commitTyped() {
       </button>
     </div>
 
-    <Teleport to="body">
+    <Teleport :to="teleportTo" :disabled="teleportOff" defer>
       <template v-if="open">
         <div class="picker__catch" @click="open = false" />
-        <div ref="panel" class="sheet" role="dialog" :aria-label="t('IconPicker.choose', 'Choose icon')">
+        <div ref="panel" class="sheet daanse-widget" role="dialog" :aria-label="t('IconPicker.choose', 'Choose icon')">
           <div class="sheet__search">
             <input v-model="search" type="search" :placeholder="t('IconPicker.search', 'Search icon…')" autofocus />
           </div>

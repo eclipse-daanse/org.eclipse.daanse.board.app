@@ -56,5 +56,8 @@ export interface ChartSettings extends EObject {
   xTicksHorizontal?: VariableWrapper<boolean>;
   xTicksLimit?: VariableWrapper<number>;
   dateDisplayFormat?: VariableWrapper<string>;
+  timeline?: VariableWrapper<boolean>;
+  autoplay?: VariableWrapper<boolean>;
+  frameDuration?: VariableWrapper<number>;
 
 }

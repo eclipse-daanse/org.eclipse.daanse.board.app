@@ -32,11 +32,27 @@ export interface Table {
   rowLevels?: Map<string, string[]>
   /** The same for a column, by its header. */
   columnLevels?: Map<string, string[]>
+  /**
+   * Where in a row's tuple the member of time stands, when every row has one
+   * there and something beside it: Drink - Q1 has it at 1. Only the source
+   * can say which member is time - XMLA from the levels' types - and without
+   * that there is none; no caption is taken for a year.
+   */
+  rowTime?: number
+  /** The same for the columns: a header of Unit Sales - Q1, or of Q1 alone. */
+  columnTime?: number
 }
 
 export function asTable(data: unknown): Table | null {
   if (!data || typeof data !== 'object') return null
-  const held = data as { headers?: unknown; rows?: unknown; items?: unknown; rowProperties?: unknown; columnProperties?: unknown }
+  const held = data as {
+    headers?: unknown
+    rows?: unknown
+    items?: unknown
+    rowProperties?: unknown
+    columnProperties?: unknown
+    timeLevels?: unknown
+  }
   const headers = Array.isArray(held.headers) ? held.headers.map((each) => String(each ?? '')) : []
   if (!headers.length) return null
   let rows: unknown[][]
@@ -52,12 +68,38 @@ export function asTable(data: unknown): Table | null {
   const columnLevels = levelsOf(held.columnProperties)
   if (rowLevels) table.rowLevels = rowLevels
   if (columnLevels) table.columnLevels = columnLevels
+  const time = new Set(Array.isArray(held.timeLevels) ? held.timeLevels.map(String) : [])
+  if (time.size) {
+    // A row of time alone is a category of its own, not a frame: a line of quarters stays a line.
+    const rowTime = timeAt(held.rowProperties, time, 2)
+    const columnTime = timeAt(held.columnProperties, time, 1)
+    if (rowTime !== undefined) table.rowTime = rowTime
+    if (columnTime !== undefined) table.columnTime = columnTime
+  }
   return table
 }
 
 interface Member {
   Caption: string
   UName?: string
+  /** The member's level, by its unique name. */
+  LName?: string
+}
+
+/**
+ * The place in a tuple where every tuple has a member of time, if there is
+ * one, among tuples of at least `least` members. The first such place: a
+ * tuple of two time hierarchies plays the outer one.
+ */
+function timeAt(properties: unknown, time: Set<string>, least: number): number | undefined {
+  if (!properties || typeof properties !== 'object') return undefined
+  const tuples = Object.values(properties as Record<string, unknown>).map((held) => (Array.isArray(held) ? held : [held]))
+  if (!tuples.length || !tuples.every((members) => members.length >= least && members.every(isMember))) return undefined
+  const width = Math.min(...tuples.map((members) => members.length))
+  for (let at = 0; at < width; at++) {
+    if (tuples.every((members) => time.has(String((members[at] as Member).LName ?? '')))) return at
+  }
+  return undefined
 }
 
 const isMember = (value: unknown): value is Member =>
