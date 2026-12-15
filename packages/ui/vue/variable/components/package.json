@@ -39,7 +39,7 @@
     "reflect-metadata": "^0.2.2"
   },
   "devDependencies": {
-    "@types/lodash": "^4.17.16",
+    "@types/lodash": "^4.17.28",
     "@vitejs/plugin-vue": "^5.2.3",
     "typescript": "^5.8.2",
     "vite": "6.4.5",
