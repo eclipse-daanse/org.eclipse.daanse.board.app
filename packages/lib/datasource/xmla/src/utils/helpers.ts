@@ -35,14 +35,6 @@ export function extractDataByPath(data: any, path: string) {
   return currentValue
 }
 
-export function optionalArrayToArray(el: any): any[] {
-  if (Array.isArray(el)) return el
-  if (el) {
-    return [el]
-  }
-  return []
-}
-
 export function transposeArray(array: any[][]): any[][] {
   return array[0].map((_, colIndex) => array.map(row => row[colIndex]))
 }

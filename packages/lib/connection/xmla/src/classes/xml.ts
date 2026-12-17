@@ -19,7 +19,7 @@ import { rowToRecord } from '@eclipse-daanse/xmla-workbench-adapter'
 import type { EClass } from '@emfts/core'
 
 import { readableFault } from '../client/fault'
-import { toLegacyEnvelope, toLegacyRecord } from '../client/legacyEnvelope'
+import { toLegacyEnvelope, toLegacyRecord } from 'org.eclipse.daanse.board.app.lib.xmla.answer'
 import { propertyList, statement, xmlaModels } from '../client/models'
 import { AbortableFetchTransport, bounded } from '../client/transport'
 

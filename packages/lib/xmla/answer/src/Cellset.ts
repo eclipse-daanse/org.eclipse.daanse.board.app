@@ -11,7 +11,7 @@
  *   Smart City Jena
  **********************************************************************/
 
-import { optionalArrayToArray } from './helpers'
+import { optionalArrayToArray } from './array'
 
 /** A node of the answer in the former SOAP client's shape - untyped, as that client left it. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

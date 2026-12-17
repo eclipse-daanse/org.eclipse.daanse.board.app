@@ -23,19 +23,16 @@
  */
 
 import type { DatasourceRepository, IDataRetrieveable } from 'org.eclipse.daanse.board.app.lib.api.datasource'
-import { numericValue, type CellsetMember, type CellsetPosition, type SliceMatrix } from 'org.eclipse.daanse.board.app.lib.datasource.xmla'
+import { chartTable, LABEL_COLUMN as CHART_LABEL_COLUMN, type CellsetMember, type CellsetPosition, type ChartTable, type SliceMatrix } from 'org.eclipse.daanse.board.app.lib.xmla.answer'
 
 /** The service the datasource type resolves its store through. */
 export const ANSWER_SOURCE = 'WorkbenchAnswerSource'
 /** The datasource type - registered by this bundle, in this frame only. */
 export const ANSWER_TYPE = 'workbench.answer'
 /** The table's label column; not a caption any answer can carry. */
-export const LABEL_COLUMN = '\u0000label'
+export const LABEL_COLUMN = CHART_LABEL_COLUMN
 
-export interface AnswerTable {
-  headers: string[]
-  rows: unknown[][]
-  items: Record<string, unknown>[]
+export interface AnswerTable extends ChartTable {
   /**
    * The members behind each row and column, by its caption, as an XMLA
    * source hands them on: a chart reads the levels of a row from them, and
@@ -56,42 +53,21 @@ export interface AnswerMember {
 
 const memberOf = (member: CellsetMember): AnswerMember => ({ Caption: member.caption, UName: member.uniqueName, LName: member.levelName })
 
-/** Captions made unique: the composer keys rows and series by them. */
-function unique(labels: string[]): string[] {
-  const seen = new Map<string, number>()
-  return labels.map(label => {
-    const count = (seen.get(label) ?? 0) + 1
-    seen.set(label, count)
-    return count === 1 ? label : `${label} (${count})`
-  })
-}
-
 /**
- * The slice on screen as the composer's table. `valueLabel` names the one
- * series of an answer that has no rows; `timeLevels`, from the cube's
- * metadata, which of its levels are time.
+ * The slice on screen as the composer's table, read the way every chart of
+ * an answer is (lib.xmla.answer). `valueLabel` names the one series of an
+ * answer that has no rows; `timeLevels`, from the cube's metadata, which of
+ * its levels are time.
  */
 export function answerTable(matrix: SliceMatrix, valueLabel: string, timeLevels: string[] = []): AnswerTable {
+  const table = chartTable(matrix, { valueLabel })
   const byRows = matrix.rows.length > 0
-  const labels = unique(byRows ? matrix.rows.map(r => r.label) : matrix.columns.map(c => c.label))
-  const series = byRows ? unique(matrix.columns.map(c => c.label)) : [valueLabel]
-  const value = (row: number, column: number) => {
-    const cell = byRows ? matrix.cells[row]?.[column] : matrix.cells[0]?.[row]
-    // An empty cell is a gap in the line, not a zero.
-    return numericValue(cell ?? null) ?? undefined
-  }
-  const items = labels.map((label, row) => {
-    const item: Record<string, unknown> = { [LABEL_COLUMN]: label }
-    series.forEach((name, column) => (item[name] = value(row, column)))
-    return item
-  })
-  const headers = [LABEL_COLUMN, ...series]
+  const labels = table.items.map(item => String(item[LABEL_COLUMN]))
+  const series = table.headers.slice(1)
   const properties = (captions: string[], positions: CellsetPosition[]) =>
     Object.fromEntries(captions.map((caption, at) => [caption, (positions[at]?.members ?? []).map(memberOf)]))
   return {
-    headers,
-    items,
-    rows: items.map(item => headers.map(h => item[h])),
+    ...table,
     rowProperties: properties(labels, byRows ? matrix.rows : matrix.columns),
     columnProperties: byRows ? properties(series, matrix.columns) : {},
     timeLevels,
