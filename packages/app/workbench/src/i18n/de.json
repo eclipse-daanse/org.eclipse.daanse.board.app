@@ -292,6 +292,7 @@
     "hideSettings": "Einstellungen ausblenden",
     "noComposer": "Der Diagramm-Composer des Boards ist nicht geladen.",
     "value": "Wert",
+    "pngHint": "Das Diagramm als Bild speichern (PNG)",
     "drawnWith": "Gezeichnet mit",
     "widget": {
       "ChartWidget": "Diagramm",
