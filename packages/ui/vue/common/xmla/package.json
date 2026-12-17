@@ -41,7 +41,7 @@
     "@rollup/plugin-commonjs": "^29.1.1",
     "@vitejs/plugin-vue": "^5.2.3",
     "typescript": "^5.8.2",
-    "vite": "6.4.5",
+    "vite": "6.4.6",
     "vite-plugin-dts": "4.5.4",
     "vite-plugin-libcss": "^1.1.1"
   },
