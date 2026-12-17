@@ -87,7 +87,9 @@
     "timeGroup": "Zeit",
     "timeline": "Zeit als Zeitleiste abspielen",
     "autoplay": "Von selbst abspielen",
-    "frameDuration": "Zeit je Zeitraum (ms)"
+    "frameDuration": "Zeit je Zeitraum (ms)",
+    "colourGroup": "Farben",
+    "palette": "Farben der Reihen"
   },
   "Options": {
     "borderDash": {

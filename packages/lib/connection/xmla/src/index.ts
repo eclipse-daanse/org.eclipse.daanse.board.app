@@ -71,3 +71,6 @@ export {
   type XmlaExchange,
   type XmlaTrafficListener,
 }
+
+/* An Office Data Connection file, for opening the cube in Excel. */
+export { writeOdc, odcConnectionString, odcFileName, type OdcSource, type OdcOptions } from './classes/odc'

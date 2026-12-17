@@ -75,7 +75,7 @@ export interface RunResult {
   error?: string
 }
 
-export type ResultViewKind = 'pivot' | 'grid' | 'chart' | 'list' | 'raw'
+export type ResultViewKind = 'pivot' | 'grid' | 'chart' | 'cube' | 'list' | 'raw'
 /** Which of the board's widgets draws the chart view: the Chart.js chart, the visual widget's kinds, or two parts of the answer compared. */
 export type ChartWidgetKind = 'ChartWidget' | 'VisualWidget' | 'VisualCompareWidget'
 

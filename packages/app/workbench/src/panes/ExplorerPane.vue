@@ -25,6 +25,7 @@ import { DiscoverExplorer, FunctionBrowser, MetadataTree, type FunctionEntry } f
 import { WORKBENCH } from '../state/workbench'
 import { EDITORS } from '../state/editors'
 import MetadataSearch from '../components/MetadataSearch.vue'
+import PerspectiveBar from '../components/PerspectiveBar.vue'
 
 const emit = defineEmits<{
   (event: 'inspect', entry: { title: string; kind: string; row: Record<string, unknown> }): void
@@ -76,6 +77,7 @@ const serverVersion = computed(() => (wb.activeId.value ? wb.connections.value.f
 
     <div v-show="tab === 'cube'" class="explorer-pane__body">
       <template v-if="wb.cube.value">
+        <PerspectiveBar />
         <MetadataSearch @insert="insert" @inspect="entry => emit('inspect', entry)" />
         <div class="explorer-pane__tree">
           <MetadataTree

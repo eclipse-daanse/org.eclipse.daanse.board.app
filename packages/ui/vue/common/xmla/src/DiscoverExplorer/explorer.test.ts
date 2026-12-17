@@ -11,7 +11,7 @@
  *   Smart City Jena
  **********************************************************************/
 import { describe, expect, it } from 'vitest'
-import { dataTypeName, isMeasuresDimension, restrictionNames, rowLabel, scopesOf } from './explorer'
+import { baseCubeOf, cubeFamilies, dataTypeName, isMeasuresDimension, restrictionNames, rowLabel, scopesOf } from './explorer'
 import {
   entryGroupLabel,
   groupFunctions,
@@ -159,3 +159,33 @@ describe('the functions', () => {
     ])
   })
 })
+
+/* As the SSAS demo answers MDSCHEMA_CUBES for Adventure Works. */
+const CUBES = [
+  { CUBE_NAME: 'Adventure Works', CUBE_CAPTION: 'Adventure Works', BASE_CUBE_NAME: '' },
+  { CUBE_NAME: 'Channel Sales', CUBE_CAPTION: 'Channel Sales', BASE_CUBE_NAME: 'Adventure Works' },
+  { CUBE_NAME: 'Finance', CUBE_CAPTION: 'Finance', BASE_CUBE_NAME: 'Adventure Works' },
+  { CUBE_NAME: 'Mined Customers', CUBE_CAPTION: 'Mined Customers' },
+  { CUBE_NAME: 'Budget', CUBE_CAPTION: 'Budget', BASE_CUBE_NAME: 'Planning' },
+  { CUBE_NAME: 'Sales', BASE_CUBE_NAME: 'Sales' },
+]
+
+describe('cubes and their perspectives', () => {
+  it('tells a perspective by the cube it names', () => {
+    expect(baseCubeOf(CUBES[1])).toBe('Adventure Works')
+    expect(baseCubeOf(CUBES[0])).toBeUndefined()
+    expect(baseCubeOf(CUBES[3])).toBeUndefined()
+    // Some servers name a cube as its own base.
+    expect(baseCubeOf(CUBES[5])).toBeUndefined()
+  })
+
+  it('puts each perspective under its cube, and keeps one whose cube is not listed', () => {
+    const families = cubeFamilies(CUBES)
+    expect(families.map(f => f.name)).toEqual(['Adventure Works', 'Mined Customers', 'Budget', 'Sales'])
+    expect(families[0]!.perspectives.map(p => p.name)).toEqual(['Channel Sales', 'Finance'])
+    expect(families[0]!.perspectives[0]!.base).toBe('Adventure Works')
+    expect(families[2]!.base).toBe('Planning')
+    expect(families[3]!.caption).toBe('Sales')
+  })
+})
+
