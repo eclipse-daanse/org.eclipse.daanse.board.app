@@ -71,7 +71,12 @@
     "measures": "Measures",
     "restrictions": "Restrictions: {{names}}",
     "noRestrictions": "Takes no restrictions",
-    "branchFailed": "Could not be read: {{error}}"
+    "branchFailed": "Could not be read: {{error}}",
+    "perspectives": "Perspectives",
+    "perspectiveCount_one": "{{count}} perspective",
+    "perspectiveCount_other": "{{count}} perspectives",
+    "perspectiveOf": "Perspective of {{cube}}",
+    "usePerspective": "use this perspective"
   },
   "Functions": {
     "filter": "Filter functions…",

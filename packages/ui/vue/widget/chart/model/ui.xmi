@@ -74,6 +74,14 @@ from, so they still come from the hand-written component beside this.
           placeholder="chart:Form.seriesSettingsHint"/>
     </fields>
 
+    <!-- The colours of the series in order; a colour a series sets wins -->
+    <fields xsi:type="uimodel:GroupWidget" name="colourGroup" layout="VERTICAL" label="chart:Form.colourGroup">
+      <fields xsi:type="uimodel:InputWidget"
+          name="palette"
+          feature="http://org.eclipse.daanse.board.app.ui.vue.widget.chart#//ChartSettings/palette"
+          label="chart:Form.palette"/>
+    </fields>
+
     <fields xsi:type="uimodel:GroupWidget" name="lineGroup" layout="VERTICAL" label="chart:Form.lineGroup">
       <fields xsi:type="uimodel:InputWidget"
           name="borderColor"
