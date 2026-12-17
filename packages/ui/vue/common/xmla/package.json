@@ -57,6 +57,7 @@
     },
     "./package.json": "./package.json",
     "./manifest.json": "./manifest.json",
+    "./src/CubeView/testing": "./src/CubeView/testing.ts",
     "./*": "./*"
   }
 }
