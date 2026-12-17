@@ -15,7 +15,7 @@ import { describe, expect, it } from 'vitest'
 import { parseCellset, type Cellset } from 'org.eclipse.daanse.board.app.lib.datasource.xmla'
 import { AFRICA, AIR, ASIA, LAST, PACKAGES, Q1, Q2, RAIL, cellsetOf, member, textbook } from './testing'
 import { cubeFaces, cubeShape, fitLayout, hierarchyCaption, placeOn, rotate, toggle, NOTHING } from './cube'
-import sales from '../../../../../../lib/datasource/xmla/src/utils/__fixtures__/sales-4-axes.json'
+import sales from '../../../../../../lib/xmla/answer/src/__fixtures__/sales-4-axes.json'
 
 describe('cubeShape', () => {
   const shape = cubeShape(textbook)
