@@ -150,7 +150,7 @@
     "org.eclipse.daanse.board.app.workbench": "^0.0.1-next.1"
   },
   "devDependencies": {
-    "@playwright/test": "^1.66.0",
+    "@playwright/test": "^1.66.1",
     "@rollup/plugin-alias": "^6.1.0",
     "@tailwindcss/postcss": "^4.1.7",
     "@tailwindcss/vite": "^4.1.4",
@@ -167,13 +167,13 @@
     "cross-env": "10.1.0",
     "eslint": "^10.4.1",
     "eslint-plugin-oxlint": "^1.97.0",
-    "eslint-plugin-playwright": "^2.2.0",
+    "eslint-plugin-playwright": "^2.12.3",
     "eslint-plugin-vue": "~10.13.0",
     "jiti": "^2.4.2",
     "jsdom": "^29.1.1",
     "npm-run-all2": "^8.0.1",
     "oxlint": "^1.97.0",
-    "prettier": "3.10.2",
+    "prettier": "3.10.3",
     "tailwindcss": "^4.1.5",
     "terser": "^5.51.4",
     "typescript": "~5.9.2",
@@ -181,7 +181,7 @@
     "vite-plugin-dts": "4.5.4",
     "vite-plugin-vue-devtools": "^8.0.5",
     "vitest": "5.0.5",
-    "vue-tsc": "^3.4.1"
+    "vue-tsc": "^3.4.3"
   },
   "gitHead": "c5d831f34534a4bff713917fedce8c09892d5a24",
   "publishConfig": {
