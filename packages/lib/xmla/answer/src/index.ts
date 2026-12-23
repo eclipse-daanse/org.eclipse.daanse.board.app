@@ -48,3 +48,19 @@ export {
   type DataTable,
   type ChartDataOptions,
 } from './transform'
+export {
+  answeredHierarchies,
+  dimensionOf,
+  whereClauseOf,
+  defaultMembersOf,
+  defaultMembersStatement,
+  hierarchyLabel,
+  resolveDefaults,
+  xmlaQueryDetails,
+  cubeOf,
+  type CubeContext,
+  type CubeDimension,
+  type CubeHierarchy,
+  type DefaultsSource,
+  type QueryDetailsOptions,
+} from './details'

@@ -68,4 +68,6 @@ export {
   type ActivatableModule,
 }
 export type { DataShape, Reads } from './api/DataShape'
+export { describesQueries, forwardedQueries } from './api/QueryDetails'
+export type { QueryDefaults, QueryDescribing, QueryDetails, QueryDimension, QueryHierarchy, QueryPlace } from './api/QueryDetails'
 export type { ServiceId, ServiceOf } from '@eclipse-daanse/tsm'

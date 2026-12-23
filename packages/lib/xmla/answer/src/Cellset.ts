@@ -56,7 +56,7 @@ export interface CellsetAxis {
 export interface Cellset {
   /** COLUMNS, ROWS, PAGES, CHAPTERS - as many as the query asked for. */
   axes: CellsetAxis[]
-  /** By CellOrdinal; a cell the server sent no value for is absent. */
+  /** By CellOrdinal; a cell the server sent neither value nor text for is absent. */
   cells: Record<string, LegacyNode>
   /** The rest of <root>, for a slice to be rebuilt from. */
   slicerAxis: LegacyNode
@@ -78,6 +78,8 @@ export interface CellValue {
   formatString: string | null
   foreColor: string | null
   backColor: string | null
+  /** The server's reason, for a cell that could not be calculated. */
+  error?: string
 }
 
 export const KEY_SEPARATOR = '\u001f'
@@ -92,6 +94,33 @@ function textOf(value: LegacyNode): string | null {
   // An empty element arrives as an object holding only its attributes.
   if (typeof value === 'object') return null
   return String(value)
+}
+
+/**
+ * Why a cell has no value: Analysis Services puts the error where the value
+ * would be. Null for a cell that has one, or is simply empty.
+ */
+export function cellErrorOf(value: unknown): string | null {
+  const error = (value as LegacyNode)?.Error
+  if (!error) return null
+  return textOf(error.Description) ?? textOf(error.__attrs?.Description) ?? textOf(error.ErrorCode) ?? 'error'
+}
+
+/** What a cell that failed reads as, in every view of an answer. */
+export const CELL_ERROR = '#Error'
+
+/**
+ * A cell property's colour as CSS. MDX counts it as RGB() does - red in the
+ * lowest byte - so 255 is red, not blue. Undefined for none.
+ */
+export function cellColorOf(value: unknown): string | undefined {
+  if (value === undefined || value === null) return undefined
+  const text = String(value).trim()
+  if (/^#[0-9a-f]{3,8}$/i.test(text)) return text
+  const n = parseInt(text)
+  if (Number.isNaN(n) || n < 0) return undefined
+  const byte = (shift: number) => ((n >> shift) & 0xff).toString(16).padStart(2, '0')
+  return `#${byte(0)}${byte(8)}${byte(16)}`
 }
 
 function memberOf(raw: LegacyNode): CellsetMember {
@@ -141,7 +170,8 @@ export function parseCellset(response: LegacyNode): Cellset | null {
   const cells: Record<string, LegacyNode> = {}
   for (const cell of optionalArrayToArray(root.CellData?.Cell)) {
     const ordinal = cell?.__attrs?.CellOrdinal
-    if (ordinal !== undefined && cell.Value !== undefined) cells[ordinal] = cell
+    // A cell may come as its text alone: a format's word for NULL, or a query that asks for no VALUE.
+    if (ordinal !== undefined && (cell.Value !== undefined || textOf(cell.FmtValue) !== null)) cells[ordinal] = cell
   }
 
   const axesInfo = optionalArrayToArray(root.OlapInfo?.AxesInfo?.AxisInfo)
@@ -157,6 +187,20 @@ export function parseCellset(response: LegacyNode): Cellset | null {
 
 export function axisCount(cellset: Cellset): number {
   return cellset.axes.length
+}
+
+/**
+ * An answer without axes - `SELECT FROM [Sales]` - as one of a single
+ * column, so whatever draws a table can draw its one cell. The column is
+ * the measure where the slicer names it, else the caption given.
+ */
+export function withColumn(cellset: Cellset, caption: string): Cellset {
+  if (cellset.axes.length) return cellset
+  const inSlicer = optionalArrayToArray(cellset.slicerAxis?.Tuples?.Tuple)
+    .flatMap((tuple: LegacyNode) => optionalArrayToArray(tuple?.Member))
+    .find((member: LegacyNode) => member?.__attrs?.Hierarchy === '[Measures]')
+  const raw = { Member: inSlicer ?? { UName: '[Measures]', Caption: caption, LName: '', LNum: '0', __attrs: { Hierarchy: '[Measures]' } } }
+  return { ...cellset, axes: [{ ordinal: 0, rawTuples: [raw], positions: [positionOf(raw, 0)] }] }
 }
 
 /** The positions of an axis; none for an axis the query did not ask for. */
@@ -207,9 +251,12 @@ export function getCell(cellset: Cellset, coords: number[], locale: string = DEF
   if (ordinal < 0) return null
   const raw = cellset.cells[ordinal]
   if (!raw) return null
-  const text = textOf(raw.Value)
+  const error = cellErrorOf(raw.Value)
+  if (error) return { value: CELL_ERROR, formatted: CELL_ERROR, error, formatString: null, foreColor: null, backColor: null }
+  const text = textOf(raw.Value) ?? textOf(raw.FmtValue)
   if (text === null) return null
-  const value = numberOf(text) ?? text
+  const isText = raw.Value === undefined || raw.__attrs?.ValueType === 'string'
+  const value = (isText ? null : numberOf(text)) ?? text
   return {
     value,
     // Not every server sends FmtValue; a number then reads as the table shows it.
@@ -223,6 +270,55 @@ export function getCell(cellset: Cellset, coords: number[], locale: string = DEF
 /** The numeric value of a cell; null for an empty or a non-numeric one. */
 export function numericValue(cell: CellValue | null): number | null {
   return cell && typeof cell.value === 'number' ? cell.value : null
+}
+
+/** A member's place in its hierarchy, from its unique name: [Time].[1997].[Q1] is 1997 › Q1. */
+export function memberPath(uniqueName: string): string {
+  const parts = (uniqueName.match(/\[(?:[^\]]|\]\])*\]/g) ?? [uniqueName]).map(p => p.replace(/^\[|\]$/g, '').replace(/\]\]/g, ']'))
+  return parts.length > 1 ? parts.slice(1).join(' › ') : parts[0]!
+}
+
+/**
+ * What a member is called beside others of its caption: its place in the
+ * hierarchy where that is told by names, and its caption with the key where
+ * the server names it by one - [Product].[Product].&[232] alone says nothing
+ * to whoever reads it.
+ */
+export function memberName(uniqueName: string, caption: string): string {
+  const keys = /(?:&\[(?:[^\]]|\]\])*\])+$/.exec(uniqueName)?.[0].match(/\[(?:[^\]]|\]\])*\]/g)
+  if (!keys || !caption.trim()) return memberPath(uniqueName)
+  return `${caption.trim()} (${keys.map(key => key.slice(1, -1).replace(/\]\]/g, ']')).join(', ')})`
+}
+
+/**
+ * The positions of an axis, labelled so that each can be told from the
+ * others: a caption that stands for two members at its place in the tuple -
+ * Q1 of 1997 and of 1998 - is written as the member's path.
+ */
+export function labelsOf(cellset: Cellset, axis: number): string[] {
+  return [...labelsOfPositions(positionsOf(cellset, axis)).values()]
+}
+
+/** labelsOf, for positions taken out of their answer - a slice's rows. */
+export function labelsOfPositions(positions: CellsetPosition[]): Map<CellsetPosition, string> {
+  const meanings = new Map<string, Set<string>>()
+  const place = (member: CellsetMember, at: number) => `${at}${KEY_SEPARATOR}${member.caption}`
+  for (const { members } of positions) {
+    members.forEach((member, at) => {
+      const key = place(member, at)
+      if (!meanings.has(key)) meanings.set(key, new Set())
+      meanings.get(key)!.add(member.uniqueName)
+    })
+  }
+  const isShared = (member: CellsetMember, at: number) => meanings.get(place(member, at))!.size > 1
+  return new Map(
+    positions.map(position => [
+      position,
+      position.members.some(isShared)
+        ? position.members.map((m, at) => (isShared(m, at) ? memberName(m.uniqueName, m.caption) : m.caption)).join(LABEL_SEPARATOR)
+        : position.label,
+    ]),
+  )
 }
 
 export interface SliceMatrix {
@@ -328,9 +424,11 @@ export interface AxisOption {
 /** An axis as one list for a dropdown: in tree order, each position with its depth. */
 export function axisOptions(positions: CellsetPosition[]): AxisOption[] {
   const options: AxisOption[] = []
+  // Under its parent a caption is clear enough; at the top nothing says whose Q1 it is.
+  const labels = labelsOfPositions(positions)
   const walk = (nodes: AxisTreeNode[], depth: number) => {
     for (const node of nodes) {
-      options.push({ index: node.position.index, label: node.position.label, depth })
+      options.push({ index: node.position.index, label: depth ? node.position.label : (labels.get(node.position) ?? node.position.label), depth })
       walk(node.children, depth + 1)
     }
   }
@@ -341,8 +439,20 @@ export function axisOptions(positions: CellsetPosition[]): AxisOption[] {
 /** Whether a position has a child on the same axis. */
 export function hasChildren(positions: CellsetPosition[], position: CellsetPosition): boolean {
   if (position.members.length !== 1) return false
-  const name = position.members[0].uniqueName
-  return positions.some(p => p.members.length === 1 && p.members[0].parentUniqueName === name)
+  const member = position.members[0]
+  /*
+   * A statement that asks for no PARENT_UNIQUE_NAME is answered without it.
+   * The unique name then says who is under whom where it is a path, and the
+   * order where it is a key: a deeper member right after this one is its own.
+   */
+  const next = positions[positions.indexOf(position) + 1]
+  return positions.some(p => {
+    if (p.members.length !== 1) return false
+    const other = p.members[0]
+    if (other.parentUniqueName) return other.parentUniqueName === member.uniqueName
+    if (other.hierarchy !== member.hierarchy || other.levelNumber <= member.levelNumber) return false
+    return p === next || other.uniqueName.startsWith(`${member.uniqueName}.`)
+  })
 }
 
 // MDLEVEL_TYPE_TIME: every time level type (years, quarters, months ...) carries it.
@@ -743,22 +853,24 @@ export function cellsetToCsv(cellset: Cellset): string {
   const columns = positionsOf(cellset, 0)
   if (cellset.axes.length <= 2) {
     const rows = cellset.axes.length > 1 ? positionsOf(cellset, 1) : []
-    const header = ['', ...columns.map(column => column.label)]
+    const rowLabels = labelsOf(cellset, 1)
+    const header = ['', ...labelsOf(cellset, 0)]
     const body = (rows.length ? rows : [null]).map(row => [
-      row?.label ?? '',
+      row ? rowLabels[row.index] : '',
       ...columns.map(column => getCell(cellset, [column.index, row?.index ?? 0])?.value ?? ''),
     ])
     return toCsv([header, ...body])
   }
   // Each axis is called by what it holds, so a reordered answer still reads right.
   const header = [...cellset.axes.map(axisHeading), 'Value', 'Formatted']
+  const labels = cellset.axes.map((_, axis) => labelsOf(cellset, axis))
   const lines: unknown[][] = [header]
   const sizes = cellset.axes.map(axis => axis.positions.length)
   const total = sizes.reduce((a, b) => a * b, 1)
   for (let ordinal = 0; ordinal < total; ordinal++) {
     const coords = coordinatesOf(sizes, ordinal)
     const cell = getCell(cellset, coords)
-    lines.push([...coords.map((at, axis) => cellset.axes[axis].positions[at]?.label ?? ''), cell?.value ?? '', cell?.formatted ?? ''])
+    lines.push([...coords.map((at, axis) => labels[axis][at] ?? ''), cell?.value ?? '', cell?.formatted ?? ''])
   }
   return toCsv(lines)
 }

@@ -1,0 +1,70 @@
+[
+  {
+    "DIMENSION_UNIQUE_NAME": "[Customer]",
+    "DIMENSION_CAPTION": "Customer"
+  },
+  {
+    "DIMENSION_UNIQUE_NAME": "[Date]",
+    "DIMENSION_CAPTION": "Date"
+  },
+  {
+    "DIMENSION_UNIQUE_NAME": "[Delivery Date]",
+    "DIMENSION_CAPTION": "Delivery Date"
+  },
+  {
+    "DIMENSION_UNIQUE_NAME": "[Employee]",
+    "DIMENSION_CAPTION": "Employee"
+  },
+  {
+    "DIMENSION_UNIQUE_NAME": "[Geography]",
+    "DIMENSION_CAPTION": "Geography"
+  },
+  {
+    "DIMENSION_UNIQUE_NAME": "[Internet Sales Order Details]",
+    "DIMENSION_CAPTION": "Internet Sales Order Details"
+  },
+  {
+    "DIMENSION_UNIQUE_NAME": "[Measures]",
+    "DIMENSION_CAPTION": "Measures"
+  },
+  {
+    "DIMENSION_UNIQUE_NAME": "[Product]",
+    "DIMENSION_CAPTION": "Product"
+  },
+  {
+    "DIMENSION_UNIQUE_NAME": "[Promotion]",
+    "DIMENSION_CAPTION": "Promotion"
+  },
+  {
+    "DIMENSION_UNIQUE_NAME": "[Reseller]",
+    "DIMENSION_CAPTION": "Reseller"
+  },
+  {
+    "DIMENSION_UNIQUE_NAME": "[Reseller Sales Order Details]",
+    "DIMENSION_CAPTION": "Reseller Sales Order Details"
+  },
+  {
+    "DIMENSION_UNIQUE_NAME": "[Sales Channel]",
+    "DIMENSION_CAPTION": "Sales Channel"
+  },
+  {
+    "DIMENSION_UNIQUE_NAME": "[Sales Reason]",
+    "DIMENSION_CAPTION": "Sales Reason"
+  },
+  {
+    "DIMENSION_UNIQUE_NAME": "[Sales Summary Order Details]",
+    "DIMENSION_CAPTION": "Sales Summary Order Details"
+  },
+  {
+    "DIMENSION_UNIQUE_NAME": "[Sales Territory]",
+    "DIMENSION_CAPTION": "Sales Territory"
+  },
+  {
+    "DIMENSION_UNIQUE_NAME": "[Ship Date]",
+    "DIMENSION_CAPTION": "Ship Date"
+  },
+  {
+    "DIMENSION_UNIQUE_NAME": "[Source Currency]",
+    "DIMENSION_CAPTION": "Source Currency"
+  }
+]

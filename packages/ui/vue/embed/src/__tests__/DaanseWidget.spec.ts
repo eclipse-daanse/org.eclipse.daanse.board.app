@@ -227,3 +227,47 @@ describe('mountWidget', () => {
     element.remove()
   })
 })
+
+describe('the query details of an embedded widget', () => {
+  const query = {
+    language: 'MDX',
+    statement: 'SELECT {[Measures].[Unit Sales]} ON COLUMNS FROM [Sales]',
+    server: 'https://cube.example/xmla',
+    catalog: 'FoodMart',
+    explicit: [{ hierarchy: '[Measures]', caption: 'Measures', place: 'columns' as const }],
+    defaults: {
+      explicit: [],
+      implicit: [{ hierarchy: '[Time]', caption: 'Time', place: 'default' as const, member: '1997', isAll: false }],
+    },
+  }
+
+  it('are shown under the widget only when asked for, in its language', async () => {
+    const wrapper = mount(DaanseWidget, { props: { kind: 'chart', data: chartData(['a']), query, locale: 'de' } })
+    await flushPromises()
+    expect(wrapper.find('.daanse-embed__query').exists()).toBe(false)
+
+    await wrapper.setProps({ showQueryDetails: true })
+    const footer = wrapper.find('.daanse-embed__query')
+    expect(footer.text()).toContain('Abfragedetails anzeigen')
+    await footer.find('button').trigger('click')
+    await flushPromises()
+    expect(footer.find('pre').text()).toBe(query.statement)
+    expect(footer.text()).toContain('Implizit verwendet:')
+    expect(footer.text()).toContain('Time: 1997')
+    // The chart is still there, above them.
+    expect(wrapper.find('canvas').exists()).toBe(true)
+  })
+
+  it('come and go with mountWidget too', async () => {
+    const element = document.createElement('div')
+    document.body.appendChild(element)
+    const handle = mountWidget(element, { kind: 'chart', data: chartData(['x']), query, showQueryDetails: true })
+    await flushPromises()
+    expect(element.querySelector('.daanse-embed__query')).not.toBeNull()
+    handle.update({ showQueryDetails: false })
+    await flushPromises()
+    expect(element.querySelector('.daanse-embed__query')).toBeNull()
+    handle.unmount()
+    element.remove()
+  })
+})

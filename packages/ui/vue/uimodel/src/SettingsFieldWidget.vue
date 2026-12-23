@@ -49,6 +49,7 @@ import { describeClass, useEObject, useTranslation } from 'org.eclipse.daanse.bo
 import { kindOf, labelOf } from './buildForm'
 import { useHelp, useLabel } from './useLabel'
 import { useSuggestions } from './suggestions'
+import { useHiddenFields } from './hiddenFields'
 
 const props = defineProps<{
   eObject?: EObject
@@ -69,6 +70,7 @@ const { t } = useTranslation('uimodel')
  */
 const localized = useLabel()
 const helpFor = useHelp()
+const isHidden = useHiddenFields()
 
 /*
  * The object the field belongs to, as Vue sees it change.
@@ -565,7 +567,7 @@ const noVariables = computed(() => bindingMode.value && variableNames.value.leng
 </script>
 
 <template>
-  <div v-if="wrapper || !bindable" :class="['field-row', { 'field-row--bound': isBound }]">
+  <div v-if="!isHidden(feature?.getName?.() ?? undefined) && (wrapper || !bindable)" :class="['field-row', { 'field-row--bound': isBound }]">
     <div class="field-row__control">
       <!-- Bound: the variable takes the place of the value -->
       <DSelect

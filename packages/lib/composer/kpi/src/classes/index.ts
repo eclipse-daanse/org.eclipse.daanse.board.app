@@ -11,6 +11,7 @@
  *   Smart City Jena
  **********************************************************************/
 
+import { forwardedQueries, type QueryDescribing, type QueryDetails } from 'org.eclipse.daanse.board.app.lib.core'
 import { BaseDatasource, type IBaseConnectionConfiguration, type ConfigurationOf } from 'org.eclipse.daanse.board.app.lib.datasource.base'
 import {
   DatasourceRepository,
@@ -21,7 +22,7 @@ export interface IKpiComposerConfiguration extends ConfigurationOf<IBaseConnecti
   connectedDatasources?: string[]
 }
 
-export class KpiComposer extends BaseDatasource {
+export class KpiComposer extends BaseDatasource implements QueryDescribing {
   /**
    * Dependencies arrive through the constructor - the factory in this
    * package's activate passes them from the registry. No global lookups.
@@ -34,6 +35,23 @@ export class KpiComposer extends BaseDatasource {
 
   private configuration!: IKpiComposerConfiguration
   private connectedDatasources: string[] = []
+
+  /* The statements behind the data: those of the sources this composes. */
+  private readonly forwarded = forwardedQueries(() =>
+    this.connectedDatasources.filter(Boolean).map((id) => this.datasourceRepository.getDatasource(id)),
+  )
+
+  queryLanguages(): QueryDetails['language'][] {
+    return this.forwarded.queryLanguages()
+  }
+
+  queryDetails(): QueryDetails[] {
+    return this.forwarded.queryDetails()
+  }
+
+  onQueryDetails(listener: () => void): () => void {
+    return this.forwarded.onQueryDetails(listener)
+  }
   public static availableTypes = ["KPI"];
 
   init(configuration: IKpiComposerConfiguration) {

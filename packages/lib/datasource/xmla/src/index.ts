@@ -58,6 +58,8 @@ export function deactivate({ services }: ActivationContext) {
 
 export { XmlaStore, IXmlaStoreConfiguration, XMLA_STORE_FACTORY, factorySymbol }
 export { XmlastorePackage, XmlastoreFactory, IXmlaStoreConfigurationImpl, XMLARequestParamsImpl }
+/* What a server, a catalog and a cube say they are - for the details of a query. */
+export { descriptionsOf, measureGroupDimensionsOf, MetadataStore } from './classes/MetadataStorage'
 /*
  * What an answer is moved to lib.xmla.answer, where it needs no connection
  * and no registry; still offered here, so no consumer has to change.

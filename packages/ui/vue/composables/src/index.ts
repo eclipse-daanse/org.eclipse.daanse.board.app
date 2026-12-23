@@ -90,6 +90,7 @@ export type { ClassDoc, FeatureDoc } from './modelDocs'
  * changes - which is what lets a widget or its texts be deployed later.
  */
 export { useTranslation } from './useTranslation'
+export { useMdxQueries, provideReceivedAnswer, type ReceivedAnswer } from './useMdxQueries'
 export { useLanguage } from './useLanguage'
 export { usePreference, ADVANCED_EDITING } from './usePreference'
 /* Numbers and dates in the language on screen. */

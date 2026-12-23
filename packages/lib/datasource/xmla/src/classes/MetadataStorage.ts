@@ -152,6 +152,39 @@ export class MetadataStore {
     })
   }
 
+  /**
+   * Every hierarchy of the cube, its dimensions and what the server, the
+   * catalog and the cube say they are - for the details of a query: which
+   * hierarchies the statement left to the server, and what they mean.
+   * Asked a dimension at a time, as the explorer does and for the same
+   * reason, and only when those details are opened.
+   */
+  public async loadCubeContext(catalogName: string, cubeName: string): Promise<{
+    hierarchies: MDSchemaHierarchy[]
+    dimensions: MDSchemaDimension[]
+    serverDescription?: string
+    catalogDescription?: string
+    cubeDescription?: string
+    measures: MDSchemaMeasure[]
+    measureGroupDimensions: { MEASUREGROUP_NAME: string; DIMENSION_UNIQUE_NAME: string }[]
+  }> {
+    await this.loadMetadata(catalogName, cubeName)
+    const names = this.storage.dimensions.map(d => d.DIMENSION_UNIQUE_NAME)
+    const [hierarchies, descriptions, measureGroupDimensions] = await Promise.all([
+      Promise.all(names.map(name => this.loadHierarchies(name))).then(lists => lists.flat()),
+      this.api ? descriptionsOf(this.api, this.catalog, this.cube) : Promise.resolve({}),
+      this.api ? measureGroupDimensionsOf(this.api, this.catalog, this.cube) : Promise.resolve([]),
+    ])
+    await this.dimensionDetails
+    return {
+      hierarchies,
+      dimensions: [...this.storage.dimensions],
+      ...descriptions,
+      measures: [...this.storage.measures],
+      measureGroupDimensions,
+    }
+  }
+
   /** A hierarchy's levels, in level order, for the explorer opening it. */
   public async loadHierarchyLevels(hierarchy: string): Promise<MDSchemaLevel[]> {
     const levels = await this.loadLevels(hierarchy)
@@ -421,4 +454,50 @@ function standIn(name: string): MDSchemaDimension {
     // MD_DIMTYPE_MEASURE is 2; the measures are the one dimension the explorer treats apart.
     DIMENSION_TYPE: name === '[Measures]' ? '2' : '0',
   } as MDSchemaDimension
+}
+
+/**
+ * Which dimensions each measure group relates to: what tells whether a
+ * WHERE member reached a measure. Empty on a server without the rowset.
+ */
+export async function measureGroupDimensionsOf(
+  api: { discover(type: string, restrictions: Record<string, string>): Promise<any[]> },
+  catalog: string,
+  cube: string,
+): Promise<{ MEASUREGROUP_NAME: string; DIMENSION_UNIQUE_NAME: string }[]> {
+  try {
+    return await api.discover('MDSCHEMA_MEASUREGROUP_DIMENSIONS', { CATALOG_NAME: catalog, CUBE_NAME: cube })
+  } catch {
+    return []
+  }
+}
+
+/**
+ * What the server, the catalog and the cube say they are, for whoever shows
+ * where an answer came from; nothing where a server will not say.
+ */
+export async function descriptionsOf(
+  api: { discover(type: string, restrictions: Record<string, string>): Promise<any[]> },
+  catalog: string,
+  cube: string,
+): Promise<{ serverDescription?: string; catalogDescription?: string; cubeDescription?: string }> {
+  const quietly = async (ask: () => Promise<any[]>) => {
+    try {
+      return await ask()
+    } catch {
+      return []
+    }
+  }
+  const [sources, catalogs, cubes] = await Promise.all([
+    quietly(() => api.discover('DISCOVER_DATASOURCES', {})),
+    quietly(() => api.discover('DBSCHEMA_CATALOGS', {})),
+    quietly(() => api.discover('MDSCHEMA_CUBES', { CATALOG_NAME: catalog })),
+  ])
+  const text = (value: unknown) => (typeof value === 'string' && value.trim() ? value.trim() : undefined)
+  const described = {
+    serverDescription: text(sources[0]?.DataSourceDescription),
+    catalogDescription: text(catalogs.find((c: { CATALOG_NAME?: string }) => c.CATALOG_NAME === catalog)?.DESCRIPTION),
+    cubeDescription: text(cubes.find((c: { CUBE_NAME?: string }) => c.CUBE_NAME === cube)?.DESCRIPTION),
+  }
+  return Object.fromEntries(Object.entries(described).filter(([, value]) => value !== undefined))
 }

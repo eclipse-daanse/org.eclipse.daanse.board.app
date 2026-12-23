@@ -26,15 +26,15 @@
   drilldown - is emitted, and the page answers it by setting new data.
 -->
 <script setup lang="ts">
-import { onBeforeUnmount, provide, ref, shallowRef, watch } from 'vue'
+import { computed, onBeforeUnmount, provide, ref, shallowRef, watch } from 'vue'
 import { routeLocationKey } from 'vue-router'
 import { TinyEmitter } from 'tiny-emitter'
-import { identifiers } from 'org.eclipse.daanse.board.app.lib.core'
+import { identifiers, type QueryDetails } from 'org.eclipse.daanse.board.app.lib.core'
 import { identifier as DATASOURCE_REPOSITORY } from 'org.eclipse.daanse.board.app.lib.api.datasource'
 import { identifier as VARIABLE_REPOSITORY } from 'org.eclipse.daanse.board.app.lib.api.variable'
 import { identifier as PAGE_CONTEXT_SERVICE } from 'org.eclipse.daanse.board.app.lib.api.pagecontext'
 import { EVENT_ACTIONS_REGISTRY } from 'org.eclipse.daanse.board.app.lib.api.events'
-import { provideTeleportTarget } from 'org.eclipse.daanse.board.app.ui.vue.controls'
+import { DQueryDetails, provideTeleportTarget } from 'org.eclipse.daanse.board.app.ui.vue.controls'
 import { useEObject } from 'org.eclipse.daanse.board.app.ui.vue.composables'
 import { loadKind, SHAPES, type LoadedKind, type WidgetKind } from './kinds'
 import { StaticSource, type RequestEvent } from './source'
@@ -51,9 +51,22 @@ const props = withDefaults(
     locale?: string
     /** The cube the data is from: what a pivot table writes back to (UPDATE CUBE). */
     cube?: string
+    /**
+     * Where the data came from: the statement the page ran, its server, and
+     * what the server filled in - xmlaQueryDetails of lib.xmla.answer makes
+     * them from the answer. Shown under the widget when showQueryDetails is set.
+     */
+    query?: QueryDetails | QueryDetails[]
+    /** Whether the details of the query are shown under the widget, folded at first. */
+    showQueryDetails?: boolean
   }>(),
-  { data: undefined, settings: () => ({}), locale: FALLBACK_LANGUAGE, cube: '' },
+  { data: undefined, settings: () => ({}), locale: FALLBACK_LANGUAGE, cube: '', query: undefined, showQueryDetails: false },
 )
+
+const queryDetails = computed<QueryDetails[]>(() =>
+  !props.showQueryDetails || !props.query ? [] : Array.isArray(props.query) ? props.query : [props.query],
+)
+const queryDetailsOpen = ref(false)
 
 const emit = defineEmits<{
   /** A request that needs a new answer, with what the widget said about it. */
@@ -195,13 +208,21 @@ onBeforeUnmount(() => source.destroy())
 
 <template>
   <div ref="root" class="daanse-widget daanse-embed">
-    <component
-      :is="loaded.component"
-      v-if="loaded && config"
-      :id="id"
-      :datasource-id="SOURCE"
-      :configv="config"
-      @update:configv="(next: unknown) => (config = next)"
+    <div class="daanse-embed__widget">
+      <component
+        :is="loaded.component"
+        v-if="loaded && config"
+        :id="id"
+        :datasource-id="SOURCE"
+        :configv="config"
+        @update:configv="(next: unknown) => (config = next)"
+      />
+    </div>
+    <DQueryDetails
+      v-if="queryDetails.length"
+      v-model:open="queryDetailsOpen"
+      class="daanse-embed__query"
+      :details="queryDetails"
     />
   </div>
 </template>
@@ -209,7 +230,20 @@ onBeforeUnmount(() => source.destroy())
 <style scoped>
 .daanse-embed {
   position: relative;
+  display: flex;
+  flex-direction: column;
   width: 100%;
   height: 100%;
+}
+
+.daanse-embed__widget {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.daanse-embed__query {
+  flex: 0 0 auto;
+  padding-top: 6px;
 }
 </style>

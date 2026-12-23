@@ -1,0 +1,67 @@
+[
+  {
+    "DIMENSION_UNIQUE_NAME": "[Customers]",
+    "DIMENSION_CAPTION": "Customers",
+    "DESCRIPTION": "Sales Cube - Customers Dimension"
+  },
+  {
+    "DIMENSION_UNIQUE_NAME": "[Education Level]",
+    "DIMENSION_CAPTION": "Education Level",
+    "DESCRIPTION": "Sales Cube - Education Level Dimension"
+  },
+  {
+    "DIMENSION_UNIQUE_NAME": "[Gender]",
+    "DIMENSION_CAPTION": "Gender",
+    "DESCRIPTION": "Sales Cube - Gender Dimension"
+  },
+  {
+    "DIMENSION_UNIQUE_NAME": "[Marital Status]",
+    "DIMENSION_CAPTION": "Marital Status",
+    "DESCRIPTION": "Sales Cube - Marital Status Dimension"
+  },
+  {
+    "DIMENSION_UNIQUE_NAME": "[Measures]",
+    "DIMENSION_CAPTION": "Measures",
+    "DESCRIPTION": "Sales Cube - Measures Dimension"
+  },
+  {
+    "DIMENSION_UNIQUE_NAME": "[Product]",
+    "DIMENSION_CAPTION": "Product",
+    "DESCRIPTION": "Sales Cube - Product Dimension"
+  },
+  {
+    "DIMENSION_UNIQUE_NAME": "[Promotion Media]",
+    "DIMENSION_CAPTION": "Promotion Media",
+    "DESCRIPTION": "Sales Cube - Promotion Media Dimension"
+  },
+  {
+    "DIMENSION_UNIQUE_NAME": "[Promotions]",
+    "DIMENSION_CAPTION": "Promotions",
+    "DESCRIPTION": "Sales Cube - Promotions Dimension"
+  },
+  {
+    "DIMENSION_UNIQUE_NAME": "[Store]",
+    "DIMENSION_CAPTION": "Store",
+    "DESCRIPTION": "Sales Cube - Store Dimension"
+  },
+  {
+    "DIMENSION_UNIQUE_NAME": "[Store Size in SQFT]",
+    "DIMENSION_CAPTION": "Store Size in SQFT",
+    "DESCRIPTION": "Sales Cube - Store Size in SQFT Dimension"
+  },
+  {
+    "DIMENSION_UNIQUE_NAME": "[Store Type]",
+    "DIMENSION_CAPTION": "Store Type",
+    "DESCRIPTION": "Sales Cube - Store Type Dimension"
+  },
+  {
+    "DIMENSION_UNIQUE_NAME": "[Time]",
+    "DIMENSION_CAPTION": "Time",
+    "DESCRIPTION": "Sales Cube - Time Dimension"
+  },
+  {
+    "DIMENSION_UNIQUE_NAME": "[Yearly Income]",
+    "DIMENSION_CAPTION": "Yearly Income",
+    "DESCRIPTION": "Sales Cube - Yearly Income Dimension"
+  }
+]

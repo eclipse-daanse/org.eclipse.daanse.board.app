@@ -26,7 +26,8 @@
     "@eclipse-daanse/tsm": "0.1.0-next.1",
     "typescript": "^5.8.2",
     "vite": "6.4.6",
-    "vite-plugin-dts": "4.5.4"
+    "vite-plugin-dts": "4.5.4",
+    "org.eclipse.daanse.board.app.lib.core": "^0.0.1-next.1"
   },
   "publishConfig": {
     "access": "public"
@@ -45,5 +46,8 @@
     "dist",
     "src",
     "manifest.json"
-  ]
+  ],
+  "peerDependencies": {
+    "org.eclipse.daanse.board.app.lib.core": "^0.0.1-next.1"
+  }
 }

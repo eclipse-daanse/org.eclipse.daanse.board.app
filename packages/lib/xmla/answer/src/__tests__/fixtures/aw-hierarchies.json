@@ -1,0 +1,1576 @@
+[
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Customer].[Address]",
+    "HIERARCHY_CAPTION": "Address",
+    "DIMENSION_UNIQUE_NAME": "[Customer]",
+    "DEFAULT_MEMBER": "[Customer].[Address].[All Customers]",
+    "ALL_MEMBER": "[Customer].[Address].[All Customers]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Customer].[City]",
+    "HIERARCHY_CAPTION": "City",
+    "DIMENSION_UNIQUE_NAME": "[Customer]",
+    "DEFAULT_MEMBER": "[Customer].[City].[All Customers]",
+    "ALL_MEMBER": "[Customer].[City].[All Customers]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Customer].[Commute Distance]",
+    "HIERARCHY_CAPTION": "Commute Distance",
+    "DIMENSION_UNIQUE_NAME": "[Customer]",
+    "DEFAULT_MEMBER": "[Customer].[Commute Distance].[All Customers]",
+    "ALL_MEMBER": "[Customer].[Commute Distance].[All Customers]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Customer].[Country]",
+    "HIERARCHY_CAPTION": "Country",
+    "DIMENSION_UNIQUE_NAME": "[Customer]",
+    "DEFAULT_MEMBER": "[Customer].[Country].[All Customers]",
+    "ALL_MEMBER": "[Customer].[Country].[All Customers]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Customer].[Customer]",
+    "HIERARCHY_CAPTION": "Customer",
+    "DIMENSION_UNIQUE_NAME": "[Customer]",
+    "DEFAULT_MEMBER": "[Customer].[Customer].[All Customers]",
+    "ALL_MEMBER": "[Customer].[Customer].[All Customers]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "6"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Customer].[Customer Geography]",
+    "HIERARCHY_CAPTION": "Customer Geography",
+    "DIMENSION_UNIQUE_NAME": "[Customer]",
+    "DEFAULT_MEMBER": "[Customer].[Customer Geography].[All Customers]",
+    "ALL_MEMBER": "[Customer].[Customer Geography].[All Customers]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "1"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Customer].[Date of First Purchase]",
+    "HIERARCHY_CAPTION": "Date of First Purchase",
+    "DIMENSION_UNIQUE_NAME": "[Customer]",
+    "DEFAULT_MEMBER": "[Customer].[Date of First Purchase].[All Customers]",
+    "ALL_MEMBER": "[Customer].[Date of First Purchase].[All Customers]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Customer].[Education]",
+    "HIERARCHY_CAPTION": "Education",
+    "DIMENSION_UNIQUE_NAME": "[Customer]",
+    "DEFAULT_MEMBER": "[Customer].[Education].[All Customers]",
+    "ALL_MEMBER": "[Customer].[Education].[All Customers]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Customer].[Email Address]",
+    "HIERARCHY_CAPTION": "Email Address",
+    "DIMENSION_UNIQUE_NAME": "[Customer]",
+    "DEFAULT_MEMBER": "[Customer].[Email Address].[All Customers]",
+    "ALL_MEMBER": "[Customer].[Email Address].[All Customers]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Customer].[Gender]",
+    "HIERARCHY_CAPTION": "Gender",
+    "DIMENSION_UNIQUE_NAME": "[Customer]",
+    "DEFAULT_MEMBER": "[Customer].[Gender].[All Customers]",
+    "ALL_MEMBER": "[Customer].[Gender].[All Customers]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Customer].[Home Owner]",
+    "HIERARCHY_CAPTION": "Home Owner",
+    "DIMENSION_UNIQUE_NAME": "[Customer]",
+    "DEFAULT_MEMBER": "[Customer].[Home Owner].[All Customers]",
+    "ALL_MEMBER": "[Customer].[Home Owner].[All Customers]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Customer].[Marital Status]",
+    "HIERARCHY_CAPTION": "Marital Status",
+    "DIMENSION_UNIQUE_NAME": "[Customer]",
+    "DEFAULT_MEMBER": "[Customer].[Marital Status].[All Customers]",
+    "ALL_MEMBER": "[Customer].[Marital Status].[All Customers]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Customer].[Number of Cars Owned]",
+    "HIERARCHY_CAPTION": "Number of Cars Owned",
+    "DIMENSION_UNIQUE_NAME": "[Customer]",
+    "DEFAULT_MEMBER": "[Customer].[Number of Cars Owned].[All Customers]",
+    "ALL_MEMBER": "[Customer].[Number of Cars Owned].[All Customers]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Customer].[Number of Children At Home]",
+    "HIERARCHY_CAPTION": "Number of Children At Home",
+    "DIMENSION_UNIQUE_NAME": "[Customer]",
+    "DEFAULT_MEMBER": "[Customer].[Number of Children At Home].[All Customers]",
+    "ALL_MEMBER": "[Customer].[Number of Children At Home].[All Customers]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Customer].[Occupation]",
+    "HIERARCHY_CAPTION": "Occupation",
+    "DIMENSION_UNIQUE_NAME": "[Customer]",
+    "DEFAULT_MEMBER": "[Customer].[Occupation].[All Customers]",
+    "ALL_MEMBER": "[Customer].[Occupation].[All Customers]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Customer].[Phone]",
+    "HIERARCHY_CAPTION": "Phone",
+    "DIMENSION_UNIQUE_NAME": "[Customer]",
+    "DEFAULT_MEMBER": "[Customer].[Phone].[All Customers]",
+    "ALL_MEMBER": "[Customer].[Phone].[All Customers]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Customer].[Postal Code]",
+    "HIERARCHY_CAPTION": "Postal Code",
+    "DIMENSION_UNIQUE_NAME": "[Customer]",
+    "DEFAULT_MEMBER": "[Customer].[Postal Code].[All Customers]",
+    "ALL_MEMBER": "[Customer].[Postal Code].[All Customers]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Customer].[State-Province]",
+    "HIERARCHY_CAPTION": "State-Province",
+    "DIMENSION_UNIQUE_NAME": "[Customer]",
+    "DEFAULT_MEMBER": "[Customer].[State-Province].[All Customers]",
+    "ALL_MEMBER": "[Customer].[State-Province].[All Customers]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Customer].[Total Children]",
+    "HIERARCHY_CAPTION": "Total Children",
+    "DIMENSION_UNIQUE_NAME": "[Customer]",
+    "DEFAULT_MEMBER": "[Customer].[Total Children].[All Customers]",
+    "ALL_MEMBER": "[Customer].[Total Children].[All Customers]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Customer].[Yearly Income]",
+    "HIERARCHY_CAPTION": "Yearly Income",
+    "DIMENSION_UNIQUE_NAME": "[Customer]",
+    "DEFAULT_MEMBER": "[Customer].[Yearly Income].[All Customers]",
+    "ALL_MEMBER": "[Customer].[Yearly Income].[All Customers]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Date].[Calendar]",
+    "HIERARCHY_CAPTION": "Date.Calendar",
+    "DIMENSION_UNIQUE_NAME": "[Date]",
+    "DEFAULT_MEMBER": "[Date].[Calendar].[All Periods]",
+    "ALL_MEMBER": "[Date].[Calendar].[All Periods]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "1"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Date].[Calendar Quarter of Year]",
+    "HIERARCHY_CAPTION": "Date.Calendar Quarter of Year",
+    "DIMENSION_UNIQUE_NAME": "[Date]",
+    "DEFAULT_MEMBER": "[Date].[Calendar Quarter of Year].[All Periods]",
+    "ALL_MEMBER": "[Date].[Calendar Quarter of Year].[All Periods]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Date].[Calendar Semester of Year]",
+    "HIERARCHY_CAPTION": "Date.Calendar Semester of Year",
+    "DIMENSION_UNIQUE_NAME": "[Date]",
+    "DEFAULT_MEMBER": "[Date].[Calendar Semester of Year].[All Periods]",
+    "ALL_MEMBER": "[Date].[Calendar Semester of Year].[All Periods]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Date].[Calendar Year]",
+    "HIERARCHY_CAPTION": "Date.Calendar Year",
+    "DIMENSION_UNIQUE_NAME": "[Date]",
+    "DEFAULT_MEMBER": "[Date].[Calendar Year].[All Periods]",
+    "ALL_MEMBER": "[Date].[Calendar Year].[All Periods]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Date].[Date]",
+    "HIERARCHY_CAPTION": "Date.Date",
+    "DIMENSION_UNIQUE_NAME": "[Date]",
+    "DEFAULT_MEMBER": "[Date].[Date].[All Periods]",
+    "ALL_MEMBER": "[Date].[Date].[All Periods]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "6"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Date].[Day Name]",
+    "HIERARCHY_CAPTION": "Date.Day Name",
+    "DIMENSION_UNIQUE_NAME": "[Date]",
+    "DEFAULT_MEMBER": "[Date].[Day Name].[All Periods]",
+    "ALL_MEMBER": "[Date].[Day Name].[All Periods]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Date].[Day of Month]",
+    "HIERARCHY_CAPTION": "Date.Day of Month",
+    "DIMENSION_UNIQUE_NAME": "[Date]",
+    "DEFAULT_MEMBER": "[Date].[Day of Month].[All Periods]",
+    "ALL_MEMBER": "[Date].[Day of Month].[All Periods]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Date].[Day of Week]",
+    "HIERARCHY_CAPTION": "Date.Day of Week",
+    "DIMENSION_UNIQUE_NAME": "[Date]",
+    "DEFAULT_MEMBER": "[Date].[Day of Week].[All Periods]",
+    "ALL_MEMBER": "[Date].[Day of Week].[All Periods]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Date].[Day of Year]",
+    "HIERARCHY_CAPTION": "Date.Day of Year",
+    "DIMENSION_UNIQUE_NAME": "[Date]",
+    "DEFAULT_MEMBER": "[Date].[Day of Year].[All Periods]",
+    "ALL_MEMBER": "[Date].[Day of Year].[All Periods]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Date].[Fiscal]",
+    "HIERARCHY_CAPTION": "Date.Fiscal",
+    "DIMENSION_UNIQUE_NAME": "[Date]",
+    "DEFAULT_MEMBER": "[Date].[Fiscal].[All Periods]",
+    "ALL_MEMBER": "[Date].[Fiscal].[All Periods]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "1"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Date].[Fiscal Quarter of Year]",
+    "HIERARCHY_CAPTION": "Date.Fiscal Quarter of Year",
+    "DIMENSION_UNIQUE_NAME": "[Date]",
+    "DEFAULT_MEMBER": "[Date].[Fiscal Quarter of Year].[All Periods]",
+    "ALL_MEMBER": "[Date].[Fiscal Quarter of Year].[All Periods]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Date].[Fiscal Semester of Year]",
+    "HIERARCHY_CAPTION": "Date.Fiscal Semester of Year",
+    "DIMENSION_UNIQUE_NAME": "[Date]",
+    "DEFAULT_MEMBER": "[Date].[Fiscal Semester of Year].[All Periods]",
+    "ALL_MEMBER": "[Date].[Fiscal Semester of Year].[All Periods]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Date].[Fiscal Year]",
+    "HIERARCHY_CAPTION": "Date.Fiscal Year",
+    "DIMENSION_UNIQUE_NAME": "[Date]",
+    "DEFAULT_MEMBER": "[Date].[Fiscal Year].[All Periods]",
+    "ALL_MEMBER": "[Date].[Fiscal Year].[All Periods]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Date].[Month of Year]",
+    "HIERARCHY_CAPTION": "Date.Month of Year",
+    "DIMENSION_UNIQUE_NAME": "[Date]",
+    "DEFAULT_MEMBER": "[Date].[Month of Year].[All Periods]",
+    "ALL_MEMBER": "[Date].[Month of Year].[All Periods]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Date].[Week of Year]",
+    "HIERARCHY_CAPTION": "Date.Week of Year",
+    "DIMENSION_UNIQUE_NAME": "[Date]",
+    "DEFAULT_MEMBER": "[Date].[Week of Year].[All Periods]",
+    "ALL_MEMBER": "[Date].[Week of Year].[All Periods]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Delivery Date].[Calendar]",
+    "HIERARCHY_CAPTION": "Delivery Date.Calendar",
+    "DIMENSION_UNIQUE_NAME": "[Delivery Date]",
+    "DEFAULT_MEMBER": "[Delivery Date].[Calendar].[All Periods]",
+    "ALL_MEMBER": "[Delivery Date].[Calendar].[All Periods]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "1"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Delivery Date].[Calendar Quarter of Year]",
+    "HIERARCHY_CAPTION": "Delivery Date.Calendar Quarter of Year",
+    "DIMENSION_UNIQUE_NAME": "[Delivery Date]",
+    "DEFAULT_MEMBER": "[Delivery Date].[Calendar Quarter of Year].[All Periods]",
+    "ALL_MEMBER": "[Delivery Date].[Calendar Quarter of Year].[All Periods]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Delivery Date].[Calendar Semester of Year]",
+    "HIERARCHY_CAPTION": "Delivery Date.Calendar Semester of Year",
+    "DIMENSION_UNIQUE_NAME": "[Delivery Date]",
+    "DEFAULT_MEMBER": "[Delivery Date].[Calendar Semester of Year].[All Periods]",
+    "ALL_MEMBER": "[Delivery Date].[Calendar Semester of Year].[All Periods]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Delivery Date].[Calendar Year]",
+    "HIERARCHY_CAPTION": "Delivery Date.Calendar Year",
+    "DIMENSION_UNIQUE_NAME": "[Delivery Date]",
+    "DEFAULT_MEMBER": "[Delivery Date].[Calendar Year].[All Periods]",
+    "ALL_MEMBER": "[Delivery Date].[Calendar Year].[All Periods]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Delivery Date].[Date]",
+    "HIERARCHY_CAPTION": "Delivery Date.Date",
+    "DIMENSION_UNIQUE_NAME": "[Delivery Date]",
+    "DEFAULT_MEMBER": "[Delivery Date].[Date].[All Periods]",
+    "ALL_MEMBER": "[Delivery Date].[Date].[All Periods]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "6"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Delivery Date].[Day Name]",
+    "HIERARCHY_CAPTION": "Delivery Date.Day Name",
+    "DIMENSION_UNIQUE_NAME": "[Delivery Date]",
+    "DEFAULT_MEMBER": "[Delivery Date].[Day Name].[All Periods]",
+    "ALL_MEMBER": "[Delivery Date].[Day Name].[All Periods]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Delivery Date].[Day of Month]",
+    "HIERARCHY_CAPTION": "Delivery Date.Day of Month",
+    "DIMENSION_UNIQUE_NAME": "[Delivery Date]",
+    "DEFAULT_MEMBER": "[Delivery Date].[Day of Month].[All Periods]",
+    "ALL_MEMBER": "[Delivery Date].[Day of Month].[All Periods]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Delivery Date].[Day of Week]",
+    "HIERARCHY_CAPTION": "Delivery Date.Day of Week",
+    "DIMENSION_UNIQUE_NAME": "[Delivery Date]",
+    "DEFAULT_MEMBER": "[Delivery Date].[Day of Week].[All Periods]",
+    "ALL_MEMBER": "[Delivery Date].[Day of Week].[All Periods]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Delivery Date].[Day of Year]",
+    "HIERARCHY_CAPTION": "Delivery Date.Day of Year",
+    "DIMENSION_UNIQUE_NAME": "[Delivery Date]",
+    "DEFAULT_MEMBER": "[Delivery Date].[Day of Year].[All Periods]",
+    "ALL_MEMBER": "[Delivery Date].[Day of Year].[All Periods]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Delivery Date].[Fiscal]",
+    "HIERARCHY_CAPTION": "Delivery Date.Fiscal",
+    "DIMENSION_UNIQUE_NAME": "[Delivery Date]",
+    "DEFAULT_MEMBER": "[Delivery Date].[Fiscal].[All Periods]",
+    "ALL_MEMBER": "[Delivery Date].[Fiscal].[All Periods]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "1"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Delivery Date].[Fiscal Quarter of Year]",
+    "HIERARCHY_CAPTION": "Delivery Date.Fiscal Quarter of Year",
+    "DIMENSION_UNIQUE_NAME": "[Delivery Date]",
+    "DEFAULT_MEMBER": "[Delivery Date].[Fiscal Quarter of Year].[All Periods]",
+    "ALL_MEMBER": "[Delivery Date].[Fiscal Quarter of Year].[All Periods]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Delivery Date].[Fiscal Semester of Year]",
+    "HIERARCHY_CAPTION": "Delivery Date.Fiscal Semester of Year",
+    "DIMENSION_UNIQUE_NAME": "[Delivery Date]",
+    "DEFAULT_MEMBER": "[Delivery Date].[Fiscal Semester of Year].[All Periods]",
+    "ALL_MEMBER": "[Delivery Date].[Fiscal Semester of Year].[All Periods]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Delivery Date].[Fiscal Year]",
+    "HIERARCHY_CAPTION": "Delivery Date.Fiscal Year",
+    "DIMENSION_UNIQUE_NAME": "[Delivery Date]",
+    "DEFAULT_MEMBER": "[Delivery Date].[Fiscal Year].[All Periods]",
+    "ALL_MEMBER": "[Delivery Date].[Fiscal Year].[All Periods]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Delivery Date].[Month of Year]",
+    "HIERARCHY_CAPTION": "Delivery Date.Month of Year",
+    "DIMENSION_UNIQUE_NAME": "[Delivery Date]",
+    "DEFAULT_MEMBER": "[Delivery Date].[Month of Year].[All Periods]",
+    "ALL_MEMBER": "[Delivery Date].[Month of Year].[All Periods]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Delivery Date].[Week of Year]",
+    "HIERARCHY_CAPTION": "Delivery Date.Week of Year",
+    "DIMENSION_UNIQUE_NAME": "[Delivery Date]",
+    "DEFAULT_MEMBER": "[Delivery Date].[Week of Year].[All Periods]",
+    "ALL_MEMBER": "[Delivery Date].[Week of Year].[All Periods]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Employee].[Base Rate]",
+    "HIERARCHY_CAPTION": "Base Rate",
+    "DIMENSION_UNIQUE_NAME": "[Employee]",
+    "DEFAULT_MEMBER": "[Employee].[Base Rate].[All Employees]",
+    "ALL_MEMBER": "[Employee].[Base Rate].[All Employees]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Employee].[Birth Date]",
+    "HIERARCHY_CAPTION": "Birth Date",
+    "DIMENSION_UNIQUE_NAME": "[Employee]",
+    "DEFAULT_MEMBER": "[Employee].[Birth Date].[All Employees]",
+    "ALL_MEMBER": "[Employee].[Birth Date].[All Employees]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Employee].[Department Name]",
+    "HIERARCHY_CAPTION": "Department Name",
+    "DIMENSION_UNIQUE_NAME": "[Employee]",
+    "DEFAULT_MEMBER": "[Employee].[Department Name].[All Employees]",
+    "ALL_MEMBER": "[Employee].[Department Name].[All Employees]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Employee].[Email Address]",
+    "HIERARCHY_CAPTION": "Email Address",
+    "DIMENSION_UNIQUE_NAME": "[Employee]",
+    "DEFAULT_MEMBER": "[Employee].[Email Address].[All Employees]",
+    "ALL_MEMBER": "[Employee].[Email Address].[All Employees]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Employee].[Emergency Contact Name]",
+    "HIERARCHY_CAPTION": "Emergency Contact Name",
+    "DIMENSION_UNIQUE_NAME": "[Employee]",
+    "DEFAULT_MEMBER": "[Employee].[Emergency Contact Name].[All Employees]",
+    "ALL_MEMBER": "[Employee].[Emergency Contact Name].[All Employees]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Employee].[Emergency Contact Phone]",
+    "HIERARCHY_CAPTION": "Emergency Contact Phone",
+    "DIMENSION_UNIQUE_NAME": "[Employee]",
+    "DEFAULT_MEMBER": "[Employee].[Emergency Contact Phone].[All Employees]",
+    "ALL_MEMBER": "[Employee].[Emergency Contact Phone].[All Employees]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Employee].[Employee]",
+    "HIERARCHY_CAPTION": "Employee",
+    "DIMENSION_UNIQUE_NAME": "[Employee]",
+    "DEFAULT_MEMBER": "[Employee].[Employee].[All Employees]",
+    "ALL_MEMBER": "[Employee].[Employee].[All Employees]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "6"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Employee].[Employee Department]",
+    "HIERARCHY_CAPTION": "Employee Department",
+    "DIMENSION_UNIQUE_NAME": "[Employee]",
+    "DEFAULT_MEMBER": "[Employee].[Employee Department].[All Employees]",
+    "ALL_MEMBER": "[Employee].[Employee Department].[All Employees]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "1"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Employee].[Employees]",
+    "HIERARCHY_CAPTION": "Employees",
+    "DIMENSION_UNIQUE_NAME": "[Employee]",
+    "DEFAULT_MEMBER": "[Employee].[Employees].[All Employees]",
+    "ALL_MEMBER": "[Employee].[Employees].[All Employees]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "3"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Employee].[End Date]",
+    "HIERARCHY_CAPTION": "End Date",
+    "DIMENSION_UNIQUE_NAME": "[Employee]",
+    "DEFAULT_MEMBER": "[Employee].[End Date].[All Employees]",
+    "ALL_MEMBER": "[Employee].[End Date].[All Employees]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Employee].[Gender]",
+    "HIERARCHY_CAPTION": "Gender",
+    "DIMENSION_UNIQUE_NAME": "[Employee]",
+    "DEFAULT_MEMBER": "[Employee].[Gender].[All Employees]",
+    "ALL_MEMBER": "[Employee].[Gender].[All Employees]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Employee].[Hire Date]",
+    "HIERARCHY_CAPTION": "Hire Date",
+    "DIMENSION_UNIQUE_NAME": "[Employee]",
+    "DEFAULT_MEMBER": "[Employee].[Hire Date].[All Employees]",
+    "ALL_MEMBER": "[Employee].[Hire Date].[All Employees]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Employee].[Hire Year]",
+    "HIERARCHY_CAPTION": "Hire Year",
+    "DIMENSION_UNIQUE_NAME": "[Employee]",
+    "DEFAULT_MEMBER": "[Employee].[Hire Year].[All Employees]",
+    "ALL_MEMBER": "[Employee].[Hire Year].[All Employees]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Employee].[Marital Status]",
+    "HIERARCHY_CAPTION": "Marital Status",
+    "DIMENSION_UNIQUE_NAME": "[Employee]",
+    "DEFAULT_MEMBER": "[Employee].[Marital Status].[All Employees]",
+    "ALL_MEMBER": "[Employee].[Marital Status].[All Employees]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Employee].[Pay Frequency]",
+    "HIERARCHY_CAPTION": "Pay Frequency",
+    "DIMENSION_UNIQUE_NAME": "[Employee]",
+    "DEFAULT_MEMBER": "[Employee].[Pay Frequency].[All Employees]",
+    "ALL_MEMBER": "[Employee].[Pay Frequency].[All Employees]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Employee].[Phone]",
+    "HIERARCHY_CAPTION": "Phone",
+    "DIMENSION_UNIQUE_NAME": "[Employee]",
+    "DEFAULT_MEMBER": "[Employee].[Phone].[All Employees]",
+    "ALL_MEMBER": "[Employee].[Phone].[All Employees]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Employee].[Salaried Flag]",
+    "HIERARCHY_CAPTION": "Salaried Flag",
+    "DIMENSION_UNIQUE_NAME": "[Employee]",
+    "DEFAULT_MEMBER": "[Employee].[Salaried Flag].[All Employees]",
+    "ALL_MEMBER": "[Employee].[Salaried Flag].[All Employees]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Employee].[Sales Person Flag]",
+    "HIERARCHY_CAPTION": "Sales Person Flag",
+    "DIMENSION_UNIQUE_NAME": "[Employee]",
+    "DEFAULT_MEMBER": "[Employee].[Sales Person Flag].[All Employees]",
+    "ALL_MEMBER": "[Employee].[Sales Person Flag].[All Employees]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Employee].[Sick Leave Hours]",
+    "HIERARCHY_CAPTION": "Sick Leave Hours",
+    "DIMENSION_UNIQUE_NAME": "[Employee]",
+    "DEFAULT_MEMBER": "[Employee].[Sick Leave Hours].[All Employees]",
+    "ALL_MEMBER": "[Employee].[Sick Leave Hours].[All Employees]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Employee].[Start Date]",
+    "HIERARCHY_CAPTION": "Start Date",
+    "DIMENSION_UNIQUE_NAME": "[Employee]",
+    "DEFAULT_MEMBER": "[Employee].[Start Date].[All Employees]",
+    "ALL_MEMBER": "[Employee].[Start Date].[All Employees]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Employee].[Status]",
+    "HIERARCHY_CAPTION": "Status",
+    "DIMENSION_UNIQUE_NAME": "[Employee]",
+    "DEFAULT_MEMBER": "[Employee].[Status].[All Employees]",
+    "ALL_MEMBER": "[Employee].[Status].[All Employees]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Employee].[Title]",
+    "HIERARCHY_CAPTION": "Title",
+    "DIMENSION_UNIQUE_NAME": "[Employee]",
+    "DEFAULT_MEMBER": "[Employee].[Title].[All Employees]",
+    "ALL_MEMBER": "[Employee].[Title].[All Employees]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Employee].[Vacation Hours]",
+    "HIERARCHY_CAPTION": "Vacation Hours",
+    "DIMENSION_UNIQUE_NAME": "[Employee]",
+    "DEFAULT_MEMBER": "[Employee].[Vacation Hours].[All Employees]",
+    "ALL_MEMBER": "[Employee].[Vacation Hours].[All Employees]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Geography].[City]",
+    "HIERARCHY_CAPTION": "City",
+    "DIMENSION_UNIQUE_NAME": "[Geography]",
+    "DEFAULT_MEMBER": "[Geography].[City].[All Geographies]",
+    "ALL_MEMBER": "[Geography].[City].[All Geographies]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Geography].[Country]",
+    "HIERARCHY_CAPTION": "Country",
+    "DIMENSION_UNIQUE_NAME": "[Geography]",
+    "DEFAULT_MEMBER": "[Geography].[Country].[All Geographies]",
+    "ALL_MEMBER": "[Geography].[Country].[All Geographies]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Geography].[Geography]",
+    "HIERARCHY_CAPTION": "Geography",
+    "DIMENSION_UNIQUE_NAME": "[Geography]",
+    "DEFAULT_MEMBER": "[Geography].[Geography].[All Geographies]",
+    "ALL_MEMBER": "[Geography].[Geography].[All Geographies]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "1"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Geography].[Postal Code]",
+    "HIERARCHY_CAPTION": "Postal Code",
+    "DIMENSION_UNIQUE_NAME": "[Geography]",
+    "DEFAULT_MEMBER": "[Geography].[Postal Code].[All Geographies]",
+    "ALL_MEMBER": "[Geography].[Postal Code].[All Geographies]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Geography].[State-Province]",
+    "HIERARCHY_CAPTION": "State-Province",
+    "DIMENSION_UNIQUE_NAME": "[Geography]",
+    "DEFAULT_MEMBER": "[Geography].[State-Province].[All Geographies]",
+    "ALL_MEMBER": "[Geography].[State-Province].[All Geographies]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Internet Sales Order Details].[Carrier Tracking Number]",
+    "HIERARCHY_CAPTION": "Carrier Tracking Number",
+    "DIMENSION_UNIQUE_NAME": "[Internet Sales Order Details]",
+    "DEFAULT_MEMBER": "[Internet Sales Order Details].[Carrier Tracking Number].[All Internet Sales Orders]",
+    "ALL_MEMBER": "[Internet Sales Order Details].[Carrier Tracking Number].[All Internet Sales Orders]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Internet Sales Order Details].[Customer PO Number]",
+    "HIERARCHY_CAPTION": "Customer PO Number",
+    "DIMENSION_UNIQUE_NAME": "[Internet Sales Order Details]",
+    "DEFAULT_MEMBER": "[Internet Sales Order Details].[Customer PO Number].[All Internet Sales Orders]",
+    "ALL_MEMBER": "[Internet Sales Order Details].[Customer PO Number].[All Internet Sales Orders]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Internet Sales Order Details].[Internet Sales Orders]",
+    "HIERARCHY_CAPTION": "Internet Sales Orders",
+    "DIMENSION_UNIQUE_NAME": "[Internet Sales Order Details]",
+    "DEFAULT_MEMBER": "[Internet Sales Order Details].[Internet Sales Orders].[All]",
+    "ALL_MEMBER": "[Internet Sales Order Details].[Internet Sales Orders].[All]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "1"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Internet Sales Order Details].[Sales Order Line]",
+    "HIERARCHY_CAPTION": "Sales Order Line",
+    "DIMENSION_UNIQUE_NAME": "[Internet Sales Order Details]",
+    "DEFAULT_MEMBER": "[Internet Sales Order Details].[Sales Order Line].[All Internet Sales Orders]",
+    "ALL_MEMBER": "[Internet Sales Order Details].[Sales Order Line].[All Internet Sales Orders]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Internet Sales Order Details].[Sales Order Number]",
+    "HIERARCHY_CAPTION": "Sales Order Number",
+    "DIMENSION_UNIQUE_NAME": "[Internet Sales Order Details]",
+    "DEFAULT_MEMBER": "[Internet Sales Order Details].[Sales Order Number].[All Internet Sales Orders]",
+    "ALL_MEMBER": "[Internet Sales Order Details].[Sales Order Number].[All Internet Sales Orders]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Measures]",
+    "HIERARCHY_CAPTION": "Measures",
+    "DIMENSION_UNIQUE_NAME": "[Measures]",
+    "DEFAULT_MEMBER": "[Measures].[Reseller Sales Amount]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "6"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Product].[Category]",
+    "HIERARCHY_CAPTION": "Category",
+    "DIMENSION_UNIQUE_NAME": "[Product]",
+    "DEFAULT_MEMBER": "[Product].[Category].[All Products]",
+    "ALL_MEMBER": "[Product].[Category].[All Products]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Product].[Class]",
+    "HIERARCHY_CAPTION": "Class",
+    "DIMENSION_UNIQUE_NAME": "[Product]",
+    "DEFAULT_MEMBER": "[Product].[Class].[All Products]",
+    "ALL_MEMBER": "[Product].[Class].[All Products]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Product].[Color]",
+    "HIERARCHY_CAPTION": "Color",
+    "DIMENSION_UNIQUE_NAME": "[Product]",
+    "DEFAULT_MEMBER": "[Product].[Color].[All Products]",
+    "ALL_MEMBER": "[Product].[Color].[All Products]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Product].[Days to Manufacture]",
+    "HIERARCHY_CAPTION": "Days to Manufacture",
+    "DIMENSION_UNIQUE_NAME": "[Product]",
+    "DEFAULT_MEMBER": "[Product].[Days to Manufacture].[All Products]",
+    "ALL_MEMBER": "[Product].[Days to Manufacture].[All Products]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Product].[Dealer Price]",
+    "HIERARCHY_CAPTION": "Dealer Price",
+    "DIMENSION_UNIQUE_NAME": "[Product]",
+    "DEFAULT_MEMBER": "[Product].[Dealer Price].[All Products]",
+    "ALL_MEMBER": "[Product].[Dealer Price].[All Products]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Product].[End Date]",
+    "HIERARCHY_CAPTION": "End Date",
+    "DIMENSION_UNIQUE_NAME": "[Product]",
+    "DEFAULT_MEMBER": "[Product].[End Date].[All Products]",
+    "ALL_MEMBER": "[Product].[End Date].[All Products]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Product].[Large Photo]",
+    "HIERARCHY_CAPTION": "Large Photo",
+    "DIMENSION_UNIQUE_NAME": "[Product]",
+    "DEFAULT_MEMBER": "[Product].[Large Photo].[All Products]",
+    "ALL_MEMBER": "[Product].[Large Photo].[All Products]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Product].[List Price]",
+    "HIERARCHY_CAPTION": "List Price",
+    "DIMENSION_UNIQUE_NAME": "[Product]",
+    "DEFAULT_MEMBER": "[Product].[List Price].[All Products]",
+    "ALL_MEMBER": "[Product].[List Price].[All Products]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Product].[Manufacture Time]",
+    "HIERARCHY_CAPTION": "Manufacture Time",
+    "DIMENSION_UNIQUE_NAME": "[Product]",
+    "DEFAULT_MEMBER": "[Product].[Manufacture Time].[All]",
+    "ALL_MEMBER": "[Product].[Manufacture Time].[All]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "1"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Product].[Model Name]",
+    "HIERARCHY_CAPTION": "Model Name",
+    "DIMENSION_UNIQUE_NAME": "[Product]",
+    "DEFAULT_MEMBER": "[Product].[Model Name].[All Products]",
+    "ALL_MEMBER": "[Product].[Model Name].[All Products]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Product].[Product]",
+    "HIERARCHY_CAPTION": "Product",
+    "DIMENSION_UNIQUE_NAME": "[Product]",
+    "DEFAULT_MEMBER": "[Product].[Product].[All Products]",
+    "ALL_MEMBER": "[Product].[Product].[All Products]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "6"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Product].[Product Categories]",
+    "HIERARCHY_CAPTION": "Product Categories",
+    "DIMENSION_UNIQUE_NAME": "[Product]",
+    "DEFAULT_MEMBER": "[Product].[Product Categories].[All]",
+    "ALL_MEMBER": "[Product].[Product Categories].[All]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "1"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Product].[Product Key]",
+    "HIERARCHY_CAPTION": "Product Key",
+    "DIMENSION_UNIQUE_NAME": "[Product]",
+    "DEFAULT_MEMBER": "[Product].[Product Key].[All Products]",
+    "ALL_MEMBER": "[Product].[Product Key].[All Products]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Product].[Product Line]",
+    "HIERARCHY_CAPTION": "Product Line",
+    "DIMENSION_UNIQUE_NAME": "[Product]",
+    "DEFAULT_MEMBER": "[Product].[Product Line].[All Products]",
+    "ALL_MEMBER": "[Product].[Product Line].[All Products]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Product].[Product Model Categories]",
+    "HIERARCHY_CAPTION": "Product Model Categories",
+    "DIMENSION_UNIQUE_NAME": "[Product]",
+    "DEFAULT_MEMBER": "[Product].[Product Model Categories].[All Products]",
+    "ALL_MEMBER": "[Product].[Product Model Categories].[All Products]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "1"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Product].[Product Model Lines]",
+    "HIERARCHY_CAPTION": "Product Model Lines",
+    "DIMENSION_UNIQUE_NAME": "[Product]",
+    "DEFAULT_MEMBER": "[Product].[Product Model Lines].[All Products]",
+    "ALL_MEMBER": "[Product].[Product Model Lines].[All Products]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "1"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Product].[Reorder Point]",
+    "HIERARCHY_CAPTION": "Reorder Point",
+    "DIMENSION_UNIQUE_NAME": "[Product]",
+    "DEFAULT_MEMBER": "[Product].[Reorder Point].[All Products]",
+    "ALL_MEMBER": "[Product].[Reorder Point].[All Products]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Product].[Safety Stock Level]",
+    "HIERARCHY_CAPTION": "Safety Stock Level",
+    "DIMENSION_UNIQUE_NAME": "[Product]",
+    "DEFAULT_MEMBER": "[Product].[Safety Stock Level].[All Products]",
+    "ALL_MEMBER": "[Product].[Safety Stock Level].[All Products]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Product].[Size]",
+    "HIERARCHY_CAPTION": "Size",
+    "DIMENSION_UNIQUE_NAME": "[Product]",
+    "DEFAULT_MEMBER": "[Product].[Size].[All Products]",
+    "ALL_MEMBER": "[Product].[Size].[All Products]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Product].[Size Range]",
+    "HIERARCHY_CAPTION": "Size Range",
+    "DIMENSION_UNIQUE_NAME": "[Product]",
+    "DEFAULT_MEMBER": "[Product].[Size Range].[All Products]",
+    "ALL_MEMBER": "[Product].[Size Range].[All Products]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Product].[Standard Cost]",
+    "HIERARCHY_CAPTION": "Standard Cost",
+    "DIMENSION_UNIQUE_NAME": "[Product]",
+    "DEFAULT_MEMBER": "[Product].[Standard Cost].[All Products]",
+    "ALL_MEMBER": "[Product].[Standard Cost].[All Products]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Product].[Start Date]",
+    "HIERARCHY_CAPTION": "Start Date",
+    "DIMENSION_UNIQUE_NAME": "[Product]",
+    "DEFAULT_MEMBER": "[Product].[Start Date].[All Products]",
+    "ALL_MEMBER": "[Product].[Start Date].[All Products]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Product].[Status]",
+    "HIERARCHY_CAPTION": "Status",
+    "DIMENSION_UNIQUE_NAME": "[Product]",
+    "DEFAULT_MEMBER": "[Product].[Status].[All Products]",
+    "ALL_MEMBER": "[Product].[Status].[All Products]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Product].[Stock Level]",
+    "HIERARCHY_CAPTION": "Stock Level",
+    "DIMENSION_UNIQUE_NAME": "[Product]",
+    "DEFAULT_MEMBER": "[Product].[Stock Level].[All]",
+    "ALL_MEMBER": "[Product].[Stock Level].[All]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "1"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Product].[Style]",
+    "HIERARCHY_CAPTION": "Style",
+    "DIMENSION_UNIQUE_NAME": "[Product]",
+    "DEFAULT_MEMBER": "[Product].[Style].[All Products]",
+    "ALL_MEMBER": "[Product].[Style].[All Products]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Product].[Subcategory]",
+    "HIERARCHY_CAPTION": "Subcategory",
+    "DIMENSION_UNIQUE_NAME": "[Product]",
+    "DEFAULT_MEMBER": "[Product].[Subcategory].[All Products]",
+    "ALL_MEMBER": "[Product].[Subcategory].[All Products]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Product].[Weight]",
+    "HIERARCHY_CAPTION": "Weight",
+    "DIMENSION_UNIQUE_NAME": "[Product]",
+    "DEFAULT_MEMBER": "[Product].[Weight].[All Products]",
+    "ALL_MEMBER": "[Product].[Weight].[All Products]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Promotion].[Discount Percent]",
+    "HIERARCHY_CAPTION": "Discount Percent",
+    "DIMENSION_UNIQUE_NAME": "[Promotion]",
+    "DEFAULT_MEMBER": "[Promotion].[Discount Percent].[All Promotions]",
+    "ALL_MEMBER": "[Promotion].[Discount Percent].[All Promotions]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Promotion].[End Date]",
+    "HIERARCHY_CAPTION": "End Date",
+    "DIMENSION_UNIQUE_NAME": "[Promotion]",
+    "DEFAULT_MEMBER": "[Promotion].[End Date].[All Promotions]",
+    "ALL_MEMBER": "[Promotion].[End Date].[All Promotions]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Promotion].[Max Quantity]",
+    "HIERARCHY_CAPTION": "Max Quantity",
+    "DIMENSION_UNIQUE_NAME": "[Promotion]",
+    "DEFAULT_MEMBER": "[Promotion].[Max Quantity].[All Promotions]",
+    "ALL_MEMBER": "[Promotion].[Max Quantity].[All Promotions]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Promotion].[Min Quantity]",
+    "HIERARCHY_CAPTION": "Min Quantity",
+    "DIMENSION_UNIQUE_NAME": "[Promotion]",
+    "DEFAULT_MEMBER": "[Promotion].[Min Quantity].[All Promotions]",
+    "ALL_MEMBER": "[Promotion].[Min Quantity].[All Promotions]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Promotion].[Promotion]",
+    "HIERARCHY_CAPTION": "Promotion",
+    "DIMENSION_UNIQUE_NAME": "[Promotion]",
+    "DEFAULT_MEMBER": "[Promotion].[Promotion].[All Promotions]",
+    "ALL_MEMBER": "[Promotion].[Promotion].[All Promotions]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "6"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Promotion].[Promotion Category]",
+    "HIERARCHY_CAPTION": "Promotion Category",
+    "DIMENSION_UNIQUE_NAME": "[Promotion]",
+    "DEFAULT_MEMBER": "[Promotion].[Promotion Category].[All Promotions]",
+    "ALL_MEMBER": "[Promotion].[Promotion Category].[All Promotions]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Promotion].[Promotion Type]",
+    "HIERARCHY_CAPTION": "Promotion Type",
+    "DIMENSION_UNIQUE_NAME": "[Promotion]",
+    "DEFAULT_MEMBER": "[Promotion].[Promotion Type].[All Promotions]",
+    "ALL_MEMBER": "[Promotion].[Promotion Type].[All Promotions]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Promotion].[Promotions]",
+    "HIERARCHY_CAPTION": "Promotions",
+    "DIMENSION_UNIQUE_NAME": "[Promotion]",
+    "DEFAULT_MEMBER": "[Promotion].[Promotions].[All Promotions]",
+    "ALL_MEMBER": "[Promotion].[Promotions].[All Promotions]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "1"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Promotion].[Start Date]",
+    "HIERARCHY_CAPTION": "Start Date",
+    "DIMENSION_UNIQUE_NAME": "[Promotion]",
+    "DEFAULT_MEMBER": "[Promotion].[Start Date].[All Promotions]",
+    "ALL_MEMBER": "[Promotion].[Start Date].[All Promotions]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Reseller].[Address]",
+    "HIERARCHY_CAPTION": "Address",
+    "DIMENSION_UNIQUE_NAME": "[Reseller]",
+    "DEFAULT_MEMBER": "[Reseller].[Address].[All Resellers]",
+    "ALL_MEMBER": "[Reseller].[Address].[All Resellers]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Reseller].[Annual Revenue]",
+    "HIERARCHY_CAPTION": "Annual Revenue",
+    "DIMENSION_UNIQUE_NAME": "[Reseller]",
+    "DEFAULT_MEMBER": "[Reseller].[Annual Revenue].[All Resellers]",
+    "ALL_MEMBER": "[Reseller].[Annual Revenue].[All Resellers]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Reseller].[Annual Sales]",
+    "HIERARCHY_CAPTION": "Annual Sales",
+    "DIMENSION_UNIQUE_NAME": "[Reseller]",
+    "DEFAULT_MEMBER": "[Reseller].[Annual Sales].[All Resellers]",
+    "ALL_MEMBER": "[Reseller].[Annual Sales].[All Resellers]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Reseller].[Bank Name]",
+    "HIERARCHY_CAPTION": "Bank Name",
+    "DIMENSION_UNIQUE_NAME": "[Reseller]",
+    "DEFAULT_MEMBER": "[Reseller].[Bank Name].[All Resellers]",
+    "ALL_MEMBER": "[Reseller].[Bank Name].[All Resellers]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Reseller].[Business Type]",
+    "HIERARCHY_CAPTION": "Business Type",
+    "DIMENSION_UNIQUE_NAME": "[Reseller]",
+    "DEFAULT_MEMBER": "[Reseller].[Business Type].[All Resellers]",
+    "ALL_MEMBER": "[Reseller].[Business Type].[All Resellers]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Reseller].[First Order Year]",
+    "HIERARCHY_CAPTION": "First Order Year",
+    "DIMENSION_UNIQUE_NAME": "[Reseller]",
+    "DEFAULT_MEMBER": "[Reseller].[First Order Year].[All Resellers]",
+    "ALL_MEMBER": "[Reseller].[First Order Year].[All Resellers]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Reseller].[Last Order Year]",
+    "HIERARCHY_CAPTION": "Last Order Year",
+    "DIMENSION_UNIQUE_NAME": "[Reseller]",
+    "DEFAULT_MEMBER": "[Reseller].[Last Order Year].[All Resellers]",
+    "ALL_MEMBER": "[Reseller].[Last Order Year].[All Resellers]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Reseller].[Min Payment Amount]",
+    "HIERARCHY_CAPTION": "Min Payment Amount",
+    "DIMENSION_UNIQUE_NAME": "[Reseller]",
+    "DEFAULT_MEMBER": "[Reseller].[Min Payment Amount].[All Resellers]",
+    "ALL_MEMBER": "[Reseller].[Min Payment Amount].[All Resellers]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Reseller].[Min Payment Type]",
+    "HIERARCHY_CAPTION": "Min Payment Type",
+    "DIMENSION_UNIQUE_NAME": "[Reseller]",
+    "DEFAULT_MEMBER": "[Reseller].[Min Payment Type].[All Resellers]",
+    "ALL_MEMBER": "[Reseller].[Min Payment Type].[All Resellers]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Reseller].[Number of Employees]",
+    "HIERARCHY_CAPTION": "Number of Employees",
+    "DIMENSION_UNIQUE_NAME": "[Reseller]",
+    "DEFAULT_MEMBER": "[Reseller].[Number of Employees].[All Resellers]",
+    "ALL_MEMBER": "[Reseller].[Number of Employees].[All Resellers]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Reseller].[Order Frequency]",
+    "HIERARCHY_CAPTION": "Order Frequency",
+    "DIMENSION_UNIQUE_NAME": "[Reseller]",
+    "DEFAULT_MEMBER": "[Reseller].[Order Frequency].[All Resellers]",
+    "ALL_MEMBER": "[Reseller].[Order Frequency].[All Resellers]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Reseller].[Order Month]",
+    "HIERARCHY_CAPTION": "Order Month",
+    "DIMENSION_UNIQUE_NAME": "[Reseller]",
+    "DEFAULT_MEMBER": "[Reseller].[Order Month].[All Resellers]",
+    "ALL_MEMBER": "[Reseller].[Order Month].[All Resellers]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Reseller].[Phone]",
+    "HIERARCHY_CAPTION": "Phone",
+    "DIMENSION_UNIQUE_NAME": "[Reseller]",
+    "DEFAULT_MEMBER": "[Reseller].[Phone].[All Resellers]",
+    "ALL_MEMBER": "[Reseller].[Phone].[All Resellers]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Reseller].[Product Line]",
+    "HIERARCHY_CAPTION": "Product Line",
+    "DIMENSION_UNIQUE_NAME": "[Reseller]",
+    "DEFAULT_MEMBER": "[Reseller].[Product Line].[All Resellers]",
+    "ALL_MEMBER": "[Reseller].[Product Line].[All Resellers]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Reseller].[Reseller]",
+    "HIERARCHY_CAPTION": "Reseller",
+    "DIMENSION_UNIQUE_NAME": "[Reseller]",
+    "DEFAULT_MEMBER": "[Reseller].[Reseller].[All Resellers]",
+    "ALL_MEMBER": "[Reseller].[Reseller].[All Resellers]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "6"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Reseller].[Reseller Bank]",
+    "HIERARCHY_CAPTION": "Reseller Bank",
+    "DIMENSION_UNIQUE_NAME": "[Reseller]",
+    "DEFAULT_MEMBER": "[Reseller].[Reseller Bank].[All Resellers]",
+    "ALL_MEMBER": "[Reseller].[Reseller Bank].[All Resellers]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "1"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Reseller].[Reseller Order Frequency]",
+    "HIERARCHY_CAPTION": "Reseller Order Frequency",
+    "DIMENSION_UNIQUE_NAME": "[Reseller]",
+    "DEFAULT_MEMBER": "[Reseller].[Reseller Order Frequency].[All Resellers]",
+    "ALL_MEMBER": "[Reseller].[Reseller Order Frequency].[All Resellers]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "1"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Reseller].[Reseller Order Month]",
+    "HIERARCHY_CAPTION": "Reseller Order Month",
+    "DIMENSION_UNIQUE_NAME": "[Reseller]",
+    "DEFAULT_MEMBER": "[Reseller].[Reseller Order Month].[All Resellers]",
+    "ALL_MEMBER": "[Reseller].[Reseller Order Month].[All Resellers]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "1"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Reseller].[Reseller Type]",
+    "HIERARCHY_CAPTION": "Reseller Type",
+    "DIMENSION_UNIQUE_NAME": "[Reseller]",
+    "DEFAULT_MEMBER": "[Reseller].[Reseller Type].[All Resellers]",
+    "ALL_MEMBER": "[Reseller].[Reseller Type].[All Resellers]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "1"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Reseller].[Year Opened]",
+    "HIERARCHY_CAPTION": "Year Opened",
+    "DIMENSION_UNIQUE_NAME": "[Reseller]",
+    "DEFAULT_MEMBER": "[Reseller].[Year Opened].[All Resellers]",
+    "ALL_MEMBER": "[Reseller].[Year Opened].[All Resellers]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Reseller Sales Order Details].[Carrier Tracking Number]",
+    "HIERARCHY_CAPTION": "Carrier Tracking Number",
+    "DIMENSION_UNIQUE_NAME": "[Reseller Sales Order Details]",
+    "DEFAULT_MEMBER": "[Reseller Sales Order Details].[Carrier Tracking Number].[All Reseller Sales Orders]",
+    "ALL_MEMBER": "[Reseller Sales Order Details].[Carrier Tracking Number].[All Reseller Sales Orders]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Reseller Sales Order Details].[Customer PO Number]",
+    "HIERARCHY_CAPTION": "Customer PO Number",
+    "DIMENSION_UNIQUE_NAME": "[Reseller Sales Order Details]",
+    "DEFAULT_MEMBER": "[Reseller Sales Order Details].[Customer PO Number].[All Reseller Sales Orders]",
+    "ALL_MEMBER": "[Reseller Sales Order Details].[Customer PO Number].[All Reseller Sales Orders]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Reseller Sales Order Details].[Reseller Sales Orders]",
+    "HIERARCHY_CAPTION": "Reseller Sales Orders",
+    "DIMENSION_UNIQUE_NAME": "[Reseller Sales Order Details]",
+    "DEFAULT_MEMBER": "[Reseller Sales Order Details].[Reseller Sales Orders].[All]",
+    "ALL_MEMBER": "[Reseller Sales Order Details].[Reseller Sales Orders].[All]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "1"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Reseller Sales Order Details].[Sales Order Line]",
+    "HIERARCHY_CAPTION": "Sales Order Line",
+    "DIMENSION_UNIQUE_NAME": "[Reseller Sales Order Details]",
+    "DEFAULT_MEMBER": "[Reseller Sales Order Details].[Sales Order Line].[All Reseller Sales Orders]",
+    "ALL_MEMBER": "[Reseller Sales Order Details].[Sales Order Line].[All Reseller Sales Orders]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Reseller Sales Order Details].[Sales Order Number]",
+    "HIERARCHY_CAPTION": "Sales Order Number",
+    "DIMENSION_UNIQUE_NAME": "[Reseller Sales Order Details]",
+    "DEFAULT_MEMBER": "[Reseller Sales Order Details].[Sales Order Number].[All Reseller Sales Orders]",
+    "ALL_MEMBER": "[Reseller Sales Order Details].[Sales Order Number].[All Reseller Sales Orders]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Sales Channel].[Sales Channel]",
+    "HIERARCHY_CAPTION": "Sales Channel",
+    "DIMENSION_UNIQUE_NAME": "[Sales Channel]",
+    "DEFAULT_MEMBER": "[Sales Channel].[Sales Channel].[All Sales Channels]",
+    "ALL_MEMBER": "[Sales Channel].[Sales Channel].[All Sales Channels]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "6"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Sales Reason].[Sales Reason]",
+    "HIERARCHY_CAPTION": "Sales Reason",
+    "DIMENSION_UNIQUE_NAME": "[Sales Reason]",
+    "DEFAULT_MEMBER": "[Sales Reason].[Sales Reason].[All Sales Reasons]",
+    "ALL_MEMBER": "[Sales Reason].[Sales Reason].[All Sales Reasons]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "6"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Sales Reason].[Sales Reason Type]",
+    "HIERARCHY_CAPTION": "Sales Reason Type",
+    "DIMENSION_UNIQUE_NAME": "[Sales Reason]",
+    "DEFAULT_MEMBER": "[Sales Reason].[Sales Reason Type].[All Sales Reasons]",
+    "ALL_MEMBER": "[Sales Reason].[Sales Reason Type].[All Sales Reasons]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Sales Reason].[Sales Reasons]",
+    "HIERARCHY_CAPTION": "Sales Reasons",
+    "DIMENSION_UNIQUE_NAME": "[Sales Reason]",
+    "DEFAULT_MEMBER": "[Sales Reason].[Sales Reasons].[All Sales Reasons]",
+    "ALL_MEMBER": "[Sales Reason].[Sales Reasons].[All Sales Reasons]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "1"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Sales Summary Order Details].[Carrier Tracking Number]",
+    "HIERARCHY_CAPTION": "Carrier Tracking Number",
+    "DIMENSION_UNIQUE_NAME": "[Sales Summary Order Details]",
+    "DEFAULT_MEMBER": "[Sales Summary Order Details].[Carrier Tracking Number].[All Sales Order Details]",
+    "ALL_MEMBER": "[Sales Summary Order Details].[Carrier Tracking Number].[All Sales Order Details]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Sales Summary Order Details].[Customer PO Number]",
+    "HIERARCHY_CAPTION": "Customer PO Number",
+    "DIMENSION_UNIQUE_NAME": "[Sales Summary Order Details]",
+    "DEFAULT_MEMBER": "[Sales Summary Order Details].[Customer PO Number].[All Sales Order Details]",
+    "ALL_MEMBER": "[Sales Summary Order Details].[Customer PO Number].[All Sales Order Details]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Sales Summary Order Details].[Sales Order Line]",
+    "HIERARCHY_CAPTION": "Sales Order Line",
+    "DIMENSION_UNIQUE_NAME": "[Sales Summary Order Details]",
+    "DEFAULT_MEMBER": "[Sales Summary Order Details].[Sales Order Line].[All Sales Order Details]",
+    "ALL_MEMBER": "[Sales Summary Order Details].[Sales Order Line].[All Sales Order Details]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Sales Summary Order Details].[Sales Order Number]",
+    "HIERARCHY_CAPTION": "Sales Order Number",
+    "DIMENSION_UNIQUE_NAME": "[Sales Summary Order Details]",
+    "DEFAULT_MEMBER": "[Sales Summary Order Details].[Sales Order Number].[All Sales Order Details]",
+    "ALL_MEMBER": "[Sales Summary Order Details].[Sales Order Number].[All Sales Order Details]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Sales Summary Order Details].[Sales Orders]",
+    "HIERARCHY_CAPTION": "Sales Orders",
+    "DIMENSION_UNIQUE_NAME": "[Sales Summary Order Details]",
+    "DEFAULT_MEMBER": "[Sales Summary Order Details].[Sales Orders].[All]",
+    "ALL_MEMBER": "[Sales Summary Order Details].[Sales Orders].[All]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "1"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Sales Territory].[Sales Territory]",
+    "HIERARCHY_CAPTION": "Sales Territory",
+    "DIMENSION_UNIQUE_NAME": "[Sales Territory]",
+    "DEFAULT_MEMBER": "[Sales Territory].[Sales Territory].[All Sales Territories]",
+    "ALL_MEMBER": "[Sales Territory].[Sales Territory].[All Sales Territories]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "1"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Sales Territory].[Sales Territory Country]",
+    "HIERARCHY_CAPTION": "Sales Territory Country",
+    "DIMENSION_UNIQUE_NAME": "[Sales Territory]",
+    "DEFAULT_MEMBER": "[Sales Territory].[Sales Territory Country].[All Sales Territories]",
+    "ALL_MEMBER": "[Sales Territory].[Sales Territory Country].[All Sales Territories]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Sales Territory].[Sales Territory Group]",
+    "HIERARCHY_CAPTION": "Sales Territory Group",
+    "DIMENSION_UNIQUE_NAME": "[Sales Territory]",
+    "DEFAULT_MEMBER": "[Sales Territory].[Sales Territory Group].[All Sales Territories]",
+    "ALL_MEMBER": "[Sales Territory].[Sales Territory Group].[All Sales Territories]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Sales Territory].[Sales Territory Region]",
+    "HIERARCHY_CAPTION": "Sales Territory Region",
+    "DIMENSION_UNIQUE_NAME": "[Sales Territory]",
+    "DEFAULT_MEMBER": "[Sales Territory].[Sales Territory Region].[All Sales Territories]",
+    "ALL_MEMBER": "[Sales Territory].[Sales Territory Region].[All Sales Territories]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "6"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Ship Date].[Calendar]",
+    "HIERARCHY_CAPTION": "Ship Date.Calendar",
+    "DIMENSION_UNIQUE_NAME": "[Ship Date]",
+    "DEFAULT_MEMBER": "[Ship Date].[Calendar].[All Periods]",
+    "ALL_MEMBER": "[Ship Date].[Calendar].[All Periods]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "1"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Ship Date].[Calendar Quarter of Year]",
+    "HIERARCHY_CAPTION": "Ship Date.Calendar Quarter of Year",
+    "DIMENSION_UNIQUE_NAME": "[Ship Date]",
+    "DEFAULT_MEMBER": "[Ship Date].[Calendar Quarter of Year].[All Periods]",
+    "ALL_MEMBER": "[Ship Date].[Calendar Quarter of Year].[All Periods]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Ship Date].[Calendar Semester of Year]",
+    "HIERARCHY_CAPTION": "Ship Date.Calendar Semester of Year",
+    "DIMENSION_UNIQUE_NAME": "[Ship Date]",
+    "DEFAULT_MEMBER": "[Ship Date].[Calendar Semester of Year].[All Periods]",
+    "ALL_MEMBER": "[Ship Date].[Calendar Semester of Year].[All Periods]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Ship Date].[Calendar Year]",
+    "HIERARCHY_CAPTION": "Ship Date.Calendar Year",
+    "DIMENSION_UNIQUE_NAME": "[Ship Date]",
+    "DEFAULT_MEMBER": "[Ship Date].[Calendar Year].[All Periods]",
+    "ALL_MEMBER": "[Ship Date].[Calendar Year].[All Periods]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Ship Date].[Date]",
+    "HIERARCHY_CAPTION": "Ship Date.Date",
+    "DIMENSION_UNIQUE_NAME": "[Ship Date]",
+    "DEFAULT_MEMBER": "[Ship Date].[Date].[All Periods]",
+    "ALL_MEMBER": "[Ship Date].[Date].[All Periods]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "6"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Ship Date].[Day Name]",
+    "HIERARCHY_CAPTION": "Ship Date.Day Name",
+    "DIMENSION_UNIQUE_NAME": "[Ship Date]",
+    "DEFAULT_MEMBER": "[Ship Date].[Day Name].[All Periods]",
+    "ALL_MEMBER": "[Ship Date].[Day Name].[All Periods]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Ship Date].[Day of Month]",
+    "HIERARCHY_CAPTION": "Ship Date.Day of Month",
+    "DIMENSION_UNIQUE_NAME": "[Ship Date]",
+    "DEFAULT_MEMBER": "[Ship Date].[Day of Month].[All Periods]",
+    "ALL_MEMBER": "[Ship Date].[Day of Month].[All Periods]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Ship Date].[Day of Week]",
+    "HIERARCHY_CAPTION": "Ship Date.Day of Week",
+    "DIMENSION_UNIQUE_NAME": "[Ship Date]",
+    "DEFAULT_MEMBER": "[Ship Date].[Day of Week].[All Periods]",
+    "ALL_MEMBER": "[Ship Date].[Day of Week].[All Periods]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Ship Date].[Day of Year]",
+    "HIERARCHY_CAPTION": "Ship Date.Day of Year",
+    "DIMENSION_UNIQUE_NAME": "[Ship Date]",
+    "DEFAULT_MEMBER": "[Ship Date].[Day of Year].[All Periods]",
+    "ALL_MEMBER": "[Ship Date].[Day of Year].[All Periods]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Ship Date].[Fiscal]",
+    "HIERARCHY_CAPTION": "Ship Date.Fiscal",
+    "DIMENSION_UNIQUE_NAME": "[Ship Date]",
+    "DEFAULT_MEMBER": "[Ship Date].[Fiscal].[All Periods]",
+    "ALL_MEMBER": "[Ship Date].[Fiscal].[All Periods]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "1"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Ship Date].[Fiscal Quarter of Year]",
+    "HIERARCHY_CAPTION": "Ship Date.Fiscal Quarter of Year",
+    "DIMENSION_UNIQUE_NAME": "[Ship Date]",
+    "DEFAULT_MEMBER": "[Ship Date].[Fiscal Quarter of Year].[All Periods]",
+    "ALL_MEMBER": "[Ship Date].[Fiscal Quarter of Year].[All Periods]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Ship Date].[Fiscal Semester of Year]",
+    "HIERARCHY_CAPTION": "Ship Date.Fiscal Semester of Year",
+    "DIMENSION_UNIQUE_NAME": "[Ship Date]",
+    "DEFAULT_MEMBER": "[Ship Date].[Fiscal Semester of Year].[All Periods]",
+    "ALL_MEMBER": "[Ship Date].[Fiscal Semester of Year].[All Periods]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Ship Date].[Fiscal Year]",
+    "HIERARCHY_CAPTION": "Ship Date.Fiscal Year",
+    "DIMENSION_UNIQUE_NAME": "[Ship Date]",
+    "DEFAULT_MEMBER": "[Ship Date].[Fiscal Year].[All Periods]",
+    "ALL_MEMBER": "[Ship Date].[Fiscal Year].[All Periods]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Ship Date].[Month of Year]",
+    "HIERARCHY_CAPTION": "Ship Date.Month of Year",
+    "DIMENSION_UNIQUE_NAME": "[Ship Date]",
+    "DEFAULT_MEMBER": "[Ship Date].[Month of Year].[All Periods]",
+    "ALL_MEMBER": "[Ship Date].[Month of Year].[All Periods]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Ship Date].[Week of Year]",
+    "HIERARCHY_CAPTION": "Ship Date.Week of Year",
+    "DIMENSION_UNIQUE_NAME": "[Ship Date]",
+    "DEFAULT_MEMBER": "[Ship Date].[Week of Year].[All Periods]",
+    "ALL_MEMBER": "[Ship Date].[Week of Year].[All Periods]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Source Currency].[Source Currency]",
+    "HIERARCHY_CAPTION": "Source Currency",
+    "DIMENSION_UNIQUE_NAME": "[Source Currency]",
+    "DEFAULT_MEMBER": "[Source Currency].[Source Currency].[All Source Currencies]",
+    "ALL_MEMBER": "[Source Currency].[Source Currency].[All Source Currencies]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Source Currency].[Source Currency Code]",
+    "HIERARCHY_CAPTION": "Source Currency Code",
+    "DIMENSION_UNIQUE_NAME": "[Source Currency]",
+    "DEFAULT_MEMBER": "[Source Currency].[Source Currency Code].[All Source Currencies]",
+    "ALL_MEMBER": "[Source Currency].[Source Currency Code].[All Source Currencies]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "6"
+  }
+]

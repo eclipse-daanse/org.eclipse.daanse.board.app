@@ -14,31 +14,34 @@
 import { describe, expect, it, vi } from 'vitest'
 import {
   alignSlices,
+  answerTimeLevels,
   axisCount,
   axisOptions,
   axisTree,
+  cellsetToCsv,
   changes,
   difference,
   getCell,
-  isAdditive,
-  measuresOf,
   getSlice,
+  hasChildren,
+  isAdditive,
   isSignificant,
   isTimeAxis,
-  answerTimeLevels,
-  tableHierarchiesOf,
-  timeLevels,
+  labelsOf,
+  measuresOf,
   parseCellset,
   positionsOf,
   sliceByKeys,
   sliceKeys,
   sliceResponse,
-  slicesOf,
   sliceValue,
+  slicesOf,
+  tableHierarchiesOf,
+  timeLevels,
   type Cellset,
   type LegacyNode,
 } from './Cellset'
-import { parseMdxRequest } from './MdxRequestHelper'
+import { parseMdxRequest, parseRequestToTable } from './MdxRequestHelper'
 import sales from './__fixtures__/sales-4-axes.json'
 import salesMetadata from './__fixtures__/sales-4-axes.metadata.json'
 
@@ -476,5 +479,87 @@ describe('slices by unique name', () => {
 
   it('finds nothing for a member not on the axis', () => {
     expect(sliceByKeys(cellset, { axis2: '[Time].[2042]' })).toBeNull()
+  })
+})
+
+describe('an answer of one axis in the pivot table', () => {
+  const NONE = { rows: [], columns: [], measures: [], properties: [], showRowsProperties: false, showColumnsProperties: false }
+  const member = (hierarchy: string, uniqueName: string, caption: string) => ({ __attrs: { Hierarchy: hierarchy }, UName: uniqueName, Caption: caption, LNum: '1' })
+  const oneAxis = (column: unknown, slicer: unknown[]) => ({
+    Body: {
+      ExecuteResponse: {
+        return: {
+          root: {
+            Axes: {
+              Axis: [
+                { __attrs: { name: 'Axis0' }, Tuples: { Tuple: { Member: column } } },
+                { __attrs: { name: 'SlicerAxis' }, Tuples: { Tuple: { Member: slicer } } },
+              ],
+            },
+            CellData: { Cell: { __attrs: { CellOrdinal: '0' }, Value: '80450596.98' } },
+          },
+        },
+      },
+    },
+  })
+  const france = member('[Customer].[Country]', '[Customer].[Country].&[France]', 'France')
+  const allPeriods = member('[Date].[Calendar]', '[Date].[Calendar].[All Periods]', 'All Periods')
+  const reseller = member('[Measures]', '[Measures].[Reseller Sales Amount]', 'Reseller Sales Amount')
+  const bikes = member('[Product].[Category]', '[Product].[Category].&[1]', 'Bikes')
+
+  it('has no row header for each hierarchy of the slicer, which Analysis Services fills with the whole cube', () => {
+    const parsed = parseMdxRequest(oneAxis(reseller, [france, allPeriods]), NONE)!
+    expect(parsed.rows).toEqual([])
+    expect(parsed.cells.map((row: { Value?: string }[]) => row.map(c => c.Value))).toEqual([['80450596.98']])
+  })
+
+  it('is headed by the measure the slicer holds', () => {
+    const parsed = parseMdxRequest(oneAxis(bikes, [france, allPeriods, reseller]), NONE)!
+    expect(parsed.rows.map((row: { Caption: string }[]) => row.map(m => m.Caption))).toEqual([['Reseller Sales Amount']])
+  })
+})
+
+describe('what a table and a list make of an answer', () => {
+  const member = (hierarchy: string, uniqueName: string, caption: string, level = '1', parent?: string) => ({
+    __attrs: { Hierarchy: hierarchy }, UName: uniqueName, Caption: caption, LNum: level, ...(parent ? { PARENT_UNIQUE_NAME: parent } : {}),
+  })
+  const axis = (name: string, ...members: unknown[]) => ({ __attrs: { name }, Tuples: { Tuple: members.map(m => ({ Member: m })) } })
+  const answer = (axes: unknown[], values: unknown[]) => ({
+    Body: { ExecuteResponse: { return: { root: {
+      Axes: { Axis: axes },
+      CellData: { Cell: values.map((Value, i) => ({ __attrs: { CellOrdinal: String(i) }, Value })) },
+    } } } },
+  })
+  const sales = member('[Measures]', '[Measures].[Unit Sales]', 'Unit Sales')
+  const q1 = (year: string) => member('[Time]', `[Time].[${year}].[Q1]`, 'Q1', '2')
+
+  it('one axis: a value beside each member, never the slicer as a column', () => {
+    const table = parseRequestToTable(answer([axis('Axis0', q1('1997'), q1('1998')), axis('SlicerAxis', sales, member('[Store]', '[Store].[All]', 'All'))], ['5', '1.2609503E7']))
+    expect(table.headers).toEqual(['Caption', 'Unit Sales'])
+    expect(table.rows).toEqual([['1997 › Q1', '5'], ['1998 › Q1', '12609503']])
+  })
+
+  it('a third axis: the first position, and its name', () => {
+    const table = parseRequestToTable(answer([axis('Axis0', sales), axis('Axis1', q1('1997')), axis('Axis2', member('[Store]', '[Store].[USA]', 'USA'), member('[Store]', '[Store].[Mexico]', 'Mexico'))], ['4.11E-1', '2']))
+    expect(table.rows).toEqual([['Unit Sales', '0.411']])
+    expect(table.slice).toEqual(['USA'])
+  })
+
+  it('tells two members of one caption apart, in the CSV and in a list of slices', () => {
+    const cellset = parseCellset(answer([axis('Axis0', sales), axis('Axis1', q1('1997'), q1('1998'))], ['1', '2']))!
+    expect(labelsOf(cellset, 1)).toEqual(['1997 › Q1', '1998 › Q1'])
+    expect(cellsetToCsv(cellset)).toContain('1998 › Q1')
+    expect(axisOptions(cellset.axes[1].positions).map(o => o.label)).toEqual(['1997 › Q1', '1998 › Q1'])
+  })
+
+  it('knows a parent without PARENT_UNIQUE_NAME: by the path, or by coming right before', () => {
+    const product = (name: string, level: string) => member('[Product]', name, name, level)
+    const cellset = parseCellset(answer([axis('Axis0', product('[Product].[Drink]', '1'), product('[Product].[Drink].[Dairy]', '2'), product('[Product].&[1]', '1'), product('[Product].&[7]', '2'))], ['1', '1', '2', '2']))!
+    expect(cellset.axes[0].positions.map(p => hasChildren(cellset.axes[0].positions, p))).toEqual([true, false, true, false])
+  })
+
+  it('a cell the server could not calculate says so, with the reason', () => {
+    const cellset = parseCellset(answer([axis('Axis0', sales)], [{ Error: { ErrorCode: '1', Description: 'Type mismatch' } }]))!
+    expect(getCell(cellset, [0])).toMatchObject({ value: '#Error', formatted: '#Error', error: 'Type mismatch' })
   })
 })

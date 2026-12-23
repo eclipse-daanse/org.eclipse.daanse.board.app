@@ -1,0 +1,868 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<SOAP-ENV:Envelope xmlns:SOAP-ENV="http://schemas.xmlsoap.org/soap/envelope/" SOAP-ENV:encodingStyle="http://schemas.xmlsoap.org/soap/encoding/" >
+<SOAP-ENV:Header>
+</SOAP-ENV:Header>
+<SOAP-ENV:Body>
+<ExecuteResponse xmlns="urn:schemas-microsoft-com:xml-analysis">
+  <return>
+    <root xmlns="urn:schemas-microsoft-com:xml-analysis:mddataset" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:EX="urn:schemas-microsoft-com:xml-analysis:exception">
+      <xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:schemas-microsoft-com:xml-analysis:mddataset" xmlns="urn:schemas-microsoft-com:xml-analysis:mddataset" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:sql="urn:schemas-microsoft-com:xml-sql" elementFormDefault="qualified">
+        <xsd:complexType name="MemberType">
+          <xsd:sequence>
+            <xsd:element name="UName" type="xsd:string"/>
+            <xsd:element name="Caption" type="xsd:string"/>
+            <xsd:element name="LName" type="xsd:string"/>
+            <xsd:element name="LNum" type="xsd:unsignedInt"/>
+            <xsd:element name="DisplayInfo" type="xsd:unsignedInt"/>
+            <xsd:sequence maxOccurs="unbounded" minOccurs="0">
+              <xsd:any processContents="lax" maxOccurs="unbounded"/>
+            </xsd:sequence>
+          </xsd:sequence>
+          <xsd:attribute name="Hierarchy" type="xsd:string"/>
+        </xsd:complexType>
+        <xsd:complexType name="PropType">
+          <xsd:attribute name="name" type="xsd:string"/>
+        </xsd:complexType>
+        <xsd:complexType name="TupleType">
+          <xsd:sequence maxOccurs="unbounded">
+            <xsd:element name="Member" type="MemberType"/>
+          </xsd:sequence>
+        </xsd:complexType>
+        <xsd:complexType name="MembersType">
+          <xsd:sequence maxOccurs="unbounded">
+            <xsd:element name="Member" type="MemberType"/>
+          </xsd:sequence>
+          <xsd:attribute name="Hierarchy" type="xsd:string"/>
+        </xsd:complexType>
+        <xsd:complexType name="TuplesType">
+          <xsd:sequence maxOccurs="unbounded">
+            <xsd:element name="Tuple" type="TupleType"/>
+          </xsd:sequence>
+        </xsd:complexType>
+        <xsd:complexType name="CrossProductType">
+          <xsd:sequence>
+            <xsd:choice minOccurs="0" maxOccurs="unbounded">
+              <xsd:element name="Members" type="MembersType"/>
+              <xsd:element name="Tuples" type="TuplesType"/>
+            </xsd:choice>
+          </xsd:sequence>
+          <xsd:attribute name="Size" type="xsd:unsignedInt"/>
+        </xsd:complexType>
+        <xsd:complexType name="OlapInfo">
+          <xsd:sequence>
+            <xsd:element name="CubeInfo">
+              <xsd:complexType>
+                <xsd:sequence>
+                  <xsd:element name="Cube" maxOccurs="unbounded">
+                    <xsd:complexType>
+                      <xsd:sequence>
+                        <xsd:element name="CubeName" type="xsd:string"/>
+                      </xsd:sequence>
+                    </xsd:complexType>
+                  </xsd:element>
+                </xsd:sequence>
+              </xsd:complexType>
+            </xsd:element>
+            <xsd:element name="AxesInfo">
+              <xsd:complexType>
+                <xsd:sequence>
+                  <xsd:element name="AxisInfo" maxOccurs="unbounded">
+                    <xsd:complexType>
+                      <xsd:sequence>
+                        <xsd:element name="HierarchyInfo" minOccurs="0" maxOccurs="unbounded">
+                          <xsd:complexType>
+                            <xsd:sequence>
+                              <xsd:sequence maxOccurs="unbounded">
+                                <xsd:element name="UName" type="PropType"/>
+                                <xsd:element name="Caption" type="PropType"/>
+                                <xsd:element name="LName" type="PropType"/>
+                                <xsd:element name="LNum" type="PropType"/>
+                                <xsd:element name="DisplayInfo" type="PropType" minOccurs="0" maxOccurs="unbounded"/>
+                              </xsd:sequence>
+                              <xsd:sequence>
+                                <xsd:any processContents="lax" minOccurs="0" maxOccurs="unbounded"/>
+                              </xsd:sequence>
+                            </xsd:sequence>
+                            <xsd:attribute name="name" type="xsd:string" use="required"/>
+                          </xsd:complexType>
+                        </xsd:element>
+                      </xsd:sequence>
+                      <xsd:attribute name="name" type="xsd:string"/>
+                    </xsd:complexType>
+                  </xsd:element>
+                </xsd:sequence>
+              </xsd:complexType>
+            </xsd:element>
+            <xsd:element name="CellInfo">
+              <xsd:complexType>
+                <xsd:sequence>
+                  <xsd:sequence minOccurs="0" maxOccurs="unbounded">
+                    <xsd:choice>
+                      <xsd:element name="Value" type="PropType"/>
+                      <xsd:element name="FmtValue" type="PropType"/>
+                      <xsd:element name="BackColor" type="PropType"/>
+                      <xsd:element name="ForeColor" type="PropType"/>
+                      <xsd:element name="FontName" type="PropType"/>
+                      <xsd:element name="FontSize" type="PropType"/>
+                      <xsd:element name="FontFlags" type="PropType"/>
+                      <xsd:element name="FormatString" type="PropType"/>
+                      <xsd:element name="NonEmptyBehavior" type="PropType"/>
+                      <xsd:element name="SolveOrder" type="PropType"/>
+                      <xsd:element name="Updateable" type="PropType"/>
+                      <xsd:element name="Visible" type="PropType"/>
+                      <xsd:element name="Expression" type="PropType"/>
+                    </xsd:choice>
+                  </xsd:sequence>
+                  <xsd:sequence maxOccurs="unbounded" minOccurs="0">
+                    <xsd:any processContents="lax" maxOccurs="unbounded"/>
+                  </xsd:sequence>
+                </xsd:sequence>
+              </xsd:complexType>
+            </xsd:element>
+          </xsd:sequence>
+        </xsd:complexType>
+        <xsd:complexType name="Axes">
+          <xsd:sequence maxOccurs="unbounded">
+            <xsd:element name="Axis">
+              <xsd:complexType>
+                <xsd:choice minOccurs="0" maxOccurs="unbounded">
+                  <xsd:element name="CrossProduct" type="CrossProductType"/>
+                  <xsd:element name="Tuples" type="TuplesType"/>
+                  <xsd:element name="Members" type="MembersType"/>
+                </xsd:choice>
+                <xsd:attribute name="name" type="xsd:string"/>
+              </xsd:complexType>
+            </xsd:element>
+          </xsd:sequence>
+        </xsd:complexType>
+        <xsd:complexType name="CellData">
+          <xsd:sequence>
+            <xsd:element name="Cell" minOccurs="0" maxOccurs="unbounded">
+              <xsd:complexType>
+                <xsd:sequence maxOccurs="unbounded">
+                  <xsd:choice>
+                    <xsd:element name="Value"/>
+                    <xsd:element name="FmtValue" type="xsd:string"/>
+                    <xsd:element name="BackColor" type="xsd:unsignedInt"/>
+                    <xsd:element name="ForeColor" type="xsd:unsignedInt"/>
+                    <xsd:element name="FontName" type="xsd:string"/>
+                    <xsd:element name="FontSize" type="xsd:unsignedShort"/>
+                    <xsd:element name="FontFlags" type="xsd:unsignedInt"/>
+                    <xsd:element name="FormatString" type="xsd:string"/>
+                    <xsd:element name="NonEmptyBehavior" type="xsd:unsignedShort"/>
+                    <xsd:element name="SolveOrder" type="xsd:unsignedInt"/>
+                    <xsd:element name="Updateable" type="xsd:unsignedInt"/>
+                    <xsd:element name="Visible" type="xsd:unsignedInt"/>
+                    <xsd:element name="Expression" type="xsd:string"/>
+                  </xsd:choice>
+                </xsd:sequence>
+                <xsd:attribute name="CellOrdinal" type="xsd:unsignedInt" use="required"/>
+              </xsd:complexType>
+            </xsd:element>
+          </xsd:sequence>
+        </xsd:complexType>
+        <xsd:element name="root">
+          <xsd:complexType>
+            <xsd:sequence maxOccurs="unbounded">
+              <xsd:element name="OlapInfo" type="OlapInfo"/>
+              <xsd:element name="Axes" type="Axes"/>
+              <xsd:element name="CellData" type="CellData"/>
+            </xsd:sequence>
+          </xsd:complexType>
+        </xsd:element>
+      </xsd:schema>
+      <OlapInfo>
+        <CubeInfo>
+          <Cube>
+            <CubeName>Sales</CubeName>
+            <LastDataUpdate xmlns="http://schemas.microsoft.com/analysisservices/2003/engine">2026-12-16T09:28:27</LastDataUpdate>
+            <LastSchemaUpdate xmlns="http://schemas.microsoft.com/analysisservices/2003/engine">2026-12-16T09:28:27</LastSchemaUpdate>
+          </Cube>
+        </CubeInfo>
+        <AxesInfo>
+          <AxisInfo name="Axis0">
+            <HierarchyInfo name="[Customers]">
+              <UName name="[Customers].[MEMBER_UNIQUE_NAME]" type="xsd:string"/>
+              <Caption name="[Customers].[MEMBER_CAPTION]" type="xsd:string"/>
+              <LName name="[Customers].[LEVEL_UNIQUE_NAME]" type="xsd:string"/>
+              <LNum name="[Customers].[LEVEL_NUMBER]" type="xsd:unsignedInt"/>
+              <DisplayInfo name="[Customers].[DISPLAY_INFO]" type="xsd:unsignedInt"/>
+            </HierarchyInfo>
+            <HierarchyInfo name="[Customers.City]">
+              <UName name="[Customers.City].[MEMBER_UNIQUE_NAME]" type="xsd:string"/>
+              <Caption name="[Customers.City].[MEMBER_CAPTION]" type="xsd:string"/>
+              <LName name="[Customers.City].[LEVEL_UNIQUE_NAME]" type="xsd:string"/>
+              <LNum name="[Customers.City].[LEVEL_NUMBER]" type="xsd:unsignedInt"/>
+              <DisplayInfo name="[Customers.City].[DISPLAY_INFO]" type="xsd:unsignedInt"/>
+            </HierarchyInfo>
+            <HierarchyInfo name="[Customers.Country]">
+              <UName name="[Customers.Country].[MEMBER_UNIQUE_NAME]" type="xsd:string"/>
+              <Caption name="[Customers.Country].[MEMBER_CAPTION]" type="xsd:string"/>
+              <LName name="[Customers.Country].[LEVEL_UNIQUE_NAME]" type="xsd:string"/>
+              <LNum name="[Customers.Country].[LEVEL_NUMBER]" type="xsd:unsignedInt"/>
+              <DisplayInfo name="[Customers.Country].[DISPLAY_INFO]" type="xsd:unsignedInt"/>
+            </HierarchyInfo>
+            <HierarchyInfo name="[Customers.Customer Id]">
+              <UName name="[Customers.Customer Id].[MEMBER_UNIQUE_NAME]" type="xsd:string"/>
+              <Caption name="[Customers.Customer Id].[MEMBER_CAPTION]" type="xsd:string"/>
+              <LName name="[Customers.Customer Id].[LEVEL_UNIQUE_NAME]" type="xsd:string"/>
+              <LNum name="[Customers.Customer Id].[LEVEL_NUMBER]" type="xsd:unsignedInt"/>
+              <DisplayInfo name="[Customers.Customer Id].[DISPLAY_INFO]" type="xsd:unsignedInt"/>
+            </HierarchyInfo>
+            <HierarchyInfo name="[Customers.Name]">
+              <UName name="[Customers.Name].[MEMBER_UNIQUE_NAME]" type="xsd:string"/>
+              <Caption name="[Customers.Name].[MEMBER_CAPTION]" type="xsd:string"/>
+              <LName name="[Customers.Name].[LEVEL_UNIQUE_NAME]" type="xsd:string"/>
+              <LNum name="[Customers.Name].[LEVEL_NUMBER]" type="xsd:unsignedInt"/>
+              <DisplayInfo name="[Customers.Name].[DISPLAY_INFO]" type="xsd:unsignedInt"/>
+            </HierarchyInfo>
+            <HierarchyInfo name="[Customers.State Province]">
+              <UName name="[Customers.State Province].[MEMBER_UNIQUE_NAME]" type="xsd:string"/>
+              <Caption name="[Customers.State Province].[MEMBER_CAPTION]" type="xsd:string"/>
+              <LName name="[Customers.State Province].[LEVEL_UNIQUE_NAME]" type="xsd:string"/>
+              <LNum name="[Customers.State Province].[LEVEL_NUMBER]" type="xsd:unsignedInt"/>
+              <DisplayInfo name="[Customers.State Province].[DISPLAY_INFO]" type="xsd:unsignedInt"/>
+            </HierarchyInfo>
+            <HierarchyInfo name="[Education Level]">
+              <UName name="[Education Level].[MEMBER_UNIQUE_NAME]" type="xsd:string"/>
+              <Caption name="[Education Level].[MEMBER_CAPTION]" type="xsd:string"/>
+              <LName name="[Education Level].[LEVEL_UNIQUE_NAME]" type="xsd:string"/>
+              <LNum name="[Education Level].[LEVEL_NUMBER]" type="xsd:unsignedInt"/>
+              <DisplayInfo name="[Education Level].[DISPLAY_INFO]" type="xsd:unsignedInt"/>
+            </HierarchyInfo>
+            <HierarchyInfo name="[Education Level.Customer Id]">
+              <UName name="[Education Level.Customer Id].[MEMBER_UNIQUE_NAME]" type="xsd:string"/>
+              <Caption name="[Education Level.Customer Id].[MEMBER_CAPTION]" type="xsd:string"/>
+              <LName name="[Education Level.Customer Id].[LEVEL_UNIQUE_NAME]" type="xsd:string"/>
+              <LNum name="[Education Level.Customer Id].[LEVEL_NUMBER]" type="xsd:unsignedInt"/>
+              <DisplayInfo name="[Education Level.Customer Id].[DISPLAY_INFO]" type="xsd:unsignedInt"/>
+            </HierarchyInfo>
+            <HierarchyInfo name="[Gender]">
+              <UName name="[Gender].[MEMBER_UNIQUE_NAME]" type="xsd:string"/>
+              <Caption name="[Gender].[MEMBER_CAPTION]" type="xsd:string"/>
+              <LName name="[Gender].[LEVEL_UNIQUE_NAME]" type="xsd:string"/>
+              <LNum name="[Gender].[LEVEL_NUMBER]" type="xsd:unsignedInt"/>
+              <DisplayInfo name="[Gender].[DISPLAY_INFO]" type="xsd:unsignedInt"/>
+            </HierarchyInfo>
+            <HierarchyInfo name="[Gender.Customer Id]">
+              <UName name="[Gender.Customer Id].[MEMBER_UNIQUE_NAME]" type="xsd:string"/>
+              <Caption name="[Gender.Customer Id].[MEMBER_CAPTION]" type="xsd:string"/>
+              <LName name="[Gender.Customer Id].[LEVEL_UNIQUE_NAME]" type="xsd:string"/>
+              <LNum name="[Gender.Customer Id].[LEVEL_NUMBER]" type="xsd:unsignedInt"/>
+              <DisplayInfo name="[Gender.Customer Id].[DISPLAY_INFO]" type="xsd:unsignedInt"/>
+            </HierarchyInfo>
+            <HierarchyInfo name="[Marital Status]">
+              <UName name="[Marital Status].[MEMBER_UNIQUE_NAME]" type="xsd:string"/>
+              <Caption name="[Marital Status].[MEMBER_CAPTION]" type="xsd:string"/>
+              <LName name="[Marital Status].[LEVEL_UNIQUE_NAME]" type="xsd:string"/>
+              <LNum name="[Marital Status].[LEVEL_NUMBER]" type="xsd:unsignedInt"/>
+              <DisplayInfo name="[Marital Status].[DISPLAY_INFO]" type="xsd:unsignedInt"/>
+            </HierarchyInfo>
+            <HierarchyInfo name="[Marital Status.Customer Id]">
+              <UName name="[Marital Status.Customer Id].[MEMBER_UNIQUE_NAME]" type="xsd:string"/>
+              <Caption name="[Marital Status.Customer Id].[MEMBER_CAPTION]" type="xsd:string"/>
+              <LName name="[Marital Status.Customer Id].[LEVEL_UNIQUE_NAME]" type="xsd:string"/>
+              <LNum name="[Marital Status.Customer Id].[LEVEL_NUMBER]" type="xsd:unsignedInt"/>
+              <DisplayInfo name="[Marital Status.Customer Id].[DISPLAY_INFO]" type="xsd:unsignedInt"/>
+            </HierarchyInfo>
+            <HierarchyInfo name="[Measures]">
+              <UName name="[Measures].[MEMBER_UNIQUE_NAME]" type="xsd:string"/>
+              <Caption name="[Measures].[MEMBER_CAPTION]" type="xsd:string"/>
+              <LName name="[Measures].[LEVEL_UNIQUE_NAME]" type="xsd:string"/>
+              <LNum name="[Measures].[LEVEL_NUMBER]" type="xsd:unsignedInt"/>
+              <DisplayInfo name="[Measures].[DISPLAY_INFO]" type="xsd:unsignedInt"/>
+            </HierarchyInfo>
+            <HierarchyInfo name="[Product]">
+              <UName name="[Product].[MEMBER_UNIQUE_NAME]" type="xsd:string"/>
+              <Caption name="[Product].[MEMBER_CAPTION]" type="xsd:string"/>
+              <LName name="[Product].[LEVEL_UNIQUE_NAME]" type="xsd:string"/>
+              <LNum name="[Product].[LEVEL_NUMBER]" type="xsd:unsignedInt"/>
+              <DisplayInfo name="[Product].[DISPLAY_INFO]" type="xsd:unsignedInt"/>
+            </HierarchyInfo>
+            <HierarchyInfo name="[Product.Brand Name]">
+              <UName name="[Product.Brand Name].[MEMBER_UNIQUE_NAME]" type="xsd:string"/>
+              <Caption name="[Product.Brand Name].[MEMBER_CAPTION]" type="xsd:string"/>
+              <LName name="[Product.Brand Name].[LEVEL_UNIQUE_NAME]" type="xsd:string"/>
+              <LNum name="[Product.Brand Name].[LEVEL_NUMBER]" type="xsd:unsignedInt"/>
+              <DisplayInfo name="[Product.Brand Name].[DISPLAY_INFO]" type="xsd:unsignedInt"/>
+            </HierarchyInfo>
+            <HierarchyInfo name="[Product.Product Category]">
+              <UName name="[Product.Product Category].[MEMBER_UNIQUE_NAME]" type="xsd:string"/>
+              <Caption name="[Product.Product Category].[MEMBER_CAPTION]" type="xsd:string"/>
+              <LName name="[Product.Product Category].[LEVEL_UNIQUE_NAME]" type="xsd:string"/>
+              <LNum name="[Product.Product Category].[LEVEL_NUMBER]" type="xsd:unsignedInt"/>
+              <DisplayInfo name="[Product.Product Category].[DISPLAY_INFO]" type="xsd:unsignedInt"/>
+            </HierarchyInfo>
+            <HierarchyInfo name="[Product.Product Department]">
+              <UName name="[Product.Product Department].[MEMBER_UNIQUE_NAME]" type="xsd:string"/>
+              <Caption name="[Product.Product Department].[MEMBER_CAPTION]" type="xsd:string"/>
+              <LName name="[Product.Product Department].[LEVEL_UNIQUE_NAME]" type="xsd:string"/>
+              <LNum name="[Product.Product Department].[LEVEL_NUMBER]" type="xsd:unsignedInt"/>
+              <DisplayInfo name="[Product.Product Department].[DISPLAY_INFO]" type="xsd:unsignedInt"/>
+            </HierarchyInfo>
+            <HierarchyInfo name="[Product.Product Family]">
+              <UName name="[Product.Product Family].[MEMBER_UNIQUE_NAME]" type="xsd:string"/>
+              <Caption name="[Product.Product Family].[MEMBER_CAPTION]" type="xsd:string"/>
+              <LName name="[Product.Product Family].[LEVEL_UNIQUE_NAME]" type="xsd:string"/>
+              <LNum name="[Product.Product Family].[LEVEL_NUMBER]" type="xsd:unsignedInt"/>
+              <DisplayInfo name="[Product.Product Family].[DISPLAY_INFO]" type="xsd:unsignedInt"/>
+            </HierarchyInfo>
+            <HierarchyInfo name="[Product.Product Id]">
+              <UName name="[Product.Product Id].[MEMBER_UNIQUE_NAME]" type="xsd:string"/>
+              <Caption name="[Product.Product Id].[MEMBER_CAPTION]" type="xsd:string"/>
+              <LName name="[Product.Product Id].[LEVEL_UNIQUE_NAME]" type="xsd:string"/>
+              <LNum name="[Product.Product Id].[LEVEL_NUMBER]" type="xsd:unsignedInt"/>
+              <DisplayInfo name="[Product.Product Id].[DISPLAY_INFO]" type="xsd:unsignedInt"/>
+            </HierarchyInfo>
+            <HierarchyInfo name="[Product.Product Name]">
+              <UName name="[Product.Product Name].[MEMBER_UNIQUE_NAME]" type="xsd:string"/>
+              <Caption name="[Product.Product Name].[MEMBER_CAPTION]" type="xsd:string"/>
+              <LName name="[Product.Product Name].[LEVEL_UNIQUE_NAME]" type="xsd:string"/>
+              <LNum name="[Product.Product Name].[LEVEL_NUMBER]" type="xsd:unsignedInt"/>
+              <DisplayInfo name="[Product.Product Name].[DISPLAY_INFO]" type="xsd:unsignedInt"/>
+            </HierarchyInfo>
+            <HierarchyInfo name="[Product.Product Subcategory]">
+              <UName name="[Product.Product Subcategory].[MEMBER_UNIQUE_NAME]" type="xsd:string"/>
+              <Caption name="[Product.Product Subcategory].[MEMBER_CAPTION]" type="xsd:string"/>
+              <LName name="[Product.Product Subcategory].[LEVEL_UNIQUE_NAME]" type="xsd:string"/>
+              <LNum name="[Product.Product Subcategory].[LEVEL_NUMBER]" type="xsd:unsignedInt"/>
+              <DisplayInfo name="[Product.Product Subcategory].[DISPLAY_INFO]" type="xsd:unsignedInt"/>
+            </HierarchyInfo>
+            <HierarchyInfo name="[Promotion Media]">
+              <UName name="[Promotion Media].[MEMBER_UNIQUE_NAME]" type="xsd:string"/>
+              <Caption name="[Promotion Media].[MEMBER_CAPTION]" type="xsd:string"/>
+              <LName name="[Promotion Media].[LEVEL_UNIQUE_NAME]" type="xsd:string"/>
+              <LNum name="[Promotion Media].[LEVEL_NUMBER]" type="xsd:unsignedInt"/>
+              <DisplayInfo name="[Promotion Media].[DISPLAY_INFO]" type="xsd:unsignedInt"/>
+            </HierarchyInfo>
+            <HierarchyInfo name="[Promotion Media.Media Type]">
+              <UName name="[Promotion Media.Media Type].[MEMBER_UNIQUE_NAME]" type="xsd:string"/>
+              <Caption name="[Promotion Media.Media Type].[MEMBER_CAPTION]" type="xsd:string"/>
+              <LName name="[Promotion Media.Media Type].[LEVEL_UNIQUE_NAME]" type="xsd:string"/>
+              <LNum name="[Promotion Media.Media Type].[LEVEL_NUMBER]" type="xsd:unsignedInt"/>
+              <DisplayInfo name="[Promotion Media.Media Type].[DISPLAY_INFO]" type="xsd:unsignedInt"/>
+            </HierarchyInfo>
+            <HierarchyInfo name="[Promotion Media.Promotion Id]">
+              <UName name="[Promotion Media.Promotion Id].[MEMBER_UNIQUE_NAME]" type="xsd:string"/>
+              <Caption name="[Promotion Media.Promotion Id].[MEMBER_CAPTION]" type="xsd:string"/>
+              <LName name="[Promotion Media.Promotion Id].[LEVEL_UNIQUE_NAME]" type="xsd:string"/>
+              <LNum name="[Promotion Media.Promotion Id].[LEVEL_NUMBER]" type="xsd:unsignedInt"/>
+              <DisplayInfo name="[Promotion Media.Promotion Id].[DISPLAY_INFO]" type="xsd:unsignedInt"/>
+            </HierarchyInfo>
+            <HierarchyInfo name="[Promotions]">
+              <UName name="[Promotions].[MEMBER_UNIQUE_NAME]" type="xsd:string"/>
+              <Caption name="[Promotions].[MEMBER_CAPTION]" type="xsd:string"/>
+              <LName name="[Promotions].[LEVEL_UNIQUE_NAME]" type="xsd:string"/>
+              <LNum name="[Promotions].[LEVEL_NUMBER]" type="xsd:unsignedInt"/>
+              <DisplayInfo name="[Promotions].[DISPLAY_INFO]" type="xsd:unsignedInt"/>
+            </HierarchyInfo>
+            <HierarchyInfo name="[Promotions.Promotion Id]">
+              <UName name="[Promotions.Promotion Id].[MEMBER_UNIQUE_NAME]" type="xsd:string"/>
+              <Caption name="[Promotions.Promotion Id].[MEMBER_CAPTION]" type="xsd:string"/>
+              <LName name="[Promotions.Promotion Id].[LEVEL_UNIQUE_NAME]" type="xsd:string"/>
+              <LNum name="[Promotions.Promotion Id].[LEVEL_NUMBER]" type="xsd:unsignedInt"/>
+              <DisplayInfo name="[Promotions.Promotion Id].[DISPLAY_INFO]" type="xsd:unsignedInt"/>
+            </HierarchyInfo>
+            <HierarchyInfo name="[Promotions.Promotion Name]">
+              <UName name="[Promotions.Promotion Name].[MEMBER_UNIQUE_NAME]" type="xsd:string"/>
+              <Caption name="[Promotions.Promotion Name].[MEMBER_CAPTION]" type="xsd:string"/>
+              <LName name="[Promotions.Promotion Name].[LEVEL_UNIQUE_NAME]" type="xsd:string"/>
+              <LNum name="[Promotions.Promotion Name].[LEVEL_NUMBER]" type="xsd:unsignedInt"/>
+              <DisplayInfo name="[Promotions.Promotion Name].[DISPLAY_INFO]" type="xsd:unsignedInt"/>
+            </HierarchyInfo>
+            <HierarchyInfo name="[Store Size in SQFT]">
+              <UName name="[Store Size in SQFT].[MEMBER_UNIQUE_NAME]" type="xsd:string"/>
+              <Caption name="[Store Size in SQFT].[MEMBER_CAPTION]" type="xsd:string"/>
+              <LName name="[Store Size in SQFT].[LEVEL_UNIQUE_NAME]" type="xsd:string"/>
+              <LNum name="[Store Size in SQFT].[LEVEL_NUMBER]" type="xsd:unsignedInt"/>
+              <DisplayInfo name="[Store Size in SQFT].[DISPLAY_INFO]" type="xsd:unsignedInt"/>
+            </HierarchyInfo>
+            <HierarchyInfo name="[Store Size in SQFT.Store Id]">
+              <UName name="[Store Size in SQFT.Store Id].[MEMBER_UNIQUE_NAME]" type="xsd:string"/>
+              <Caption name="[Store Size in SQFT.Store Id].[MEMBER_CAPTION]" type="xsd:string"/>
+              <LName name="[Store Size in SQFT.Store Id].[LEVEL_UNIQUE_NAME]" type="xsd:string"/>
+              <LNum name="[Store Size in SQFT.Store Id].[LEVEL_NUMBER]" type="xsd:unsignedInt"/>
+              <DisplayInfo name="[Store Size in SQFT.Store Id].[DISPLAY_INFO]" type="xsd:unsignedInt"/>
+            </HierarchyInfo>
+            <HierarchyInfo name="[Store Size in SQFT.Store Sqft]">
+              <UName name="[Store Size in SQFT.Store Sqft].[MEMBER_UNIQUE_NAME]" type="xsd:string"/>
+              <Caption name="[Store Size in SQFT.Store Sqft].[MEMBER_CAPTION]" type="xsd:string"/>
+              <LName name="[Store Size in SQFT.Store Sqft].[LEVEL_UNIQUE_NAME]" type="xsd:string"/>
+              <LNum name="[Store Size in SQFT.Store Sqft].[LEVEL_NUMBER]" type="xsd:unsignedInt"/>
+              <DisplayInfo name="[Store Size in SQFT.Store Sqft].[DISPLAY_INFO]" type="xsd:unsignedInt"/>
+            </HierarchyInfo>
+            <HierarchyInfo name="[Store Type]">
+              <UName name="[Store Type].[MEMBER_UNIQUE_NAME]" type="xsd:string"/>
+              <Caption name="[Store Type].[MEMBER_CAPTION]" type="xsd:string"/>
+              <LName name="[Store Type].[LEVEL_UNIQUE_NAME]" type="xsd:string"/>
+              <LNum name="[Store Type].[LEVEL_NUMBER]" type="xsd:unsignedInt"/>
+              <DisplayInfo name="[Store Type].[DISPLAY_INFO]" type="xsd:unsignedInt"/>
+            </HierarchyInfo>
+            <HierarchyInfo name="[Store Type.Store Id]">
+              <UName name="[Store Type.Store Id].[MEMBER_UNIQUE_NAME]" type="xsd:string"/>
+              <Caption name="[Store Type.Store Id].[MEMBER_CAPTION]" type="xsd:string"/>
+              <LName name="[Store Type.Store Id].[LEVEL_UNIQUE_NAME]" type="xsd:string"/>
+              <LNum name="[Store Type.Store Id].[LEVEL_NUMBER]" type="xsd:unsignedInt"/>
+              <DisplayInfo name="[Store Type.Store Id].[DISPLAY_INFO]" type="xsd:unsignedInt"/>
+            </HierarchyInfo>
+            <HierarchyInfo name="[Store]">
+              <UName name="[Store].[MEMBER_UNIQUE_NAME]" type="xsd:string"/>
+              <Caption name="[Store].[MEMBER_CAPTION]" type="xsd:string"/>
+              <LName name="[Store].[LEVEL_UNIQUE_NAME]" type="xsd:string"/>
+              <LNum name="[Store].[LEVEL_NUMBER]" type="xsd:unsignedInt"/>
+              <DisplayInfo name="[Store].[DISPLAY_INFO]" type="xsd:unsignedInt"/>
+            </HierarchyInfo>
+            <HierarchyInfo name="[Store.Store City]">
+              <UName name="[Store.Store City].[MEMBER_UNIQUE_NAME]" type="xsd:string"/>
+              <Caption name="[Store.Store City].[MEMBER_CAPTION]" type="xsd:string"/>
+              <LName name="[Store.Store City].[LEVEL_UNIQUE_NAME]" type="xsd:string"/>
+              <LNum name="[Store.Store City].[LEVEL_NUMBER]" type="xsd:unsignedInt"/>
+              <DisplayInfo name="[Store.Store City].[DISPLAY_INFO]" type="xsd:unsignedInt"/>
+            </HierarchyInfo>
+            <HierarchyInfo name="[Store.Store Country]">
+              <UName name="[Store.Store Country].[MEMBER_UNIQUE_NAME]" type="xsd:string"/>
+              <Caption name="[Store.Store Country].[MEMBER_CAPTION]" type="xsd:string"/>
+              <LName name="[Store.Store Country].[LEVEL_UNIQUE_NAME]" type="xsd:string"/>
+              <LNum name="[Store.Store Country].[LEVEL_NUMBER]" type="xsd:unsignedInt"/>
+              <DisplayInfo name="[Store.Store Country].[DISPLAY_INFO]" type="xsd:unsignedInt"/>
+            </HierarchyInfo>
+            <HierarchyInfo name="[Store.Store Id]">
+              <UName name="[Store.Store Id].[MEMBER_UNIQUE_NAME]" type="xsd:string"/>
+              <Caption name="[Store.Store Id].[MEMBER_CAPTION]" type="xsd:string"/>
+              <LName name="[Store.Store Id].[LEVEL_UNIQUE_NAME]" type="xsd:string"/>
+              <LNum name="[Store.Store Id].[LEVEL_NUMBER]" type="xsd:unsignedInt"/>
+              <DisplayInfo name="[Store.Store Id].[DISPLAY_INFO]" type="xsd:unsignedInt"/>
+            </HierarchyInfo>
+            <HierarchyInfo name="[Store.Store Name]">
+              <UName name="[Store.Store Name].[MEMBER_UNIQUE_NAME]" type="xsd:string"/>
+              <Caption name="[Store.Store Name].[MEMBER_CAPTION]" type="xsd:string"/>
+              <LName name="[Store.Store Name].[LEVEL_UNIQUE_NAME]" type="xsd:string"/>
+              <LNum name="[Store.Store Name].[LEVEL_NUMBER]" type="xsd:unsignedInt"/>
+              <DisplayInfo name="[Store.Store Name].[DISPLAY_INFO]" type="xsd:unsignedInt"/>
+            </HierarchyInfo>
+            <HierarchyInfo name="[Store.Store State]">
+              <UName name="[Store.Store State].[MEMBER_UNIQUE_NAME]" type="xsd:string"/>
+              <Caption name="[Store.Store State].[MEMBER_CAPTION]" type="xsd:string"/>
+              <LName name="[Store.Store State].[LEVEL_UNIQUE_NAME]" type="xsd:string"/>
+              <LNum name="[Store.Store State].[LEVEL_NUMBER]" type="xsd:unsignedInt"/>
+              <DisplayInfo name="[Store.Store State].[DISPLAY_INFO]" type="xsd:unsignedInt"/>
+            </HierarchyInfo>
+            <HierarchyInfo name="[Time]">
+              <UName name="[Time].[MEMBER_UNIQUE_NAME]" type="xsd:string"/>
+              <Caption name="[Time].[MEMBER_CAPTION]" type="xsd:string"/>
+              <LName name="[Time].[LEVEL_UNIQUE_NAME]" type="xsd:string"/>
+              <LNum name="[Time].[LEVEL_NUMBER]" type="xsd:unsignedInt"/>
+              <DisplayInfo name="[Time].[DISPLAY_INFO]" type="xsd:unsignedInt"/>
+            </HierarchyInfo>
+            <HierarchyInfo name="[Time.Day]">
+              <UName name="[Time.Day].[MEMBER_UNIQUE_NAME]" type="xsd:string"/>
+              <Caption name="[Time.Day].[MEMBER_CAPTION]" type="xsd:string"/>
+              <LName name="[Time.Day].[LEVEL_UNIQUE_NAME]" type="xsd:string"/>
+              <LNum name="[Time.Day].[LEVEL_NUMBER]" type="xsd:unsignedInt"/>
+              <DisplayInfo name="[Time.Day].[DISPLAY_INFO]" type="xsd:unsignedInt"/>
+            </HierarchyInfo>
+            <HierarchyInfo name="[Time.Month]">
+              <UName name="[Time.Month].[MEMBER_UNIQUE_NAME]" type="xsd:string"/>
+              <Caption name="[Time.Month].[MEMBER_CAPTION]" type="xsd:string"/>
+              <LName name="[Time.Month].[LEVEL_UNIQUE_NAME]" type="xsd:string"/>
+              <LNum name="[Time.Month].[LEVEL_NUMBER]" type="xsd:unsignedInt"/>
+              <DisplayInfo name="[Time.Month].[DISPLAY_INFO]" type="xsd:unsignedInt"/>
+            </HierarchyInfo>
+            <HierarchyInfo name="[Time.Quarter]">
+              <UName name="[Time.Quarter].[MEMBER_UNIQUE_NAME]" type="xsd:string"/>
+              <Caption name="[Time.Quarter].[MEMBER_CAPTION]" type="xsd:string"/>
+              <LName name="[Time.Quarter].[LEVEL_UNIQUE_NAME]" type="xsd:string"/>
+              <LNum name="[Time.Quarter].[LEVEL_NUMBER]" type="xsd:unsignedInt"/>
+              <DisplayInfo name="[Time.Quarter].[DISPLAY_INFO]" type="xsd:unsignedInt"/>
+            </HierarchyInfo>
+            <HierarchyInfo name="[Time.Week]">
+              <UName name="[Time.Week].[MEMBER_UNIQUE_NAME]" type="xsd:string"/>
+              <Caption name="[Time.Week].[MEMBER_CAPTION]" type="xsd:string"/>
+              <LName name="[Time.Week].[LEVEL_UNIQUE_NAME]" type="xsd:string"/>
+              <LNum name="[Time.Week].[LEVEL_NUMBER]" type="xsd:unsignedInt"/>
+              <DisplayInfo name="[Time.Week].[DISPLAY_INFO]" type="xsd:unsignedInt"/>
+            </HierarchyInfo>
+            <HierarchyInfo name="[Time.Weekly]">
+              <UName name="[Time.Weekly].[MEMBER_UNIQUE_NAME]" type="xsd:string"/>
+              <Caption name="[Time.Weekly].[MEMBER_CAPTION]" type="xsd:string"/>
+              <LName name="[Time.Weekly].[LEVEL_UNIQUE_NAME]" type="xsd:string"/>
+              <LNum name="[Time.Weekly].[LEVEL_NUMBER]" type="xsd:unsignedInt"/>
+              <DisplayInfo name="[Time.Weekly].[DISPLAY_INFO]" type="xsd:unsignedInt"/>
+            </HierarchyInfo>
+            <HierarchyInfo name="[Time.Year]">
+              <UName name="[Time.Year].[MEMBER_UNIQUE_NAME]" type="xsd:string"/>
+              <Caption name="[Time.Year].[MEMBER_CAPTION]" type="xsd:string"/>
+              <LName name="[Time.Year].[LEVEL_UNIQUE_NAME]" type="xsd:string"/>
+              <LNum name="[Time.Year].[LEVEL_NUMBER]" type="xsd:unsignedInt"/>
+              <DisplayInfo name="[Time.Year].[DISPLAY_INFO]" type="xsd:unsignedInt"/>
+            </HierarchyInfo>
+            <HierarchyInfo name="[Yearly Income]">
+              <UName name="[Yearly Income].[MEMBER_UNIQUE_NAME]" type="xsd:string"/>
+              <Caption name="[Yearly Income].[MEMBER_CAPTION]" type="xsd:string"/>
+              <LName name="[Yearly Income].[LEVEL_UNIQUE_NAME]" type="xsd:string"/>
+              <LNum name="[Yearly Income].[LEVEL_NUMBER]" type="xsd:unsignedInt"/>
+              <DisplayInfo name="[Yearly Income].[DISPLAY_INFO]" type="xsd:unsignedInt"/>
+            </HierarchyInfo>
+            <HierarchyInfo name="[Yearly Income.Customer Id]">
+              <UName name="[Yearly Income.Customer Id].[MEMBER_UNIQUE_NAME]" type="xsd:string"/>
+              <Caption name="[Yearly Income.Customer Id].[MEMBER_CAPTION]" type="xsd:string"/>
+              <LName name="[Yearly Income.Customer Id].[LEVEL_UNIQUE_NAME]" type="xsd:string"/>
+              <LNum name="[Yearly Income.Customer Id].[LEVEL_NUMBER]" type="xsd:unsignedInt"/>
+              <DisplayInfo name="[Yearly Income.Customer Id].[DISPLAY_INFO]" type="xsd:unsignedInt"/>
+            </HierarchyInfo>
+          </AxisInfo>
+          <AxisInfo name="SlicerAxis"/>
+        </AxesInfo>
+        <CellInfo>
+          <Value name="VALUE"/>
+          <FmtValue name="FORMATTED_VALUE" type="xsd:string"/>
+        </CellInfo>
+      </OlapInfo>
+      <Axes>
+        <Axis name="Axis0">
+          <Tuples>
+            <Tuple>
+              <Member Hierarchy="[Customers]">
+                <UName>[Customers].[All Customers]</UName>
+                <Caption>All Customers</Caption>
+                <LName>[Customers].[(All)]</LName>
+                <LNum>0</LNum>
+                <DisplayInfo>3</DisplayInfo>
+              </Member>
+              <Member Hierarchy="[Customers.City]">
+                <UName>[Customers.City].[All Customers.Citys]</UName>
+                <Caption>All Customers.Citys</Caption>
+                <LName>[Customers.City].[(All)]</LName>
+                <LNum>0</LNum>
+                <DisplayInfo>108</DisplayInfo>
+              </Member>
+              <Member Hierarchy="[Customers.Country]">
+                <UName>[Customers.Country].[All Customers.Countrys]</UName>
+                <Caption>All Customers.Countrys</Caption>
+                <LName>[Customers.Country].[(All)]</LName>
+                <LNum>0</LNum>
+                <DisplayInfo>3</DisplayInfo>
+              </Member>
+              <Member Hierarchy="[Customers.Customer Id]">
+                <UName>[Customers.Customer Id].[All Customers.Customer Ids]</UName>
+                <Caption>All Customers.Customer Ids</Caption>
+                <LName>[Customers.Customer Id].[(All)]</LName>
+                <LNum>0</LNum>
+                <DisplayInfo>10281</DisplayInfo>
+              </Member>
+              <Member Hierarchy="[Customers.Name]">
+                <UName>[Customers.Name].[All Customers.Names]</UName>
+                <Caption>All Customers.Names</Caption>
+                <LName>[Customers.Name].[(All)]</LName>
+                <LNum>0</LNum>
+                <DisplayInfo>10281</DisplayInfo>
+              </Member>
+              <Member Hierarchy="[Customers.State Province]">
+                <UName>[Customers.State Province].[All Customers.State Provinces]</UName>
+                <Caption>All Customers.State Provinces</Caption>
+                <LName>[Customers.State Province].[(All)]</LName>
+                <LNum>0</LNum>
+                <DisplayInfo>13</DisplayInfo>
+              </Member>
+              <Member Hierarchy="[Education Level]">
+                <UName>[Education Level].[All Education Levels]</UName>
+                <Caption>All Education Levels</Caption>
+                <LName>[Education Level].[(All)]</LName>
+                <LNum>0</LNum>
+                <DisplayInfo>5</DisplayInfo>
+              </Member>
+              <Member Hierarchy="[Education Level.Customer Id]">
+                <UName>[Education Level.Customer Id].[All Education Level.Customer Ids]</UName>
+                <Caption>All Education Level.Customer Ids</Caption>
+                <LName>[Education Level.Customer Id].[(All)]</LName>
+                <LNum>0</LNum>
+                <DisplayInfo>10281</DisplayInfo>
+              </Member>
+              <Member Hierarchy="[Gender]">
+                <UName>[Gender].[All Gender]</UName>
+                <Caption>All Gender</Caption>
+                <LName>[Gender].[(All)]</LName>
+                <LNum>0</LNum>
+                <DisplayInfo>2</DisplayInfo>
+              </Member>
+              <Member Hierarchy="[Gender.Customer Id]">
+                <UName>[Gender.Customer Id].[All Gender.Customer Ids]</UName>
+                <Caption>All Gender.Customer Ids</Caption>
+                <LName>[Gender.Customer Id].[(All)]</LName>
+                <LNum>0</LNum>
+                <DisplayInfo>10281</DisplayInfo>
+              </Member>
+              <Member Hierarchy="[Marital Status]">
+                <UName>[Marital Status].[All Marital Status]</UName>
+                <Caption>All Marital Status</Caption>
+                <LName>[Marital Status].[(All)]</LName>
+                <LNum>0</LNum>
+                <DisplayInfo>2</DisplayInfo>
+              </Member>
+              <Member Hierarchy="[Marital Status.Customer Id]">
+                <UName>[Marital Status.Customer Id].[All Marital Status.Customer Ids]</UName>
+                <Caption>All Marital Status.Customer Ids</Caption>
+                <LName>[Marital Status.Customer Id].[(All)]</LName>
+                <LNum>0</LNum>
+                <DisplayInfo>10281</DisplayInfo>
+              </Member>
+              <Member Hierarchy="[Measures]">
+                <UName>[Measures].[Unit Sales]</UName>
+                <Caption>Unit Sales</Caption>
+                <LName>[Measures].[MeasuresLevel]</LName>
+                <LNum>0</LNum>
+                <DisplayInfo>0</DisplayInfo>
+              </Member>
+              <Member Hierarchy="[Product]">
+                <UName>[Product].[All Products]</UName>
+                <Caption>All Products</Caption>
+                <LName>[Product].[(All)]</LName>
+                <LNum>0</LNum>
+                <DisplayInfo>3</DisplayInfo>
+              </Member>
+              <Member Hierarchy="[Product.Brand Name]">
+                <UName>[Product.Brand Name].[All Product.Brand Names]</UName>
+                <Caption>All Product.Brand Names</Caption>
+                <LName>[Product.Brand Name].[(All)]</LName>
+                <LNum>0</LNum>
+                <DisplayInfo>111</DisplayInfo>
+              </Member>
+              <Member Hierarchy="[Product.Product Category]">
+                <UName>[Product.Product Category].[All Product.Product Categorys]</UName>
+                <Caption>All Product.Product Categorys</Caption>
+                <LName>[Product.Product Category].[(All)]</LName>
+                <LNum>0</LNum>
+                <DisplayInfo>45</DisplayInfo>
+              </Member>
+              <Member Hierarchy="[Product.Product Department]">
+                <UName>[Product.Product Department].[All Product.Product Departments]</UName>
+                <Caption>All Product.Product Departments</Caption>
+                <LName>[Product.Product Department].[(All)]</LName>
+                <LNum>0</LNum>
+                <DisplayInfo>22</DisplayInfo>
+              </Member>
+              <Member Hierarchy="[Product.Product Family]">
+                <UName>[Product.Product Family].[All Product.Product Familys]</UName>
+                <Caption>All Product.Product Familys</Caption>
+                <LName>[Product.Product Family].[(All)]</LName>
+                <LNum>0</LNum>
+                <DisplayInfo>3</DisplayInfo>
+              </Member>
+              <Member Hierarchy="[Product.Product Id]">
+                <UName>[Product.Product Id].[All Product.Product Ids]</UName>
+                <Caption>All Product.Product Ids</Caption>
+                <LName>[Product.Product Id].[(All)]</LName>
+                <LNum>0</LNum>
+                <DisplayInfo>1560</DisplayInfo>
+              </Member>
+              <Member Hierarchy="[Product.Product Name]">
+                <UName>[Product.Product Name].[All Product.Product Names]</UName>
+                <Caption>All Product.Product Names</Caption>
+                <LName>[Product.Product Name].[(All)]</LName>
+                <LNum>0</LNum>
+                <DisplayInfo>1560</DisplayInfo>
+              </Member>
+              <Member Hierarchy="[Product.Product Subcategory]">
+                <UName>[Product.Product Subcategory].[All Product.Product Subcategorys]</UName>
+                <Caption>All Product.Product Subcategorys</Caption>
+                <LName>[Product.Product Subcategory].[(All)]</LName>
+                <LNum>0</LNum>
+                <DisplayInfo>102</DisplayInfo>
+              </Member>
+              <Member Hierarchy="[Promotion Media]">
+                <UName>[Promotion Media].[All Media]</UName>
+                <Caption>All Media</Caption>
+                <LName>[Promotion Media].[(All)]</LName>
+                <LNum>0</LNum>
+                <DisplayInfo>14</DisplayInfo>
+              </Member>
+              <Member Hierarchy="[Promotion Media.Media Type]">
+                <UName>[Promotion Media.Media Type].[All Promotion Media.Media Types]</UName>
+                <Caption>All Promotion Media.Media Types</Caption>
+                <LName>[Promotion Media.Media Type].[(All)]</LName>
+                <LNum>0</LNum>
+                <DisplayInfo>14</DisplayInfo>
+              </Member>
+              <Member Hierarchy="[Promotion Media.Promotion Id]">
+                <UName>[Promotion Media.Promotion Id].[All Promotion Media.Promotion Ids]</UName>
+                <Caption>All Promotion Media.Promotion Ids</Caption>
+                <LName>[Promotion Media.Promotion Id].[(All)]</LName>
+                <LNum>0</LNum>
+                <DisplayInfo>1864</DisplayInfo>
+              </Member>
+              <Member Hierarchy="[Promotions]">
+                <UName>[Promotions].[All Promotions]</UName>
+                <Caption>All Promotions</Caption>
+                <LName>[Promotions].[(All)]</LName>
+                <LNum>0</LNum>
+                <DisplayInfo>51</DisplayInfo>
+              </Member>
+              <Member Hierarchy="[Promotions.Promotion Id]">
+                <UName>[Promotions.Promotion Id].[All Promotions.Promotion Ids]</UName>
+                <Caption>All Promotions.Promotion Ids</Caption>
+                <LName>[Promotions.Promotion Id].[(All)]</LName>
+                <LNum>0</LNum>
+                <DisplayInfo>1864</DisplayInfo>
+              </Member>
+              <Member Hierarchy="[Promotions.Promotion Name]">
+                <UName>[Promotions.Promotion Name].[All Promotions.Promotion Names]</UName>
+                <Caption>All Promotions.Promotion Names</Caption>
+                <LName>[Promotions.Promotion Name].[(All)]</LName>
+                <LNum>0</LNum>
+                <DisplayInfo>51</DisplayInfo>
+              </Member>
+              <Member Hierarchy="[Store Size in SQFT]">
+                <UName>[Store Size in SQFT].[All Store Size in SQFTs]</UName>
+                <Caption>All Store Size in SQFTs</Caption>
+                <LName>[Store Size in SQFT].[(All)]</LName>
+                <LNum>0</LNum>
+                <DisplayInfo>21</DisplayInfo>
+              </Member>
+              <Member Hierarchy="[Store Size in SQFT.Store Id]">
+                <UName>[Store Size in SQFT.Store Id].[All Store Size in SQFT.Store Ids]</UName>
+                <Caption>All Store Size in SQFT.Store Ids</Caption>
+                <LName>[Store Size in SQFT.Store Id].[(All)]</LName>
+                <LNum>0</LNum>
+                <DisplayInfo>25</DisplayInfo>
+              </Member>
+              <Member Hierarchy="[Store Size in SQFT.Store Sqft]">
+                <UName>[Store Size in SQFT.Store Sqft].[All Store Size in SQFT.Store Sqfts]</UName>
+                <Caption>All Store Size in SQFT.Store Sqfts</Caption>
+                <LName>[Store Size in SQFT.Store Sqft].[(All)]</LName>
+                <LNum>0</LNum>
+                <DisplayInfo>21</DisplayInfo>
+              </Member>
+              <Member Hierarchy="[Store Type]">
+                <UName>[Store Type].[All Store Types]</UName>
+                <Caption>All Store Types</Caption>
+                <LName>[Store Type].[(All)]</LName>
+                <LNum>0</LNum>
+                <DisplayInfo>6</DisplayInfo>
+              </Member>
+              <Member Hierarchy="[Store Type.Store Id]">
+                <UName>[Store Type.Store Id].[All Store Type.Store Ids]</UName>
+                <Caption>All Store Type.Store Ids</Caption>
+                <LName>[Store Type.Store Id].[(All)]</LName>
+                <LNum>0</LNum>
+                <DisplayInfo>25</DisplayInfo>
+              </Member>
+              <Member Hierarchy="[Store]">
+                <UName>[Store].[All Stores]</UName>
+                <Caption>All Stores</Caption>
+                <LName>[Store].[(All)]</LName>
+                <LNum>0</LNum>
+                <DisplayInfo>3</DisplayInfo>
+              </Member>
+              <Member Hierarchy="[Store.Store City]">
+                <UName>[Store.Store City].[All Store.Store Citys]</UName>
+                <Caption>All Store.Store Citys</Caption>
+                <LName>[Store.Store City].[(All)]</LName>
+                <LNum>0</LNum>
+                <DisplayInfo>24</DisplayInfo>
+              </Member>
+              <Member Hierarchy="[Store.Store Country]">
+                <UName>[Store.Store Country].[All Store.Store Countrys]</UName>
+                <Caption>All Store.Store Countrys</Caption>
+                <LName>[Store.Store Country].[(All)]</LName>
+                <LNum>0</LNum>
+                <DisplayInfo>3</DisplayInfo>
+              </Member>
+              <Member Hierarchy="[Store.Store Id]">
+                <UName>[Store.Store Id].[All Store.Store Ids]</UName>
+                <Caption>All Store.Store Ids</Caption>
+                <LName>[Store.Store Id].[(All)]</LName>
+                <LNum>0</LNum>
+                <DisplayInfo>25</DisplayInfo>
+              </Member>
+              <Member Hierarchy="[Store.Store Name]">
+                <UName>[Store.Store Name].[All Store.Store Names]</UName>
+                <Caption>All Store.Store Names</Caption>
+                <LName>[Store.Store Name].[(All)]</LName>
+                <LNum>0</LNum>
+                <DisplayInfo>25</DisplayInfo>
+              </Member>
+              <Member Hierarchy="[Store.Store State]">
+                <UName>[Store.Store State].[All Store.Store States]</UName>
+                <Caption>All Store.Store States</Caption>
+                <LName>[Store.Store State].[(All)]</LName>
+                <LNum>0</LNum>
+                <DisplayInfo>10</DisplayInfo>
+              </Member>
+              <Member Hierarchy="[Time]">
+                <UName>[Time].[1997]</UName>
+                <Caption>1997</Caption>
+                <LName>[Time].[Year]</LName>
+                <LNum>0</LNum>
+                <DisplayInfo>4</DisplayInfo>
+              </Member>
+              <Member Hierarchy="[Time.Day]">
+                <UName>[Time.Day].[All Time.Days]</UName>
+                <Caption>All Time.Days</Caption>
+                <LName>[Time.Day].[(All)]</LName>
+                <LNum>0</LNum>
+                <DisplayInfo>31</DisplayInfo>
+              </Member>
+              <Member Hierarchy="[Time.Month]">
+                <UName>[Time.Month].[All Time.Months]</UName>
+                <Caption>All Time.Months</Caption>
+                <LName>[Time.Month].[(All)]</LName>
+                <LNum>0</LNum>
+                <DisplayInfo>12</DisplayInfo>
+              </Member>
+              <Member Hierarchy="[Time.Quarter]">
+                <UName>[Time.Quarter].[All Time.Quarters]</UName>
+                <Caption>All Time.Quarters</Caption>
+                <LName>[Time.Quarter].[(All)]</LName>
+                <LNum>0</LNum>
+                <DisplayInfo>4</DisplayInfo>
+              </Member>
+              <Member Hierarchy="[Time.Week]">
+                <UName>[Time.Week].[All Time.Weeks]</UName>
+                <Caption>All Time.Weeks</Caption>
+                <LName>[Time.Week].[(All)]</LName>
+                <LNum>0</LNum>
+                <DisplayInfo>52</DisplayInfo>
+              </Member>
+              <Member Hierarchy="[Time.Weekly]">
+                <UName>[Time.Weekly].[All Time.Weeklys]</UName>
+                <Caption>All Time.Weeklys</Caption>
+                <LName>[Time.Weekly].[(All)]</LName>
+                <LNum>0</LNum>
+                <DisplayInfo>2</DisplayInfo>
+              </Member>
+              <Member Hierarchy="[Time.Year]">
+                <UName>[Time.Year].[All Time.Years]</UName>
+                <Caption>All Time.Years</Caption>
+                <LName>[Time.Year].[(All)]</LName>
+                <LNum>0</LNum>
+                <DisplayInfo>2</DisplayInfo>
+              </Member>
+              <Member Hierarchy="[Yearly Income]">
+                <UName>[Yearly Income].[All Yearly Incomes]</UName>
+                <Caption>All Yearly Incomes</Caption>
+                <LName>[Yearly Income].[(All)]</LName>
+                <LNum>0</LNum>
+                <DisplayInfo>8</DisplayInfo>
+              </Member>
+              <Member Hierarchy="[Yearly Income.Customer Id]">
+                <UName>[Yearly Income.Customer Id].[All Yearly Income.Customer Ids]</UName>
+                <Caption>All Yearly Income.Customer Ids</Caption>
+                <LName>[Yearly Income.Customer Id].[(All)]</LName>
+                <LNum>0</LNum>
+                <DisplayInfo>10281</DisplayInfo>
+              </Member>
+            </Tuple>
+          </Tuples>
+        </Axis>
+      </Axes>
+      <CellData>
+        <Cell CellOrdinal="0">
+          <Value xsi:type="xsd:double">266773</Value>
+          <FmtValue>266,773</FmtValue>
+        </Cell>
+      </CellData>
+    </root>
+  </return>
+</ExecuteResponse>
+</SOAP-ENV:Body>
+</SOAP-ENV:Envelope>

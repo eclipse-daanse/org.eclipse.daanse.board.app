@@ -11,6 +11,7 @@
  *   Smart City Jena
  **********************************************************************/
 import { optionalArrayToArray } from './array'
+import { CELL_ERROR, cellErrorOf, memberName } from './Cellset'
 
 interface QueryParams {
   rows: any[]
@@ -40,6 +41,16 @@ const buildPropKeyMap = (hierarchyInfo: any): Map<string, string> => {
   }
   return map
 }
+
+/** The tuples of an axis, in either shape the envelope has them. */
+const tuplesOf = (tuples: any): any[] =>
+  Array.isArray(tuples) ? tuples.map((e: any) => e.Tuple) : optionalArrayToArray(tuples?.Tuple)
+
+/** The measure the slicer fixes, where it names one. */
+const slicerMeasure = (tuples: any): any =>
+  tuplesOf(tuples)
+    .flatMap((tuple: any) => optionalArrayToArray(tuple?.Member))
+    .find((member: any) => (member?.__attrs?.Hierarchy ?? member?.HIERARCHY_UNIQUE_NAME) === '[Measures]')
 
 const parseMdxRequest = (mdxResponce: any, params: QueryParams) => {
   let columns = [] as any[]
@@ -84,9 +95,13 @@ const parseMdxRequest = (mdxResponce: any, params: QueryParams) => {
     mdxResponce.Body.ExecuteResponse.return.root.Axes?.Axis?.[1]?.__attrs
       .name === "SlicerAxis"
   ) {
-    axis1 = Array.isArray(tupples) ? tupples.map((e: any) => e.Tuple) : optionalArrayToArray(
-      tupples?.Tuple,
-    );
+    /*
+     * One axis: the slicer is no second one. Analysis Services fills it with
+     * every hierarchy of the cube, which became a hundred headers on the one
+     * row; only the measure says what the row's numbers are.
+     */
+    const measure = slicerMeasure(tupples)
+    axis1 = measure ? [{ Member: measure }] : []
   }
 
   const cellsArray = optionalArrayToArray(
@@ -210,11 +225,13 @@ const parseMdxRequest = (mdxResponce: any, params: QueryParams) => {
     cells = [...propertiesCells, ...cells]
   }
 
+  // The property rows stand on top and belong to no member of the rows.
+  const headerRows = params.showColumnsProperties ? propertiesCells.length : 0
   cells = cells.map((row, i) => {
     const propertiesCells = propertiesCols.map(prop => {
-      const rowDesc = rows[i]
+      const rowDesc = rows[i - headerRows]
 
-      const propsOrigin = rowDesc.find(
+      const propsOrigin = rowDesc?.find(
         (e: any) => e.HIERARCHY_UNIQUE_NAME === prop.HIERARCHY_UNIQUE_NAME,
       )
       if (!propsOrigin) return { Value: '' }
@@ -287,19 +304,13 @@ const parseCells = (sparse: CellNode[], columns: unknown[], rows: unknown[]) => 
   return columnsArray
 }
 
-/** A member's place in its hierarchy, from its unique name: [Time].[1997].[Q1] is 1997 › Q1. */
-const memberPath = (uniqueName: string): string => {
-  const parts = (uniqueName.match(/\[(?:[^\]]|\]\])*\]/g) ?? [uniqueName]).map(p => p.replace(/^\[|\]$/g, '').replace(/\]\]/g, ']'))
-  return parts.length > 1 ? parts.slice(1).join(' › ') : parts[0]
-}
-
 /**
  * The captions a table is keyed by - its headers, its item fields and its
  * rowProperties. A member whose caption stands for two members (Q1 of 1997
  * and of 1998) is told apart by its path; otherwise one would overwrite the
  * other and its values would be lost.
  */
-const tableCaptions = (tuples: { Member: unknown }[]): string[] => {
+const tableCaptions = (tuples: { Member: unknown }[], taken: string[] = []): string[] => {
   const members = tuples.map(t => optionalArrayToArray(t.Member))
   /*
    * Only the members whose caption stands for more than one member at their
@@ -318,10 +329,10 @@ const tableCaptions = (tuples: { Member: unknown }[]): string[] => {
   const shared = (m: { Caption: string }, at: number) => (meanings.get(`${at}\u0000${m.Caption}`)?.size ?? 0) > 1
   // Whether or not its tuple's caption repeats: Dairy - Berkeley beside Food › Dairy - Altadena would read as a third Dairy.
   const distinct = members.map(tuple =>
-    tuple.map((m, at) => (shared(m, at) ? memberPath(m.UName ?? m.Caption) : m.Caption)).join(' - '),
+    tuple.map((m, at) => (shared(m, at) ? memberName(m.UName ?? m.Caption, m.Caption) : m.Caption)).join(' - '),
   )
-  // Two tuples of the very same members: numbered, rather than lost.
-  const used = new Map<string, number>()
+  // Two tuples of the very same members: numbered, rather than lost. So is a measure called as the column of the names is.
+  const used = new Map<string, number>(taken.map(caption => [caption, 1]))
   return distinct.map(caption => {
     const n = (used.get(caption) ?? 0) + 1
     used.set(caption, n)
@@ -329,36 +340,22 @@ const tableCaptions = (tuples: { Member: unknown }[]): string[] => {
   })
 }
 
+/**
+ * A number written with an exponent - Analysis Services sends 4.11E-1 for
+ * a share and 1.26E7 for a sum - as people write it; anything else as it is.
+ */
+const plainNumber = (value: any) =>
+  typeof value === 'string' && /^[-+]?\d+(?:\.\d+)?E[-+]?\d+$/i.test(value) ? String(Number(value)) : value
+
+/** More members than a WHERE clause names: a slicer the server filled in by itself. */
+const MOST_IN_A_WHERE = 6
+
 const parseRequestToTable = (mdxResponce: any, mainAxis = 0) => {
-  let tupples = optionalArrayToArray(
-      mdxResponce.Body.ExecuteResponse.return?.root.Axes?.Axis,
-  )?.[0]?.Tuples
-  const axis0 = Array.isArray(tupples) ? tupples.map(e => e.Tuple) : optionalArrayToArray(
-    tupples?.Tuple,
-  );
-
-
-  tupples = optionalArrayToArray(
-    mdxResponce.Body.ExecuteResponse.return?.root?.Axes?.Axis
-  )?.[1]?.Tuples;
-
-  // if (
-  //   mdxResponce.Body.ExecuteResponse.return?.root?.Axes?.Axis?.[1]?.__attrs
-  //     .name === 'Axis1'
-  // ) {
-  const axis1 = Array.isArray(tupples) ? tupples.map(e => e.Tuple) : optionalArrayToArray(
-    tupples?.Tuple,
-  );
-  // let axis1 = [] as any[]
-  // if (
-  //   mdxResponce.Body.ExecuteResponse.return.root.Axes?.Axis?.[1]?.__attrs
-  //     .name === 'Axis1'
-  // ) {
-  //   axis1 = optionalArrayToArray(
-  //     mdxResponce.Body.ExecuteResponse.return.root.Axes?.Axis?.[1]?.Tuples
-  //       ?.Tuple,
-  //   )
-  // }
+  // The slicer is no axis of the table: its members are what the answer is fixed at.
+  const all = optionalArrayToArray(mdxResponce.Body.ExecuteResponse.return?.root?.Axes?.Axis)
+  const axes = all.filter((axis: any) => axis?.__attrs?.name !== 'SlicerAxis')
+  const axis0 = tuplesOf(axes[0]?.Tuples)
+  const axis1 = tuplesOf(axes[1]?.Tuples)
 
   const cells = cellsByOrdinal(optionalArrayToArray(
     mdxResponce.Body.ExecuteResponse.return.root.CellData?.Cell,
@@ -382,8 +379,48 @@ const parseRequestToTable = (mdxResponce: any, mainAxis = 0) => {
     return optionalArrayToArray(member).map(m => m.Caption).join(' - ')
   }
 
-  if (mainAxis === 0) {
-    const columnCaptions = tableCaptions(axis1)
+  const valueAt = (ordinal: number) => {
+    const cell = cells.get(ordinal)
+    if (cellErrorOf(cell?.Value)) return CELL_ERROR
+    // A text is as it was written, also one that reads like a number.
+    return cell?.__attrs?.ValueType === 'string' ? cell.Value : plainNumber(cell?.Value)
+  }
+
+  /*
+   * A table has room for two axes. Of a third and a fourth it shows the
+   * first position, and says so: those are only a part of the numbers.
+   */
+  const slice = axes.slice(2).map((axis: any) => getCaption(tuplesOf(axis?.Tuples)[0]?.Member)).filter(Boolean)
+  if (slice.length) table.slice = slice
+
+  const measure = () => slicerMeasure(all.find((axis: any) => axis?.__attrs?.name === 'SlicerAxis')?.Tuples)?.Caption ?? 'Value'
+  /*
+   * What a statement's own WHERE says, joined as any header is: saved
+   * settings know the column by that name. Not where a set is sliced by, of
+   * which the first member is not all, and not where the slicer holds every
+   * hierarchy of the cube, as Analysis Services fills it.
+   */
+  const slicerCaption = () => {
+    const tuples = tuplesOf(all.find((axis: any) => axis?.__attrs?.name === 'SlicerAxis')?.Tuples)
+    const members = optionalArrayToArray(tuples[0]?.Member)
+    return tuples.length === 1 && members.length <= MOST_IN_A_WHERE ? getCaption(members) || undefined : undefined
+  }
+  if (!axes.length && cells.size) {
+    // No axis at all: the one number the statement asks for.
+    const name = measure()
+    table.headers.push(name === 'Caption' ? 'Caption (2)' : name)
+    table.rows[0] = [name, valueAt(0)]
+  } else if (mainAxis === 0 && axes.length === 1) {
+    // One axis: a value beside each of its members, under what the slicer holds.
+    const name = slicerCaption() ?? measure()
+    table.headers.push(name === 'Caption' ? 'Caption (2)' : name)
+    const rowCaptions = tableCaptions(axis0)
+    axis0.forEach((item, i) => {
+      table.rows[i] = [rowCaptions[i], valueAt(i)]
+      table.rowProperties[rowCaptions[i]] = item.Member
+    })
+  } else if (mainAxis === 0) {
+    const columnCaptions = tableCaptions(axis1, table.headers)
     table.headers.push(...columnCaptions)
     axis1.forEach((item, j) => {
       table.columnProperties[columnCaptions[j]] = item.Member
@@ -395,7 +432,7 @@ const parseRequestToTable = (mdxResponce: any, mainAxis = 0) => {
       table.rows[i] = [caption]
       table.rowProperties[caption] = item.Member;
       axis1.forEach((subItem, j) => {
-        table.rows[i].push(cells.get(j * axis0.length + i)?.Value)
+        table.rows[i].push(valueAt(j * axis0.length + i))
       })
     })
   } else if (mainAxis === 1) {
@@ -410,7 +447,7 @@ const parseRequestToTable = (mdxResponce: any, mainAxis = 0) => {
       table.items[i] = [caption]
       table.rowProperties[caption] = item.Member;
       axis0.forEach((subItem, j) => {
-        table.items[i].push(cells.get(i * axis0.length + j)?.Value)
+        table.items[i].push(valueAt(i * axis0.length + j))
       })
     })
   }

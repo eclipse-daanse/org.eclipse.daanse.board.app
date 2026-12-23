@@ -40,8 +40,14 @@ const NAMESPACE = 'controls'
 
 export function useText() {
   const host = getCurrentInstance()
+  /*
+   * From the component's parent, which sees what an ancestor provides as
+   * well as the app: a widget embedded in a page of its own brings its
+   * translator on its own subtree (ui.vue.embed), not on the app.
+   */
   const read = (): Translator | undefined => {
-    const provides = host?.appContext?.provides as Record<string, Translator> | undefined
+    const parent = (host as unknown as { parent?: { provides?: object } | null } | null)?.parent
+    const provides = (parent?.provides ?? host?.appContext?.provides) as Record<string, Translator> | undefined
     return provides?.['i18n'] ?? provides?.['I18next']
   }
 

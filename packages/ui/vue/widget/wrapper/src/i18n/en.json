@@ -29,6 +29,7 @@
     "shadowY": "Offset Y",
     "shadowTransparence": "Opacity",
     "behaviourGroup": "Behaviour",
-    "fullscreen": "Allow full screen"
+    "fullscreen": "Allow full screen",
+    "showQueryDetails": "Show query details"
   }
 }

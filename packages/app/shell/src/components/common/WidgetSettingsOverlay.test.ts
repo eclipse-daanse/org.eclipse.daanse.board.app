@@ -30,6 +30,7 @@ import { TinyEmitter } from 'tiny-emitter'
 import { identifiers } from 'org.eclipse.daanse.board.app.lib.core'
 import { pivotSlice, slicesOf } from 'org.eclipse.daanse.board.app.lib.datasource.xmla'
 import {
+  DatasourceImpl,
   WidgetImpl,
   WorkspaceImpl,
   identifier as WORKSPACE,
@@ -87,7 +88,7 @@ afterEach(() => {
   document.body.innerHTML = ''
 })
 
-function mountBoard() {
+function mountBoard(workspace = new WorkspaceImpl(), sourceOf?: (uid: string) => unknown) {
   const widget = new WidgetImpl()
   widget.uid = 'pivot-1'
   widget.type = 'PivotTableWidget'
@@ -131,13 +132,13 @@ function mountBoard() {
     attachTo: document.body,
     global: {
       provide: {
-        [WORKSPACE as symbol]: new WorkspaceImpl(),
+        [WORKSPACE as symbol]: workspace,
         [WIDGETS as symbol]: {
           getAllWidgets: () => registered,
           getWidget: (type: string) => registered[type as keyof typeof registered],
           onChange: () => () => {},
         },
-        [DATASOURCES as symbol]: { getDatasource: () => datasource },
+        [DATASOURCES as symbol]: { getDatasource: sourceOf ?? (() => datasource) },
         [VARIABLES as symbol]: { getVariable: () => null, getVariables: () => [], getAllVariables: () => [] },
         [identifiers.TINY_EMITTER as symbol]: new TinyEmitter(),
       },
@@ -199,5 +200,84 @@ describe('the pivot view chosen in the widget settings', () => {
 
     expect((widget.config as { mode?: string }).mode).toBe('standard')
     expect(selectedMode(document.querySelector('.board')!)).toBe('Standard')
+  })
+})
+
+describe('the data source chosen in the widget settings', () => {
+  it('stands in the select and is counted on its tab at once, not only when the settings are opened again', async () => {
+    const workspace = new WorkspaceImpl()
+    const source = new DatasourceImpl()
+    source.uid = 'ds'
+    source.name = 'Sales by month'
+    workspace.datasources.add(source)
+    const { open, widget } = mountBoard(workspace)
+    widget.config = {}
+    open.value = true
+    await flushPromises()
+
+    const data = [...document.querySelectorAll('.overlay .tab')].find((tab) => /\d$/.test(tab.textContent!.trim())) as HTMLElement
+    expect(data.textContent).toMatch(/0\s*$/)
+    data.click()
+    await flushPromises()
+    const select = mounted!.findAllComponents(DSelect).find((each) => each.props('clearable') && each.element.closest('.fields'))!
+    select.vm.$emit('update:modelValue', 'ds')
+    await flushPromises()
+
+    expect(widget.datasource).toBe(source)
+    expect(select.props('modelValue')).toBe('ds')
+    expect(data.textContent).toMatch(/1\s*$/)
+  })
+})
+describe('the query details in the widget settings', () => {
+  const plain = { getData: async () => answer(), subscribe() {}, unsubscribe() {} }
+  const running = (languages: string[]) => ({
+    ...plain,
+    queryLanguages: () => languages,
+    queryDetails: () => [],
+    onQueryDetails: () => () => {},
+  })
+
+  async function frameOf(sources: Record<string, unknown>) {
+    const workspace = new WorkspaceImpl()
+    const modelled = Object.keys(sources).map(uid => {
+      const source = new DatasourceImpl()
+      source.uid = source.name = uid
+      workspace.datasources.add(source)
+      return source
+    })
+    const { open, widget } = mountBoard(workspace, uid => sources[uid])
+    widget.config = {}
+    widget.datasource = modelled[0]
+    open.value = true
+    await flushPromises()
+    const offered = () =>
+      [...document.querySelectorAll('.overlay .fields label')].some(label => /showQueryDetails|query details/i.test(label.textContent!))
+    return { widget, modelled, offered }
+  }
+
+  it('are offered for a source that runs MDX, before it has run any', async () => {
+    const { offered } = await frameOf({ cube: running(['MDX']) })
+    expect(offered()).toBe(true)
+  })
+
+  it('are not offered for one that runs none: a file, another language, a composer over them', async () => {
+    for (const source of [plain, running(['SQL']), running([])]) {
+      const { offered } = await frameOf({ other: source })
+      expect(offered()).toBe(false)
+      mounted!.unmount()
+      mounted = undefined
+    }
+  })
+
+  it('come and go with the source chosen, the setting itself kept', async () => {
+    const { widget, modelled, offered } = await frameOf({ cube: running(['MDX']), file: plain })
+    ;(widget.wrapperConfig as any).showQueryDetails.value = 'true'
+    widget.datasource = modelled[1]
+    await flushPromises()
+    expect(offered()).toBe(false)
+    expect((widget.wrapperConfig as any).showQueryDetails.value).toBe('true')
+    widget.datasource = modelled[0]
+    await flushPromises()
+    expect(offered()).toBe(true)
   })
 })

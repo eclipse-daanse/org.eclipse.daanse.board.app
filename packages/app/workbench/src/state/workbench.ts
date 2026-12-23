@@ -36,6 +36,7 @@ import {
 } from 'org.eclipse.daanse.board.app.lib.connection.xmla'
 import {
   XMLA_STORE_FACTORY,
+  cubeOf,
   isTabularStatement,
   parseCellset,
   tabularRows,
@@ -70,6 +71,9 @@ export interface RunResult {
   cellset?: Cellset
   rows?: Record<string, unknown>[]
   columns?: string[]
+  /** The connection it ran on, which need not be the one chosen since; `api` asks that server again. */
+  connection?: SavedConnection
+  api?: Raw<XMLAApi>
   /** The answer as it came, for the raw view. */
   response?: unknown
   error?: string
@@ -412,6 +416,9 @@ export function createWorkbench(services: ServiceRegistry, log: ModuleLogger) {
    */
   const resultView = ref<ResultViewKind>(readStored<ResultViewKind>('resultView', 'pivot'))
   watch(resultView, value => writeStored('resultView', value))
+  /* Whether a result shows the details of its statement under it; kept like the view. */
+  const showQueryDetails = ref<boolean>(readStored<boolean>('queryDetails', false))
+  watch(showQueryDetails, value => writeStored('queryDetails', value))
 
   /*
    * The chart widget's settings - type, colours, series - for the session,
@@ -447,12 +454,15 @@ export function createWorkbench(services: ServiceRegistry, log: ModuleLogger) {
       status: 'running',
       statement: text,
       catalog: catalog.value,
-      cube: cube.value,
+      // The cube the statement reads, which need not be the one chosen in the topbar.
+      cube: cubeOf(text) ?? cube.value,
       startedAt: Date.now(),
+      connection: active.value ? markRaw({ ...active.value }) : undefined,
     }) as RunResult
     tab.result = result
     try {
       const client = await api()
+      result.api = markRaw(client)
       const tabular = isTabularStatement(text)
       const response = await client.getMDX(text, catalog.value || undefined, tabular ? 'Tabular' : 'Multidimensional', {
         signal: controller.signal,
@@ -554,6 +564,7 @@ export function createWorkbench(services: ServiceRegistry, log: ModuleLogger) {
     connectionError,
     failing,
     resultView,
+    showQueryDetails,
     chartSettings,
     visualSettings,
     compareSettings,
