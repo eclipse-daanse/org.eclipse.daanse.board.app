@@ -213,6 +213,19 @@ describe('XMLAApi on the EMF client', () => {
     expect(second).toMatch(/<Catalog>Other<\/Catalog>/)
   })
 
+  it('asks for the tuple format of a multidimensional answer, and for no format of axes in a tabular one', async () => {
+    const { api: xmla, transport } = api()
+
+    await xmla.getMDX('SELECT FROM [Sales]')
+    await xmla.getDrillthroughMDX('DRILLTHROUGH SELECT FROM [Sales]')
+
+    const [multidimensional, tabular] = transport.requests.map(r => r.body)
+    expect(multidimensional).toMatch(/<AxisFormat>TupleFormat<\/AxisFormat>/)
+    expect(multidimensional).toMatch(/<Format>Multidimensional<\/Format>/)
+    expect(tabular).not.toContain('AxisFormat')
+    expect(multidimensional).not.toContain('DbpropMsmdOptimizeResponse')
+  })
+
   it('asks for a page of a level\'s members and one beyond it, in the catalog named', async () => {
     const { api: xmla, transport } = api()
     const level = { LEVEL_UNIQUE_NAME: '[Gender].[Gender]', CUBE_NAME: 'Sales Ragged' } as MDSchemaLevel

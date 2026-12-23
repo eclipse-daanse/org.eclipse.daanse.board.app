@@ -70,6 +70,7 @@ export class WrapperSettingsPackage extends BasicEPackage {
     WRAPPER_SETTINGS__BORDER_RADIUS: null as unknown as EAttribute | EReference,
     WRAPPER_SETTINGS__BLUR: null as unknown as EAttribute | EReference,
     WRAPPER_SETTINGS__FULLSCREEN: null as unknown as EAttribute | EReference,
+    WRAPPER_SETTINGS__SHOW_QUERY_DETAILS: null as unknown as EAttribute | EReference,
     WRAPPER_SETTINGS__SHADOW_COLOR: null as unknown as EAttribute | EReference,
     WRAPPER_SETTINGS__SHADOW_BLUR: null as unknown as EAttribute | EReference,
     WRAPPER_SETTINGS__SHADOW_X: null as unknown as EAttribute | EReference,
@@ -204,6 +205,15 @@ export class WrapperSettingsPackage extends BasicEPackage {
     wrapperSettingsClass.getEStructuralFeatures().push(wrapperSettings_fullscreen);
     WrapperSettingsPackage.Literals.WRAPPER_SETTINGS__FULLSCREEN = wrapperSettings_fullscreen;
 
+    // Create showQueryDetails feature
+    const wrapperSettings_showQueryDetails = new BasicEReference();
+    wrapperSettings_showQueryDetails.setContainment(false);
+    wrapperSettings_showQueryDetails.setName('showQueryDetails');
+    wrapperSettings_showQueryDetails.setLowerBound(0);
+    wrapperSettings_showQueryDetails.setUpperBound(1);
+    wrapperSettingsClass.getEStructuralFeatures().push(wrapperSettings_showQueryDetails);
+    WrapperSettingsPackage.Literals.WRAPPER_SETTINGS__SHOW_QUERY_DETAILS = wrapperSettings_showQueryDetails;
+
     // Create shadowColor feature
     const wrapperSettings_shadowColor = new BasicEReference();
     wrapperSettings_shadowColor.setContainment(false);
@@ -279,6 +289,7 @@ export class WrapperSettingsPackage extends BasicEPackage {
     (WrapperSettingsPackage.Literals.WRAPPER_SETTINGS__BORDER_RADIUS as BasicEReference).setEType(requireEPackage('http://org.eclipse.daanse.board.app.lib.variables').getEClassifier('VariableWrapper')!);
     (WrapperSettingsPackage.Literals.WRAPPER_SETTINGS__BLUR as BasicEReference).setEType(requireEPackage('http://org.eclipse.daanse.board.app.lib.variables').getEClassifier('VariableWrapper')!);
     (WrapperSettingsPackage.Literals.WRAPPER_SETTINGS__FULLSCREEN as BasicEReference).setEType(requireEPackage('http://org.eclipse.daanse.board.app.lib.variables').getEClassifier('VariableWrapper')!);
+    (WrapperSettingsPackage.Literals.WRAPPER_SETTINGS__SHOW_QUERY_DETAILS as BasicEReference).setEType(requireEPackage('http://org.eclipse.daanse.board.app.lib.variables').getEClassifier('VariableWrapper')!);
     (WrapperSettingsPackage.Literals.WRAPPER_SETTINGS__SHADOW_COLOR as BasicEReference).setEType(requireEPackage('http://org.eclipse.daanse.board.app.lib.variables').getEClassifier('VariableWrapper')!);
     (WrapperSettingsPackage.Literals.WRAPPER_SETTINGS__SHADOW_BLUR as BasicEReference).setEType(requireEPackage('http://org.eclipse.daanse.board.app.lib.variables').getEClassifier('VariableWrapper')!);
     (WrapperSettingsPackage.Literals.WRAPPER_SETTINGS__SHADOW_X as BasicEReference).setEType(requireEPackage('http://org.eclipse.daanse.board.app.lib.variables').getEClassifier('VariableWrapper')!);

@@ -183,6 +183,29 @@ describe('MetadataStore for the cube explorer', () => {
   })
 })
 
+describe('MetadataStore for the details of a query', () => {
+  it('hands on the measures and the dimensions their groups relate to, which tell what a WHERE member reached', async () => {
+    const source = api()
+    const context = await storeOn(source).loadCubeContext('OnTime', 'OnTime')
+
+    expect(context.measures).toEqual([{ MEASURE_UNIQUE_NAME: '[Measures].[Flights]', MEASUREGROUP_NAME: 'Flights' }])
+    expect(context.measureGroupDimensions.map(row => row.DIMENSION_UNIQUE_NAME)).toEqual(['[Airline]', '[Time]', '[Measures]'])
+    expect(context.hierarchies.map(h => h.HIERARCHY_UNIQUE_NAME)).toEqual(['[Airline]', '[Time]', '[Time.Year]', '[Measures]'])
+  })
+
+  it('leaves the measure groups unsaid where the server has no such rowset', async () => {
+    const source = api()
+    const discover = source.discover.bind(source)
+    source.discover = async (type, restrictions) => {
+      if (type === 'MDSCHEMA_MEASUREGROUP_DIMENSIONS') throw new Error('unknown rowset')
+      return discover(type, restrictions)
+    }
+    const context = await storeOn(source).loadCubeContext('OnTime', 'OnTime')
+    expect(context.measureGroupDimensions).toEqual([])
+    expect(context.measures).toHaveLength(1)
+  })
+})
+
 describe('MetadataStore kept between page loads', () => {
   it('asks a second store for nothing but the schema version', async () => {
     const first = api()

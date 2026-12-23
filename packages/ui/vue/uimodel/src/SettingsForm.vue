@@ -27,6 +27,7 @@ Contributors:
  * edits that can drift apart.
  */
 import { FIELD_SUGGESTIONS, type FieldSuggest } from './suggestions'
+import { HIDDEN_FIELDS } from './hiddenFields'
 import { computed, markRaw, onMounted, provide, shallowRef, watch } from 'vue'
 import type { EObject, EPackage } from '@emfts/core'
 import { UIModelComposer, TRANSLATOR_KEY } from '@emfts/uimodel-composer'
@@ -125,10 +126,13 @@ const props = defineProps<{
    * below it asks (#1285). Without one they are plain text fields.
    */
   suggest?: FieldSuggest
+  /** Names of features whose fields are left out for now, for a reason the settings object does not hold. */
+  hidden?: string[]
 }>()
 
 /* A getter, so a form handed a new function later is asked through it. */
 provide(FIELD_SUGGESTIONS, () => props.suggest)
+provide(HIDDEN_FIELDS, () => props.hidden)
 
 /*
  * Taking the model in is idempotent and keyed by nsURI, so handing over the

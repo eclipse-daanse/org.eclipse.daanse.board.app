@@ -20,6 +20,7 @@ import { watch, ref, computed } from 'vue'
 import { useGlobalLoading } from './useGlobalLoading'
 import { applySelection } from 'org.eclipse.daanse.board.app.lib.utils.helpers'
 import { injectDataSelection } from './dataSelection'
+import { injectReceivedAnswer } from './useMdxQueries'
 
 export interface IVueDatasourceRepository {
   data: any
@@ -64,6 +65,7 @@ export function useDatasourceRepository(
   })
   provide('datasource', datasourceInstance)
 
+  const answered = injectReceivedAnswer()
   const { startLoading, stopLoading } = useGlobalLoading()
   /* Requests of this widget still on their way; the widget can say it is waiting. */
   const inFlight = ref(0)
@@ -74,6 +76,7 @@ export function useDatasourceRepository(
    */
   const error = ref<string | null>(null)
   const failed = (e: unknown) => {
+    if (answered) answered.value = null
     error.value = e instanceof Error ? e.message : String(e)
   }
 
@@ -95,6 +98,10 @@ export function useDatasourceRepository(
    */
   const selection = injectDataSelection()
   let received: unknown = undefined
+  /* What the frame around the widget is told: the answer as the source made it, before it is copied. */
+  const report = (answer: unknown) => {
+    if (answered) answered.value = answer !== null && typeof answer === 'object' ? answer : undefined
+  }
 
   const deliver = (answer: unknown) => {
     received = answer
@@ -125,7 +132,18 @@ export function useDatasourceRepository(
     return pending.signal
   }
 
-  const getData = async () => {
+  /* Answered, failed or given up on: no longer what this widget waits for. */
+  const settled = (signal: AbortSignal) => {
+    if (pending?.signal === signal) pending = null
+  }
+
+  const getData = async (reason?: unknown) => {
+    /*
+     * A tick of the clock asks for nothing new. Given up for the next
+     * tick, a request that takes longer than the interval was never
+     * answered, and the widget stayed empty for as long as it polled.
+     */
+    if (reason === 'poll' && pending) return
     if (!dataSourceId.value) {
       pending?.abort()
       forget()
@@ -138,6 +156,7 @@ export function useDatasourceRepository(
       const dataSource = datasourceRepository.getDatasource(dataSourceId.value);
       const dataRaw = await dataSource.getData(type, { ...(requestConfig?.value || {}), signal });
       if (signal.aborted) return
+      report(dataRaw)
       if (type === "PivotTable") {
         deliver(JSON.parse(JSON.stringify(dataRaw)));
       } else {
@@ -150,6 +169,7 @@ export function useDatasourceRepository(
       failed(e)
       console.warn(e)
     } finally {
+      settled(signal)
       stopLoading()
       inFlight.value -= 1
     }
@@ -167,8 +187,9 @@ export function useDatasourceRepository(
         if (!shouldUpdate && result instanceof Promise) {
           await result
           const signal = nextRequest()
-          const dataRaw = await dataSource.getData(type, { signal })
+          const dataRaw = await dataSource.getData(type, { signal }).finally(() => settled(signal))
           if (signal.aborted) return
+          report(dataRaw)
           deliver(structuredClone(dataRaw))
         }
       } catch (e) {
@@ -190,6 +211,7 @@ export function useDatasourceRepository(
       const dataSource = datasourceRepository.getDatasource(dataSourceId.value);
       const dataRaw = await dataSource.getData(type, { ...(options || {}), signal });
       if (signal.aborted) return
+      report(dataRaw)
       deliver(structuredClone(dataRaw));
       error.value = null
     } catch (e) {
@@ -198,6 +220,7 @@ export function useDatasourceRepository(
       failed(e)
       console.warn(e)
     } finally {
+      settled(signal)
       stopLoading()
       inFlight.value -= 1
     }

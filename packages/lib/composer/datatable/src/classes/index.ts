@@ -11,6 +11,7 @@
  *   Smart City Jena
  **********************************************************************/
 
+import { forwardedQueries, type QueryDescribing, type QueryDetails } from 'org.eclipse.daanse.board.app.lib.core'
 import { BaseDatasource, IBaseConnectionConfiguration, type ConfigurationOf } from 'org.eclipse.daanse.board.app.lib.datasource.base'
 import { identifier, DatasourceRepository, IDatasourceRepository } from 'org.eclipse.daanse.board.app.lib.api.datasource';
 
@@ -22,7 +23,7 @@ export interface IDataTableComposerConfiguration extends ConfigurationOf<IBaseCo
   uid: string;
 }
 
-export class DataTableComposer extends BaseDatasource {
+export class DataTableComposer extends BaseDatasource implements QueryDescribing {
   /**
    * Dependencies arrive through the constructor - the factory in this
    * package's activate passes them from the registry. No global lookups.
@@ -38,6 +39,23 @@ export class DataTableComposer extends BaseDatasource {
   }
 
   private connectedDatasources: string[] = [];
+
+  /* The statements behind the data: those of the sources this composes. */
+  private readonly forwarded = forwardedQueries(() =>
+    this.connectedDatasources.filter(Boolean).map((id) => this.datasourceRepository.getDatasource(id)),
+  )
+
+  queryLanguages(): QueryDetails['language'][] {
+    return this.forwarded.queryLanguages()
+  }
+
+  queryDetails(): QueryDetails[] {
+    return this.forwarded.queryDetails()
+  }
+
+  onQueryDetails(listener: () => void): () => void {
+    return this.forwarded.onQueryDetails(listener)
+  }
   private composeBy: string = '';
 
   // TODO: find a better way to do this

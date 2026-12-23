@@ -233,7 +233,8 @@
     "excel": "Excel",
     "excelHint": "Eine Verbindungsdatei (.odc), die diesen Würfel in Excel als PivotTable öffnet. Ein Passwort wird nicht gespeichert - Excel fragt danach.",
     "excelQuery": "Excel (Abfrage)",
-    "excelQueryHint": "Eine Verbindungsdatei (.odc) mit dieser MDX-Anweisung als Befehl. Ein Passwort wird nicht gespeichert - Excel fragt danach."
+    "excelQueryHint": "Eine Verbindungsdatei (.odc) mit dieser MDX-Anweisung als Befehl. Ein Passwort wird nicht gespeichert - Excel fragt danach.",
+    "queryDetails": "Abfragedetails"
   },
   "Problems": {
     "looking": "Suche nach Korrekturen…",

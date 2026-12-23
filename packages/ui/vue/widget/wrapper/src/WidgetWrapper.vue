@@ -24,12 +24,13 @@ import {
   FRAMELESS_ATTRIBUTE,
 } from 'org.eclipse.daanse.board.app.lib.api.widget'
 
-import { useEObject, VariableWrapper, useTranslation, provideDataSelection, selectionSnapshot } from 'org.eclipse.daanse.board.app.ui.vue.composables'
+import { useMdxQueries, useEObject, VariableWrapper, useTranslation, provideDataSelection, provideReceivedAnswer, selectionSnapshot } from 'org.eclipse.daanse.board.app.ui.vue.composables'
 import type { EObject } from '@emfts/core'
 import {
   DButton,
   DIcon,
   DModal,
+  DQueryDetails,
 } from 'org.eclipse.daanse.board.app.ui.vue.controls'
 
 
@@ -212,6 +213,7 @@ const defaultConfig = {
   borderRadius: 8,
   blur: 0,
   fullscreen: false,
+  showQueryDetails: false,
   shadowColor: "#191e2d",
   shadowBlur: 8,
   shadowX: 0,
@@ -274,6 +276,25 @@ function fillDefaults(settings: Record<string, any> | undefined) {
 fillDefaults(widget.wrapperConfig)
 watch(frame, (settings) => fillDefaults(settings as Record<string, any> | undefined))
 
+/*
+ * Under a widget fed by MDX, where its numbers come from: the statement,
+ * the server, and the members the server filled in for every hierarchy the
+ * statement left out. Shown where the frame's settings ask for it.
+ *
+ * A setting of the frame, not of the widget: every kind that reads a
+ * source gets it alike, and none of them has to know. Nothing is listened
+ * to while it is off.
+ */
+const showQueryDetails = computed(() => {
+  const value = wrapperConfig().showQueryDetails?.value
+  return value === true || String(value).toLowerCase() === 'true'
+})
+const received = provideReceivedAnswer()
+const { queries: queryDetails } = useMdxQueries(
+  computed(() => (showQueryDetails.value && !frameless.value ? datasourceId.value : undefined)),
+  received,
+)
+const queryDetailsOpen = ref(false)
 
 const getShadow = computed(() => {
   let post = ''
@@ -431,6 +452,15 @@ const getpadding = computed(() => {
             class="widget_component" />
         </div>
       </div>
+      <DQueryDetails
+        v-if="queryDetails.length"
+        v-model:open="queryDetailsOpen"
+        class="query-details"
+        :class="{ 'query-details--open': queryDetailsOpen }"
+        :details="queryDetails"
+        :style="{ opacity: transparency }"
+        @click.stop
+      />
       <!--
         While editing, hovering a widget dims it and offers what can be done
         with it. Dimmed rather than covered: you have to see which widget you
@@ -523,6 +553,27 @@ const getpadding = computed(() => {
 .scroll {
   width: 100%;
   height: 100%;
+  overflow: auto;
+}
+
+/*
+ * The widget gives up the room its query details take, rather than
+ * pushing them out of the frame; opened, they take at most half of it
+ * and scroll.
+ */
+.sub {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.query-details {
+  flex: 0 0 auto;
+  padding: 4px 10px 6px;
+  border-top: 1px solid var(--color-divider);
+}
+
+.query-details--open {
+  max-height: 50%;
   overflow: auto;
 }
 

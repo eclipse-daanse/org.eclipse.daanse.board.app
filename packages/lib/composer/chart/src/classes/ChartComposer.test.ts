@@ -11,7 +11,7 @@
  *   Smart City Jena
  **********************************************************************/
 
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { ChartComposer, chartFrames, seriesColor } from './index'
 
 describe('ChartComposer', () => {
@@ -141,5 +141,61 @@ describe('ChartComposer', () => {
     expect(ChartComposer.validateConfiguration(withoutComposeBy)).toBe(false)
 
     expect(ChartComposer.missingConfiguration({} as any)).toEqual([...ChartComposer.requiredConfiguration])
+  })
+})
+
+describe('ChartComposer query details', () => {
+  const details = (statement: string) => ({ language: 'MDX', statement, explicit: [] })
+
+  function describing(statement: string) {
+    let current = [details(statement)]
+    const listeners = new Set<() => void>()
+    return {
+      getData: async () => null,
+      subscribe() {},
+      queryLanguages: () => ['MDX'],
+      queryDetails: () => current,
+      onQueryDetails: (listener: () => void) => {
+        listeners.add(listener)
+        return () => listeners.delete(listener)
+      },
+      ran(next: string) {
+        current = [details(next)]
+        listeners.forEach(listener => listener())
+      },
+    }
+  }
+
+  function composed(sources: Record<string, unknown>) {
+    const composer = new ChartComposer({ getDatasource: (id: string) => sources[id] } as any)
+    composer.init({
+      uid: 'chart',
+      name: 'chart',
+      type: 'chart',
+      connectedDatasources: Object.keys(sources),
+      composeBy: 'Caption',
+      labelColumn: 'Caption',
+      usedSets: [],
+    } as any)
+    return composer
+  }
+
+  it('are those of the sources it reads from', () => {
+    const plain = { getData: async () => null, subscribe() {} }
+    const composer = composed({ a: describing('SELECT 1'), b: plain, c: describing('SELECT 3') })
+    expect(composer.queryDetails().map(d => d.statement)).toEqual(['SELECT 1', 'SELECT 3'])
+  })
+
+  it('change when a source runs again', () => {
+    const source = describing('SELECT 1')
+    const composer = composed({ a: source })
+    const listener = vi.fn()
+    const stop = composer.onQueryDetails(listener)
+    source.ran('SELECT 2')
+    expect(listener).toHaveBeenCalledTimes(1)
+    expect(composer.queryDetails()[0]!.statement).toBe('SELECT 2')
+    stop()
+    source.ran('SELECT 3')
+    expect(listener).toHaveBeenCalledTimes(1)
   })
 })

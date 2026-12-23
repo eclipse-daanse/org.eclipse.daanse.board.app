@@ -11,6 +11,7 @@
  *   Smart City Jena
  **********************************************************************/
 
+import { forwardedQueries, type QueryDescribing, type QueryDetails } from 'org.eclipse.daanse.board.app.lib.core'
 import { BaseDatasource, IBaseConnectionConfiguration, type ConfigurationOf } from 'org.eclipse.daanse.board.app.lib.datasource.base'
 import { identifier, DatasourceRepository } from 'org.eclipse.daanse.board.app.lib.api.datasource';
 import { chartDataOf, chartDatasets, seriesColor } from 'org.eclipse.daanse.board.app.lib.xmla.answer';
@@ -110,7 +111,7 @@ function memberPath(uniqueName: string): string {
   return parts.length > 1 ? parts.slice(1).join(' › ') : parts[0]
 }
 
-export class ChartComposer extends BaseDatasource {
+export class ChartComposer extends BaseDatasource implements QueryDescribing {
   /**
    * Dependencies arrive through the constructor - the factory in this
    * package's activate passes them from the registry. No global lookups.
@@ -126,6 +127,23 @@ export class ChartComposer extends BaseDatasource {
   }
 
   private connectedDatasources: string[] = [];
+
+  /* The statements behind the data: those of the sources this composes. */
+  private readonly forwarded = forwardedQueries(() =>
+    this.connectedDatasources.filter(Boolean).map((id) => this.datasourceRepository.getDatasource(id)),
+  )
+
+  queryLanguages(): QueryDetails['language'][] {
+    return this.forwarded.queryLanguages()
+  }
+
+  queryDetails(): QueryDetails[] {
+    return this.forwarded.queryDetails()
+  }
+
+  onQueryDetails(listener: () => void): () => void {
+    return this.forwarded.onQueryDetails(listener)
+  }
   private composeBy: string = '';
   private usedSets: string[] = [];
   private labelColumn: string = '';

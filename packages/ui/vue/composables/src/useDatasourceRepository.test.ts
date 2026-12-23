@@ -157,3 +157,31 @@ describe('useDatasourceRepository telling why there is no data', () => {
     expect(data.value).toEqual([{ a: 1 }])
   })
 })
+
+describe('useDatasourceRepository on a polled source slower than its interval', () => {
+  it('waits for the answer on its way at a tick, and asks again at the next one', async () => {
+    let tell: (reason?: string) => void = () => {}
+    const source = { ...datasource(), subscribe: (fn: (reason?: string) => void) => void (tell = fn) }
+    const { data } = widget(source as any)
+    await flushPromises()
+
+    tell('poll')
+    tell('poll')
+    await flushPromises()
+    expect(source.calls).toHaveLength(1)
+    expect(source.calls[0].options.signal.aborted).toBe(false)
+
+    source.calls[0].answer({ answer: 'at last' })
+    await flushPromises()
+    expect(data.value).toEqual({ answer: 'at last' })
+
+    tell('poll')
+    await flushPromises()
+    expect(source.calls).toHaveLength(2)
+    // A change is another matter: what is on its way answers the wrong question.
+    tell()
+    await flushPromises()
+    expect(source.calls).toHaveLength(3)
+    expect(source.calls[1].options.signal.aborted).toBe(true)
+  })
+})

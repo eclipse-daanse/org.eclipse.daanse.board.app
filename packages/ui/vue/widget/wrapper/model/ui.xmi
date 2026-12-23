@@ -115,6 +115,10 @@ derived version can only ever list seventeen fields.
           name="fullscreen"
           feature="http://org.eclipse.daanse.board.app.ui.vue.widget.wrapper#//WrapperSettings/fullscreen"
           label="wrapper:Form.fullscreen"/>
+      <fields xsi:type="uimodel:CheckboxWidget"
+          name="showQueryDetails"
+          feature="http://org.eclipse.daanse.board.app.ui.vue.widget.wrapper#//WrapperSettings/showQueryDetails"
+          label="wrapper:Form.showQueryDetails"/>
     </fields>
 
   </components>

@@ -20,8 +20,8 @@ Contributors:
   from dropdowns.
 -->
 <script setup lang="ts">
-import { computed, inject, provide, ref, watch } from 'vue'
-import { DButton, DIcon, DTabs } from 'org.eclipse.daanse.board.app.ui.vue.controls'
+import { computed, inject, nextTick, provide, ref, watch } from 'vue'
+import { DButton, DCheckbox, DIcon, DQueryDetails, DTabs } from 'org.eclipse.daanse.board.app.ui.vue.controls'
 import { useFormat, useTranslation } from 'org.eclipse.daanse.board.app.ui.vue.composables'
 import { CubeView, PivotTable, RowsetGrid, SlicePicker, type CubeLayout } from 'org.eclipse.daanse.board.app.ui.vue.common.xmla'
 import {
@@ -35,6 +35,8 @@ import {
   positionsOf,
   type Cellset,
   type SliceRef,
+  xmlaQueryDetails,
+  MetadataStore,
 } from 'org.eclipse.daanse.board.app.lib.datasource.xmla'
 import { WORKBENCH, type RunResult } from '../state/workbench'
 import { odcFor, saveFile } from '../state/exports'
@@ -238,6 +240,42 @@ watch(
   { immediate: true },
 )
 
+/*
+ * Where the answer came from and what the server filled in for the
+ * hierarchies the statement left out - as under a widget on a board. The
+ * cube is asked when the details are opened, on the connection the
+ * statement ran on; what the tree has loaded comes from the same cache.
+ */
+const queryDetailsOpen = ref(false)
+const root = ref<HTMLElement | null>(null)
+/* In a pane too low for the result and its details, the opened details are brought into view. */
+watch(queryDetailsOpen, async open => {
+  await nextTick()
+  if (open && root.value) root.value.scrollTop = root.value.scrollHeight
+})
+const queryDetails = computed(() => {
+  const result = props.result
+  if (!wb.showQueryDetails.value || !result || !cellset.value) return []
+  return [
+    xmlaQueryDetails(cellset.value, {
+      statement: result.statement,
+      server: result.connection?.url,
+      connection: result.connection?.name,
+      catalog: result.catalog,
+      cube: result.cube,
+      source: result.api && {
+        // Of the server and the cube that answered, whatever is chosen by now.
+        context: async cube => {
+          const metadata = new MetadataStore()
+          metadata.init(result.api!)
+          return metadata.loadCubeContext(result.catalog, cube)
+        },
+        execute: statement => result.api!.getMDX(statement, result.catalog || undefined),
+      },
+    }),
+  ]
+})
+
 const rawText = computed(() => {
   if (!props.result?.response) return ''
   const text = JSON.stringify(props.result.response, null, 2)
@@ -246,7 +284,7 @@ const rawText = computed(() => {
 </script>
 
 <template>
-  <div class="results">
+  <div ref="root" class="results" :class="{ 'results--details': queryDetailsOpen && queryDetails.length }">
     <p v-if="!result" class="results__empty">{{ t('Results.nothing') }}</p>
 
     <div v-else-if="result.status === 'running'" class="results__state" role="status">
@@ -276,6 +314,7 @@ const rawText = computed(() => {
       <div class="results__bar">
         <DTabs v-model="view" :tabs="views" :label="t('Results.view')" />
         <span class="results__summary">{{ t('Results.summary', { ms: result.durationMs, cells: cellCount, shape }) }}</span>
+        <DCheckbox v-model="wb.showQueryDetails.value" :label="t('Results.queryDetails')" />
         <DButton size="sm" intent="quiet" :title="t('Results.csvHint')" @click="download"><DIcon name="download" size="sm" /> CSV</DButton>
         <DButton size="sm" intent="quiet" :title="t('Results.jsonHint')" @click="downloadJson">JSON</DButton>
         <DButton size="sm" intent="quiet" :disabled="!wb.active.value" :title="t('Results.excelHint')" @click="downloadOdc(false)">{{ t('Results.excel') }}</DButton>
@@ -345,6 +384,12 @@ const rawText = computed(() => {
         <RowsetGrid v-else-if="view === 'list'" :rows="listRows" file-name="mdx-cells" />
         <pre v-else-if="view === 'raw'" class="raw">{{ rawText }}</pre>
       </div>
+      <DQueryDetails
+        v-if="queryDetails.length"
+        v-model:open="queryDetailsOpen"
+        class="results__details"
+        :details="queryDetails"
+      />
     </template>
   </div>
 </template>
@@ -455,6 +500,30 @@ const rawText = computed(() => {
 .results__body {
   flex: 1;
   min-height: 0;
+  overflow: auto;
+}
+
+.results__details {
+  flex: 0 0 auto;
+  padding: 6px 12px;
+  border-top: 1px solid var(--color-divider);
+}
+
+/* Open, the details share the pane with the result; a low pane scrolls rather than squeezing it away. */
+.results--details {
+  overflow: auto;
+}
+
+.results--details > * {
+  flex-shrink: 0;
+}
+
+.results--details .results__body {
+  flex: 1 0 150px;
+}
+
+.results--details .results__details {
+  max-height: max(45%, 16rem);
   overflow: auto;
 }
 

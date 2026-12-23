@@ -1,0 +1,470 @@
+[
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Customers]",
+    "HIERARCHY_CAPTION": "Customers",
+    "DIMENSION_UNIQUE_NAME": "[Customers]",
+    "DEFAULT_MEMBER": "[Customers].[All Customers]",
+    "ALL_MEMBER": "[Customers].[All Customers]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "1",
+    "DESCRIPTION": "Sales Cube - Customers Hierarchy"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Customers.City]",
+    "HIERARCHY_CAPTION": "City",
+    "DIMENSION_UNIQUE_NAME": "[Customers]",
+    "DEFAULT_MEMBER": "[Customers.City].[All Customers.Citys]",
+    "ALL_MEMBER": "[Customers.City].[All Customers.Citys]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2",
+    "DESCRIPTION": "Sales Cube - Customers.City Hierarchy"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Customers.Country]",
+    "HIERARCHY_CAPTION": "Country",
+    "DIMENSION_UNIQUE_NAME": "[Customers]",
+    "DEFAULT_MEMBER": "[Customers.Country].[All Customers.Countrys]",
+    "ALL_MEMBER": "[Customers.Country].[All Customers.Countrys]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2",
+    "DESCRIPTION": "Sales Cube - Customers.Country Hierarchy"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Customers.Customer Id]",
+    "HIERARCHY_CAPTION": "Customer Id",
+    "DIMENSION_UNIQUE_NAME": "[Customers]",
+    "DEFAULT_MEMBER": "[Customers.Customer Id].[All Customers.Customer Ids]",
+    "ALL_MEMBER": "[Customers.Customer Id].[All Customers.Customer Ids]",
+    "HIERARCHY_IS_VISIBLE": "false",
+    "HIERARCHY_ORIGIN": "6",
+    "DESCRIPTION": "Sales Cube - Customers.Customer Id Hierarchy"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Customers.Name]",
+    "HIERARCHY_CAPTION": "Name",
+    "DIMENSION_UNIQUE_NAME": "[Customers]",
+    "DEFAULT_MEMBER": "[Customers.Name].[All Customers.Names]",
+    "ALL_MEMBER": "[Customers.Name].[All Customers.Names]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2",
+    "DESCRIPTION": "Sales Cube - Customers.Name Hierarchy"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Customers.State Province]",
+    "HIERARCHY_CAPTION": "State Province",
+    "DIMENSION_UNIQUE_NAME": "[Customers]",
+    "DEFAULT_MEMBER": "[Customers.State Province].[All Customers.State Provinces]",
+    "ALL_MEMBER": "[Customers.State Province].[All Customers.State Provinces]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2",
+    "DESCRIPTION": "Sales Cube - Customers.State Province Hierarchy"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Education Level]",
+    "HIERARCHY_CAPTION": "Education Level",
+    "DIMENSION_UNIQUE_NAME": "[Education Level]",
+    "DEFAULT_MEMBER": "[Education Level].[All Education Levels]",
+    "ALL_MEMBER": "[Education Level].[All Education Levels]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "1",
+    "DESCRIPTION": "Sales Cube - Education Level Hierarchy"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Education Level.Customer Id]",
+    "HIERARCHY_CAPTION": "Customer Id",
+    "DIMENSION_UNIQUE_NAME": "[Education Level]",
+    "DEFAULT_MEMBER": "[Education Level.Customer Id].[All Education Level.Customer Ids]",
+    "ALL_MEMBER": "[Education Level.Customer Id].[All Education Level.Customer Ids]",
+    "HIERARCHY_IS_VISIBLE": "false",
+    "HIERARCHY_ORIGIN": "6",
+    "DESCRIPTION": "Sales Cube - Education Level.Customer Id Hierarchy"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Gender]",
+    "HIERARCHY_CAPTION": "Gender",
+    "DIMENSION_UNIQUE_NAME": "[Gender]",
+    "DEFAULT_MEMBER": "[Gender].[All Gender]",
+    "ALL_MEMBER": "[Gender].[All Gender]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "1",
+    "DESCRIPTION": "Sales Cube - Gender Hierarchy"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Gender.Customer Id]",
+    "HIERARCHY_CAPTION": "Customer Id",
+    "DIMENSION_UNIQUE_NAME": "[Gender]",
+    "DEFAULT_MEMBER": "[Gender.Customer Id].[All Gender.Customer Ids]",
+    "ALL_MEMBER": "[Gender.Customer Id].[All Gender.Customer Ids]",
+    "HIERARCHY_IS_VISIBLE": "false",
+    "HIERARCHY_ORIGIN": "6",
+    "DESCRIPTION": "Sales Cube - Gender.Customer Id Hierarchy"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Marital Status]",
+    "HIERARCHY_CAPTION": "Marital Status",
+    "DIMENSION_UNIQUE_NAME": "[Marital Status]",
+    "DEFAULT_MEMBER": "[Marital Status].[All Marital Status]",
+    "ALL_MEMBER": "[Marital Status].[All Marital Status]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "1",
+    "DESCRIPTION": "Sales Cube - Marital Status Hierarchy"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Marital Status.Customer Id]",
+    "HIERARCHY_CAPTION": "Customer Id",
+    "DIMENSION_UNIQUE_NAME": "[Marital Status]",
+    "DEFAULT_MEMBER": "[Marital Status.Customer Id].[All Marital Status.Customer Ids]",
+    "ALL_MEMBER": "[Marital Status.Customer Id].[All Marital Status.Customer Ids]",
+    "HIERARCHY_IS_VISIBLE": "false",
+    "HIERARCHY_ORIGIN": "6",
+    "DESCRIPTION": "Sales Cube - Marital Status.Customer Id Hierarchy"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Measures]",
+    "HIERARCHY_CAPTION": "Measures",
+    "DIMENSION_UNIQUE_NAME": "[Measures]",
+    "DEFAULT_MEMBER": "[Measures].[Unit Sales]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "6",
+    "DESCRIPTION": "Sales Cube - Measures Hierarchy"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Product]",
+    "HIERARCHY_CAPTION": "Product",
+    "DIMENSION_UNIQUE_NAME": "[Product]",
+    "DEFAULT_MEMBER": "[Product].[All Products]",
+    "ALL_MEMBER": "[Product].[All Products]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "1",
+    "DESCRIPTION": "Sales Cube - Product Hierarchy"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Product.Brand Name]",
+    "HIERARCHY_CAPTION": "Brand Name",
+    "DIMENSION_UNIQUE_NAME": "[Product]",
+    "DEFAULT_MEMBER": "[Product.Brand Name].[All Product.Brand Names]",
+    "ALL_MEMBER": "[Product.Brand Name].[All Product.Brand Names]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2",
+    "DESCRIPTION": "Sales Cube - Product.Brand Name Hierarchy"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Product.Product Category]",
+    "HIERARCHY_CAPTION": "Product Category",
+    "DIMENSION_UNIQUE_NAME": "[Product]",
+    "DEFAULT_MEMBER": "[Product.Product Category].[All Product.Product Categorys]",
+    "ALL_MEMBER": "[Product.Product Category].[All Product.Product Categorys]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2",
+    "DESCRIPTION": "Sales Cube - Product.Product Category Hierarchy"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Product.Product Department]",
+    "HIERARCHY_CAPTION": "Product Department",
+    "DIMENSION_UNIQUE_NAME": "[Product]",
+    "DEFAULT_MEMBER": "[Product.Product Department].[All Product.Product Departments]",
+    "ALL_MEMBER": "[Product.Product Department].[All Product.Product Departments]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2",
+    "DESCRIPTION": "Sales Cube - Product.Product Department Hierarchy"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Product.Product Family]",
+    "HIERARCHY_CAPTION": "Product Family",
+    "DIMENSION_UNIQUE_NAME": "[Product]",
+    "DEFAULT_MEMBER": "[Product.Product Family].[All Product.Product Familys]",
+    "ALL_MEMBER": "[Product.Product Family].[All Product.Product Familys]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2",
+    "DESCRIPTION": "Sales Cube - Product.Product Family Hierarchy"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Product.Product Id]",
+    "HIERARCHY_CAPTION": "Product Id",
+    "DIMENSION_UNIQUE_NAME": "[Product]",
+    "DEFAULT_MEMBER": "[Product.Product Id].[All Product.Product Ids]",
+    "ALL_MEMBER": "[Product.Product Id].[All Product.Product Ids]",
+    "HIERARCHY_IS_VISIBLE": "false",
+    "HIERARCHY_ORIGIN": "6",
+    "DESCRIPTION": "Sales Cube - Product.Product Id Hierarchy"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Product.Product Name]",
+    "HIERARCHY_CAPTION": "Product Name",
+    "DIMENSION_UNIQUE_NAME": "[Product]",
+    "DEFAULT_MEMBER": "[Product.Product Name].[All Product.Product Names]",
+    "ALL_MEMBER": "[Product.Product Name].[All Product.Product Names]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2",
+    "DESCRIPTION": "Sales Cube - Product.Product Name Hierarchy"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Product.Product Subcategory]",
+    "HIERARCHY_CAPTION": "Product Subcategory",
+    "DIMENSION_UNIQUE_NAME": "[Product]",
+    "DEFAULT_MEMBER": "[Product.Product Subcategory].[All Product.Product Subcategorys]",
+    "ALL_MEMBER": "[Product.Product Subcategory].[All Product.Product Subcategorys]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2",
+    "DESCRIPTION": "Sales Cube - Product.Product Subcategory Hierarchy"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Promotion Media]",
+    "HIERARCHY_CAPTION": "Promotion Media",
+    "DIMENSION_UNIQUE_NAME": "[Promotion Media]",
+    "DEFAULT_MEMBER": "[Promotion Media].[All Media]",
+    "ALL_MEMBER": "[Promotion Media].[All Media]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "1",
+    "DESCRIPTION": "Sales Cube - Promotion Media Hierarchy"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Promotion Media.Media Type]",
+    "HIERARCHY_CAPTION": "Media Type",
+    "DIMENSION_UNIQUE_NAME": "[Promotion Media]",
+    "DEFAULT_MEMBER": "[Promotion Media.Media Type].[All Promotion Media.Media Types]",
+    "ALL_MEMBER": "[Promotion Media.Media Type].[All Promotion Media.Media Types]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2",
+    "DESCRIPTION": "Sales Cube - Promotion Media.Media Type Hierarchy"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Promotion Media.Promotion Id]",
+    "HIERARCHY_CAPTION": "Promotion Id",
+    "DIMENSION_UNIQUE_NAME": "[Promotion Media]",
+    "DEFAULT_MEMBER": "[Promotion Media.Promotion Id].[All Promotion Media.Promotion Ids]",
+    "ALL_MEMBER": "[Promotion Media.Promotion Id].[All Promotion Media.Promotion Ids]",
+    "HIERARCHY_IS_VISIBLE": "false",
+    "HIERARCHY_ORIGIN": "6",
+    "DESCRIPTION": "Sales Cube - Promotion Media.Promotion Id Hierarchy"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Promotions]",
+    "HIERARCHY_CAPTION": "Promotions",
+    "DIMENSION_UNIQUE_NAME": "[Promotions]",
+    "DEFAULT_MEMBER": "[Promotions].[All Promotions]",
+    "ALL_MEMBER": "[Promotions].[All Promotions]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "1",
+    "DESCRIPTION": "Sales Cube - Promotions Hierarchy"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Promotions.Promotion Id]",
+    "HIERARCHY_CAPTION": "Promotion Id",
+    "DIMENSION_UNIQUE_NAME": "[Promotions]",
+    "DEFAULT_MEMBER": "[Promotions.Promotion Id].[All Promotions.Promotion Ids]",
+    "ALL_MEMBER": "[Promotions.Promotion Id].[All Promotions.Promotion Ids]",
+    "HIERARCHY_IS_VISIBLE": "false",
+    "HIERARCHY_ORIGIN": "6",
+    "DESCRIPTION": "Sales Cube - Promotions.Promotion Id Hierarchy"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Promotions.Promotion Name]",
+    "HIERARCHY_CAPTION": "Promotion Name",
+    "DIMENSION_UNIQUE_NAME": "[Promotions]",
+    "DEFAULT_MEMBER": "[Promotions.Promotion Name].[All Promotions.Promotion Names]",
+    "ALL_MEMBER": "[Promotions.Promotion Name].[All Promotions.Promotion Names]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2",
+    "DESCRIPTION": "Sales Cube - Promotions.Promotion Name Hierarchy"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Store Size in SQFT]",
+    "HIERARCHY_CAPTION": "Store Size in SQFT",
+    "DIMENSION_UNIQUE_NAME": "[Store Size in SQFT]",
+    "DEFAULT_MEMBER": "[Store Size in SQFT].[All Store Size in SQFTs]",
+    "ALL_MEMBER": "[Store Size in SQFT].[All Store Size in SQFTs]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "1",
+    "DESCRIPTION": "Sales Cube - Store Size in SQFT Hierarchy"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Store Size in SQFT.Store Id]",
+    "HIERARCHY_CAPTION": "Store Id",
+    "DIMENSION_UNIQUE_NAME": "[Store Size in SQFT]",
+    "DEFAULT_MEMBER": "[Store Size in SQFT.Store Id].[All Store Size in SQFT.Store Ids]",
+    "ALL_MEMBER": "[Store Size in SQFT.Store Id].[All Store Size in SQFT.Store Ids]",
+    "HIERARCHY_IS_VISIBLE": "false",
+    "HIERARCHY_ORIGIN": "6",
+    "DESCRIPTION": "Sales Cube - Store Size in SQFT.Store Id Hierarchy"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Store Size in SQFT.Store Sqft]",
+    "HIERARCHY_CAPTION": "Store Sqft",
+    "DIMENSION_UNIQUE_NAME": "[Store Size in SQFT]",
+    "DEFAULT_MEMBER": "[Store Size in SQFT.Store Sqft].[All Store Size in SQFT.Store Sqfts]",
+    "ALL_MEMBER": "[Store Size in SQFT.Store Sqft].[All Store Size in SQFT.Store Sqfts]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2",
+    "DESCRIPTION": "Sales Cube - Store Size in SQFT.Store Sqft Hierarchy"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Store Type]",
+    "HIERARCHY_CAPTION": "Store Type",
+    "DIMENSION_UNIQUE_NAME": "[Store Type]",
+    "DEFAULT_MEMBER": "[Store Type].[All Store Types]",
+    "ALL_MEMBER": "[Store Type].[All Store Types]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "1",
+    "DESCRIPTION": "Sales Cube - Store Type Hierarchy"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Store Type.Store Id]",
+    "HIERARCHY_CAPTION": "Store Id",
+    "DIMENSION_UNIQUE_NAME": "[Store Type]",
+    "DEFAULT_MEMBER": "[Store Type.Store Id].[All Store Type.Store Ids]",
+    "ALL_MEMBER": "[Store Type.Store Id].[All Store Type.Store Ids]",
+    "HIERARCHY_IS_VISIBLE": "false",
+    "HIERARCHY_ORIGIN": "6",
+    "DESCRIPTION": "Sales Cube - Store Type.Store Id Hierarchy"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Store]",
+    "HIERARCHY_CAPTION": "Store",
+    "DIMENSION_UNIQUE_NAME": "[Store]",
+    "DEFAULT_MEMBER": "[Store].[All Stores]",
+    "ALL_MEMBER": "[Store].[All Stores]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "1",
+    "DESCRIPTION": "Sales Cube - Store Hierarchy"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Store.Store City]",
+    "HIERARCHY_CAPTION": "Store City",
+    "DIMENSION_UNIQUE_NAME": "[Store]",
+    "DEFAULT_MEMBER": "[Store.Store City].[All Store.Store Citys]",
+    "ALL_MEMBER": "[Store.Store City].[All Store.Store Citys]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2",
+    "DESCRIPTION": "Sales Cube - Store.Store City Hierarchy"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Store.Store Country]",
+    "HIERARCHY_CAPTION": "Store Country",
+    "DIMENSION_UNIQUE_NAME": "[Store]",
+    "DEFAULT_MEMBER": "[Store.Store Country].[All Store.Store Countrys]",
+    "ALL_MEMBER": "[Store.Store Country].[All Store.Store Countrys]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2",
+    "DESCRIPTION": "Sales Cube - Store.Store Country Hierarchy"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Store.Store Id]",
+    "HIERARCHY_CAPTION": "Store Id",
+    "DIMENSION_UNIQUE_NAME": "[Store]",
+    "DEFAULT_MEMBER": "[Store.Store Id].[All Store.Store Ids]",
+    "ALL_MEMBER": "[Store.Store Id].[All Store.Store Ids]",
+    "HIERARCHY_IS_VISIBLE": "false",
+    "HIERARCHY_ORIGIN": "6",
+    "DESCRIPTION": "Sales Cube - Store.Store Id Hierarchy"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Store.Store Name]",
+    "HIERARCHY_CAPTION": "Store Name",
+    "DIMENSION_UNIQUE_NAME": "[Store]",
+    "DEFAULT_MEMBER": "[Store.Store Name].[All Store.Store Names]",
+    "ALL_MEMBER": "[Store.Store Name].[All Store.Store Names]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2",
+    "DESCRIPTION": "Sales Cube - Store.Store Name Hierarchy"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Store.Store State]",
+    "HIERARCHY_CAPTION": "Store State",
+    "DIMENSION_UNIQUE_NAME": "[Store]",
+    "DEFAULT_MEMBER": "[Store.Store State].[All Store.Store States]",
+    "ALL_MEMBER": "[Store.Store State].[All Store.Store States]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2",
+    "DESCRIPTION": "Sales Cube - Store.Store State Hierarchy"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Time]",
+    "HIERARCHY_CAPTION": "Time",
+    "DIMENSION_UNIQUE_NAME": "[Time]",
+    "DEFAULT_MEMBER": "[Time].[1997]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "1",
+    "DESCRIPTION": "Sales Cube - Time Hierarchy"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Time.Day]",
+    "HIERARCHY_CAPTION": "Day",
+    "DIMENSION_UNIQUE_NAME": "[Time]",
+    "DEFAULT_MEMBER": "[Time.Day].[All Time.Days]",
+    "ALL_MEMBER": "[Time.Day].[All Time.Days]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2",
+    "DESCRIPTION": "Sales Cube - Time.Day Hierarchy"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Time.Month]",
+    "HIERARCHY_CAPTION": "Month",
+    "DIMENSION_UNIQUE_NAME": "[Time]",
+    "DEFAULT_MEMBER": "[Time.Month].[All Time.Months]",
+    "ALL_MEMBER": "[Time.Month].[All Time.Months]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2",
+    "DESCRIPTION": "Sales Cube - Time.Month Hierarchy"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Time.Quarter]",
+    "HIERARCHY_CAPTION": "Quarter",
+    "DIMENSION_UNIQUE_NAME": "[Time]",
+    "DEFAULT_MEMBER": "[Time.Quarter].[All Time.Quarters]",
+    "ALL_MEMBER": "[Time.Quarter].[All Time.Quarters]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2",
+    "DESCRIPTION": "Sales Cube - Time.Quarter Hierarchy"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Time.Week]",
+    "HIERARCHY_CAPTION": "Week",
+    "DIMENSION_UNIQUE_NAME": "[Time]",
+    "DEFAULT_MEMBER": "[Time.Week].[All Time.Weeks]",
+    "ALL_MEMBER": "[Time.Week].[All Time.Weeks]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2",
+    "DESCRIPTION": "Sales Cube - Time.Week Hierarchy"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Time.Weekly]",
+    "HIERARCHY_CAPTION": "Weekly",
+    "DIMENSION_UNIQUE_NAME": "[Time]",
+    "DEFAULT_MEMBER": "[Time.Weekly].[All Time.Weeklys]",
+    "ALL_MEMBER": "[Time.Weekly].[All Time.Weeklys]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "1",
+    "DESCRIPTION": "Sales Cube - Time.Weekly Hierarchy"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Time.Year]",
+    "HIERARCHY_CAPTION": "Year",
+    "DIMENSION_UNIQUE_NAME": "[Time]",
+    "DEFAULT_MEMBER": "[Time.Year].[All Time.Years]",
+    "ALL_MEMBER": "[Time.Year].[All Time.Years]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "2",
+    "DESCRIPTION": "Sales Cube - Time.Year Hierarchy"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Yearly Income]",
+    "HIERARCHY_CAPTION": "Yearly Income",
+    "DIMENSION_UNIQUE_NAME": "[Yearly Income]",
+    "DEFAULT_MEMBER": "[Yearly Income].[All Yearly Incomes]",
+    "ALL_MEMBER": "[Yearly Income].[All Yearly Incomes]",
+    "HIERARCHY_IS_VISIBLE": "true",
+    "HIERARCHY_ORIGIN": "1",
+    "DESCRIPTION": "Sales Cube - Yearly Income Hierarchy"
+  },
+  {
+    "HIERARCHY_UNIQUE_NAME": "[Yearly Income.Customer Id]",
+    "HIERARCHY_CAPTION": "Customer Id",
+    "DIMENSION_UNIQUE_NAME": "[Yearly Income]",
+    "DEFAULT_MEMBER": "[Yearly Income.Customer Id].[All Yearly Income.Customer Ids]",
+    "ALL_MEMBER": "[Yearly Income.Customer Id].[All Yearly Income.Customer Ids]",
+    "HIERARCHY_IS_VISIBLE": "false",
+    "HIERARCHY_ORIGIN": "6",
+    "DESCRIPTION": "Sales Cube - Yearly Income.Customer Id Hierarchy"
+  }
+]

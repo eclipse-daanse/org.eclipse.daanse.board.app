@@ -41,12 +41,13 @@ export class WrapperSettingsImpl extends BasicEObject implements WrapperSettings
   static readonly BORDER_RADIUS: number = 8;
   static readonly BLUR: number = 9;
   static readonly FULLSCREEN: number = 10;
-  static readonly SHADOW_COLOR: number = 11;
-  static readonly SHADOW_BLUR: number = 12;
-  static readonly SHADOW_X: number = 13;
-  static readonly SHADOW_Y: number = 14;
-  static readonly SHADOW_TRANSPARENCE: number = 15;
-  static readonly TRANSPARENCY: number = 16;
+  static readonly SHOW_QUERY_DETAILS: number = 11;
+  static readonly SHADOW_COLOR: number = 12;
+  static readonly SHADOW_BLUR: number = 13;
+  static readonly SHADOW_X: number = 14;
+  static readonly SHADOW_Y: number = 15;
+  static readonly SHADOW_TRANSPARENCE: number = 16;
+  static readonly TRANSPARENCY: number = 17;
 
   // Private fields
   private _title: VariableWrapper<string> = new VariableWrapper<string>();
@@ -60,6 +61,7 @@ export class WrapperSettingsImpl extends BasicEObject implements WrapperSettings
   private _borderRadius: VariableWrapper<string> = new VariableWrapper<string>();
   private _blur: VariableWrapper<string> = new VariableWrapper<string>();
   private _fullscreen: VariableWrapper<string> = new VariableWrapper<string>();
+  private _showQueryDetails: VariableWrapper<string> = new VariableWrapper<string>();
   private _shadowColor: VariableWrapper<string> = new VariableWrapper<string>();
   private _shadowBlur: VariableWrapper<string> = new VariableWrapper<string>();
   private _shadowX: VariableWrapper<string> = new VariableWrapper<string>();
@@ -339,6 +341,30 @@ export class WrapperSettingsImpl extends BasicEObject implements WrapperSettings
     }
   }
 
+  get showQueryDetails(): VariableWrapper<string> {
+    return this._showQueryDetails!;
+  }
+
+  set showQueryDetails(value: VariableWrapper<string>) {
+    const oldValue = this._showQueryDetails;
+    this._showQueryDetails = value;
+    if (this.eDeliver()) {
+      this.eNotify({
+        getNotifier: () => this,
+        getEventType: () => 1, // SET
+        getFeature: () => this.eClass().getEStructuralFeature(WrapperSettingsImpl.SHOW_QUERY_DETAILS),
+        getOldValue: () => oldValue,
+        getNewValue: () => value,
+        getPosition: () => -1,
+        wasSet: () => true,
+        isTouch: () => false,
+        isReset: () => false,
+        getFeatureID: () => WrapperSettingsImpl.SHOW_QUERY_DETAILS,
+        merge: () => false
+      });
+    }
+  }
+
   get shadowColor(): VariableWrapper<string> {
     return this._shadowColor!;
   }
@@ -513,6 +539,8 @@ export class WrapperSettingsImpl extends BasicEObject implements WrapperSettings
         return this.blur;
       case WrapperSettingsImpl.FULLSCREEN:
         return this.fullscreen;
+      case WrapperSettingsImpl.SHOW_QUERY_DETAILS:
+        return this.showQueryDetails;
       case WrapperSettingsImpl.SHADOW_COLOR:
         return this.shadowColor;
       case WrapperSettingsImpl.SHADOW_BLUR:
@@ -580,6 +608,10 @@ export class WrapperSettingsImpl extends BasicEObject implements WrapperSettings
         this.fullscreen = newValue as VariableWrapper<string>;
         super.eSet(feature, newValue);
         break;
+      case WrapperSettingsImpl.SHOW_QUERY_DETAILS:
+        this.showQueryDetails = newValue as VariableWrapper<string>;
+        super.eSet(feature, newValue);
+        break;
       case WrapperSettingsImpl.SHADOW_COLOR:
         this.shadowColor = newValue as VariableWrapper<string>;
         super.eSet(feature, newValue);
@@ -637,6 +669,8 @@ export class WrapperSettingsImpl extends BasicEObject implements WrapperSettings
         return this._blur !== new VariableWrapper<string>();
       case WrapperSettingsImpl.FULLSCREEN:
         return this._fullscreen !== new VariableWrapper<string>();
+      case WrapperSettingsImpl.SHOW_QUERY_DETAILS:
+        return this._showQueryDetails !== new VariableWrapper<string>();
       case WrapperSettingsImpl.SHADOW_COLOR:
         return this._shadowColor !== new VariableWrapper<string>();
       case WrapperSettingsImpl.SHADOW_BLUR:
@@ -693,6 +727,9 @@ export class WrapperSettingsImpl extends BasicEObject implements WrapperSettings
       case WrapperSettingsImpl.FULLSCREEN:
         this._fullscreen = new VariableWrapper<string>();
         return;
+      case WrapperSettingsImpl.SHOW_QUERY_DETAILS:
+        this._showQueryDetails = new VariableWrapper<string>();
+        return;
       case WrapperSettingsImpl.SHADOW_COLOR:
         this._shadowColor = new VariableWrapper<string>();
         return;
@@ -737,6 +774,7 @@ export class WrapperSettingsImpl extends BasicEObject implements WrapperSettings
       borderRadius: this.borderRadius,
       blur: this.blur,
       fullscreen: this.fullscreen,
+      showQueryDetails: this.showQueryDetails,
       shadowColor: this.shadowColor,
       shadowBlur: this.shadowBlur,
       shadowX: this.shadowX,

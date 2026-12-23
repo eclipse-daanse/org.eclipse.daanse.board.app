@@ -29,6 +29,7 @@
     "shadowY": "Versatz Y",
     "shadowTransparence": "Deckkraft",
     "behaviourGroup": "Verhalten",
-    "fullscreen": "Vollbild erlauben"
+    "fullscreen": "Vollbild erlauben",
+    "showQueryDetails": "Abfragedetails anzeigen"
   }
 }

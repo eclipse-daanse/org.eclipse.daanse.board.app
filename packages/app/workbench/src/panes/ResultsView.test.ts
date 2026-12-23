@@ -47,6 +47,7 @@ function result(): RunResult {
     cube: 'Sales',
     startedAt: 0,
     durationMs: 42,
+    connection: SERVER,
     cellset: parseCellset(sales) as Cellset,
   }
 }
@@ -64,7 +65,19 @@ const SERVER = {
 }
 
 function fakeWorkbench() {
-  return { notify: () => {}, connection: () => null, run: async () => {}, execute: async () => {}, activeTab: { value: null }, abort: () => {}, resultView: ref('pivot'), active: { value: SERVER }, lcid: { value: 1031 } }
+  return {
+    notify: () => {},
+    connection: () => null,
+    run: async () => {},
+    execute: async () => {},
+    activeTab: { value: null },
+    abort: () => {},
+    resultView: ref('pivot'),
+    showQueryDetails: ref(false),
+    active: ref(SERVER),
+    lcid: ref(1031),
+    metadata: ref({ cube: 'Sales', hierarchies: [], dimensions: [] }),
+  }
 }
 
 function mountView(workbench = fakeWorkbench(), answer: RunResult = result()) {
@@ -234,5 +247,63 @@ describe('the results view', () => {
     expect(file.names).toEqual(['mdx-results.json'])
     expect(rows.length).toBe(2 * 4 * 10 * 13)
     expect(Object.keys(rows[0])).toEqual(['COLUMNS', 'ROWS', 'PAGES', 'AXIS(3)', 'Value', 'Formatted'])
+  })
+
+  it('shows where the answer came from under it, when asked to', async () => {
+    const workbench = fakeWorkbench()
+    const view = mountView(workbench)
+    await flushPromises()
+    expect(view.find('.results__details').exists()).toBe(false)
+
+    workbench.showQueryDetails.value = true
+    await flushPromises()
+    const details = view.find('.results__details')
+    expect(details.exists()).toBe(true)
+    await details.find('button').trigger('click')
+    expect(details.find('pre').text()).toBe('SELECT ... FROM [Sales]')
+    expect(details.text()).toContain('https://olap.example.org/xmla')
+    expect(details.text()).toContain('FoodMart')
+  })
+
+  /* The server a result came from, as the run keeps it. */
+  const answering = (asked: string[] = []) => ({
+    url: 'https://olap.example.org/xmla',
+    discover: async (type: string, restrictions: Record<string, string> = {}) => {
+      asked.push(`${type} ${restrictions.CUBE_NAME ?? ''}`.trim())
+      if (type === 'MDSCHEMA_MEASUREGROUP_DIMENSIONS') return [{ MEASUREGROUP_NAME: 'Sales', DIMENSION_UNIQUE_NAME: '[Product]' }, { MEASUREGROUP_NAME: 'Staff', DIMENSION_UNIQUE_NAME: '[Gender]' }]
+      if (type === 'MDSCHEMA_DIMENSIONS') return [{ DIMENSION_UNIQUE_NAME: '[Gender]' }, { DIMENSION_UNIQUE_NAME: '[Product]' }]
+      if (type === 'MDSCHEMA_HIERARCHIES') {
+        const name = restrictions.DIMENSION_UNIQUE_NAME ?? '[Gender]'
+        return [{ HIERARCHY_UNIQUE_NAME: name, DIMENSION_UNIQUE_NAME: name }]
+      }
+      if (type === 'MDSCHEMA_MEASURES') return [{ MEASURE_UNIQUE_NAME: '[Measures].[Unit Sales]', MEASURE_CAPTION: 'Unit Sales', MEASUREGROUP_NAME: 'Sales' }]
+      return []
+    },
+    getMDX: async () => ({}),
+  })
+
+  it('tells of the server and the cube that answered, whatever is chosen since', async () => {
+    const workbench = fakeWorkbench()
+    workbench.showQueryDetails.value = true
+    const asked: string[] = []
+    const view = mountView(workbench, { ...result(), statement: 'SELECT ... FROM [Sales]', connection: SERVER, api: answering(asked) as never })
+    workbench.active.value = { ...SERVER, url: 'https://another.example/xmla', cube: 'Warehouse' }
+    await flushPromises()
+    await view.find('.results__details button').trigger('click')
+    await flushPromises()
+    expect(view.find('.results__details').text()).toContain('https://olap.example.org/xmla')
+    expect(view.find('.results__details').text()).not.toContain('another.example')
+    expect(asked.length).toBeGreaterThan(0)
+    expect(asked.some(request => request.includes('Warehouse'))).toBe(false)
+  })
+
+  it('names a measure the WHERE clause did not reach, from the measure groups of the cube', async () => {
+    const workbench = fakeWorkbench()
+    workbench.showQueryDetails.value = true
+    const view = mountView(workbench, { ...result(), statement: 'SELECT ... FROM [Sales] WHERE ([Gender].[F])', api: answering() as never })
+    await flushPromises()
+    await view.find('.results__details button').trigger('click')
+    await flushPromises()
+    expect(view.find('.results__details').text()).toContain('controls:QueryDetails.notApplied')
   })
 })

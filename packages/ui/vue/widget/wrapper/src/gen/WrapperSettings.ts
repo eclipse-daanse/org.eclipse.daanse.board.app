@@ -37,6 +37,7 @@ export interface WrapperSettings extends EObject {
   borderRadius?: VariableWrapper<string>;
   blur?: VariableWrapper<string>;
   fullscreen?: VariableWrapper<string>;
+  showQueryDetails?: VariableWrapper<string>;
   shadowColor?: VariableWrapper<string>;
   shadowBlur?: VariableWrapper<string>;
   shadowX?: VariableWrapper<string>;

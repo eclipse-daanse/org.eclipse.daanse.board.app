@@ -21,6 +21,7 @@
 
 import { createApp, h, shallowReactive } from 'vue'
 import DaanseWidget from './DaanseWidget.vue'
+import type { QueryDetails } from 'org.eclipse.daanse.board.app.lib.core'
 import type { WidgetKind } from './kinds'
 import type { PlainSettings } from './settings'
 import type { RequestEvent } from './source'
@@ -32,6 +33,10 @@ export interface WidgetOptions {
   locale?: string
   /** The cube the data is from: what a pivot table writes back to (UPDATE CUBE). */
   cube?: string
+  /** Where the data came from; see the query prop of DaanseWidget. */
+  query?: QueryDetails | QueryDetails[]
+  /** Whether those details are shown under the widget. */
+  showQueryDetails?: boolean
 }
 
 /** What the widget asks of the page and announces to it. */
@@ -54,12 +59,19 @@ export interface WidgetHandle {
 }
 
 export function mountWidget(element: Element, options: WidgetOptions & WidgetHandlers): WidgetHandle {
-  const { kind, data = null, settings = {}, locale, cube, onSettingsChange, ...handlers } = options
+  const { kind, data = null, settings = {}, locale, cube, query, showQueryDetails = false, onSettingsChange, ...handlers } = options
   /*
    * Shallow: the page's data and settings go to the widget as they are.
    * A deep proxy around them would reach into the model the widget builds.
    */
-  const state = shallowReactive({ data, settings, locale, cube }) as { data: unknown; settings: PlainSettings; locale?: string; cube?: string }
+  const state = shallowReactive({ data, settings, locale, cube, query, showQueryDetails }) as {
+    data: unknown
+    settings: PlainSettings
+    locale?: string
+    cube?: string
+    query?: QueryDetails | QueryDetails[]
+    showQueryDetails: boolean
+  }
   const app = createApp({
     render: () =>
       h(DaanseWidget, {
@@ -68,6 +80,8 @@ export function mountWidget(element: Element, options: WidgetOptions & WidgetHan
         settings: state.settings,
         ...(state.locale ? { locale: state.locale } : {}),
         ...(state.cube ? { cube: state.cube } : {}),
+        query: state.query,
+        showQueryDetails: state.showQueryDetails,
         ...handlers,
         'onUpdate:settings': (next: PlainSettings) => {
           state.settings = next
@@ -82,6 +96,8 @@ export function mountWidget(element: Element, options: WidgetOptions & WidgetHan
       if (changes.settings) state.settings = changes.settings
       if (changes.locale) state.locale = changes.locale
       if (changes.cube) state.cube = changes.cube
+      if ('query' in changes) state.query = changes.query
+      if (changes.showQueryDetails !== undefined) state.showQueryDetails = changes.showQueryDetails
     },
     unmount() {
       app.unmount()

@@ -38,9 +38,10 @@ import { SettingsForm } from 'org.eclipse.daanse.board.app.ui.vue.uimodel'
 import DataSelectionEditor from './DataSelectionEditor.vue'
 import {
   identifier as WORKSPACE,
+  type Widget,
   type Workspace,
 } from 'org.eclipse.daanse.board.app.lib.model.workspace'
-import { plainSettings, useEList, useRegistrations, useTranslation } from 'org.eclipse.daanse.board.app.ui.vue.composables'
+import { plainSettings, useEList, useFeature, useMdxQueries, useRegistrations, useTranslation } from 'org.eclipse.daanse.board.app.ui.vue.composables'
 import { type Widget as IWidget } from 'org.eclipse.daanse.board.app.lib.api.page'
 import {
   WidgetRepository,
@@ -402,15 +403,22 @@ function accept() {
  * The model holds it as a reference on the widget, and that is what is set
  * here. Reading falls back to the id in the configuration, which is where a
  * board written before the reference existed carries it.
+ *
+ * Read through the feature: the widget stays the same object when its
+ * source is replaced, so read straight off it the select went back to "—"
+ * for a source that was just chosen.
  */
+const datasource = useFeature(() => widget.value as unknown as Widget | undefined, 'datasource')
 const chosenDatasource = computed<string>({
-  get: () => widget.value?.datasource?.uid ?? (widget.value?.config?.datasourceId as string) ?? '',
+  get: () => datasource.value?.uid ?? (widget.value?.config?.datasourceId as string) ?? '',
   set: (uid) => {
-    const held = widget.value
-    if (!held) return
-    held.datasource = dataSources.value.find((source) => source.uid === uid) as never
+    datasource.value = dataSources.value.find((source) => source.uid === uid)
   },
 })
+
+/* The query details are of MDX: a widget whose source runs none is not offered them. */
+const { runsMdx } = useMdxQueries(chosenDatasource)
+const hiddenFrameFields = computed(() => (runsMdx.value ? [] : ['showQueryDetails']))
 
 /* ------------------------------------------------------------- preview */
 
@@ -494,12 +502,7 @@ const frameCount = computed(() => Object.keys(widget.value?.wrapperConfig ?? {})
  * them in. A widget whose source is the model reference showed 0 beside
  * the Data tab while its data was on the screen (#1202).
  */
-const dataCount = computed(() =>
-  (widget.value as { datasource?: { uid?: string } })?.datasource?.uid ??
-  widget.value?.config?.datasourceId
-    ? 1
-    : 0,
-)
+const dataCount = computed(() => (chosenDatasource.value ? 1 : 0))
 
 function onKey(event: KeyboardEvent) {
   if (event.key === 'Escape') discard()
@@ -738,6 +741,7 @@ onBeforeUnmount(() => {
                 :domain-package="WrapperSettingsPackage.eINSTANCE"
                 ui-model-uri="/wrapper-settings.ui.xmi"
                 :ecore="wrapperSettingsEcore"
+                :hidden="hiddenFrameFields"
               />
             </div>
 

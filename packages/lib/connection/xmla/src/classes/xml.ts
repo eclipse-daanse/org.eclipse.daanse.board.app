@@ -456,9 +456,16 @@ class XMLAApi {
     format: string = 'Multidimensional',
     options: RequestOptions = {},
   ): Promise<any> {
+    /*
+     * The slicer of a multidimensional answer is read as one tuple, which
+     * is the tuple format: asked for by name rather than left to a server's
+     * default. DbpropMsmdOptimizeResponse is never sent - its bits empty the
+     * slicer or normalise every axis into a form nothing here reads.
+     */
+    const axisFormat = format === 'Multidimensional' ? { AxisFormat: 'TupleFormat' } : {}
     const xml = await this.execute(
       mdx,
-      { ...stringValues(options.properties), Format: format, Catalog: catalog || this.catalog },
+      { ...axisFormat, ...stringValues(options.properties), Format: format, Catalog: catalog || this.catalog },
       options.signal,
     )
     return toLegacyEnvelope(xml)

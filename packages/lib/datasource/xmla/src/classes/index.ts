@@ -11,7 +11,7 @@
  *   Smart City Jena
  **********************************************************************/
 
-import { randomUUID } from 'org.eclipse.daanse.board.app.lib.core'
+import { randomUUID, type QueryDescribing, type QueryDetails } from 'org.eclipse.daanse.board.app.lib.core'
 import { getMdxRequest, queryAxes, type NavigationItem } from '../utils/MdxRequestConstructor'
 import {
   answerTimeLevels,
@@ -22,6 +22,7 @@ import {
   slicesOf,
   type Cellset,
   type PivotSliceParams,
+  xmlaQueryDetails,
 } from 'org.eclipse.daanse.board.app.lib.xmla.answer'
 import { DrilldownHandler, DrilldownPayload } from './DrilldownHandler'
 import { MetadataStore } from './MetadataStorage'
@@ -127,7 +128,7 @@ const refusesUpdateable = (error: unknown) =>
 
 // Built through services.construct, which takes only declared classes.
 @injectable()
-export class XmlaStore extends BaseDatasource {
+export class XmlaStore extends BaseDatasource implements QueryDescribing {
   private connection: any
   private requestParams: XMLARequestParams = {
     rows: [],
@@ -329,13 +330,20 @@ export class XmlaStore extends BaseDatasource {
 
     let mdxResponse
     try {
-      mdxResponse = await send(request)
+      try {
+        mdxResponse = await send(request)
+      } catch (error) {
+        // A server without writeback refuses UPDATEABLE; asked once, it is left out from then on.
+        if (this.useMdx || !this.askUpdateable || !refusesUpdateable(error)) throw error
+        this.askUpdateable = false
+        request = await this.getMdxRequest(requestConfig)
+        mdxResponse = await send(request)
+      }
     } catch (error) {
-      // A server without writeback refuses UPDATEABLE; asked once, it is left out from then on.
-      if (this.useMdx || !this.askUpdateable || !refusesUpdateable(error)) throw error
-      this.askUpdateable = false
-      request = await this.getMdxRequest(requestConfig)
-      mdxResponse = await send(request)
+      // What failed did not produce what is on screen; the statement before it did not either.
+      // Given up on, it says nothing: the others on this source still show what they had.
+      if (!requestConfig.signal?.aborted) this.forgetQuery()
+      throw error
     }
 
     /*
@@ -345,6 +353,8 @@ export class XmlaStore extends BaseDatasource {
      * without values, as a pivot with an empty Data area does elsewhere.
      */
     if (!this.useMdx && !this.requestParams.measures.length) withoutCells(mdxResponse)
+
+    const details = this.recordQuery(request, mdxResponse, connection)
 
     if (type === 'PivotTable') {
       // Pages and chapters of hand-written MDX are known only from the answer.
@@ -379,7 +389,70 @@ export class XmlaStore extends BaseDatasource {
       throw new Error('Invalid data type')
     }
 
+    if (response && typeof response === 'object') (this.answered ??= new WeakMap()).set(response, details)
     return response
+  }
+
+  /*
+   * The statement that ran last and what its answer fixed, for whoever
+   * shows where a widget's numbers come from; and the statement of each
+   * answer handed out, for a widget that shares the store with others that
+   * ask it for another shape.
+   */
+  private lastQuery: QueryDetails | null = null
+  /* Made on first use: a store set up without its constructor (a test's) has none yet. */
+  private queryListeners?: Set<() => void>
+
+  queryLanguages(): QueryDetails['language'][] {
+    return ['MDX']
+  }
+
+  private answered?: WeakMap<object, QueryDetails>
+
+  queryDetailsOf(answer: object): QueryDetails[] | undefined {
+    const details = this.answered?.get(answer)
+    return details && [details]
+  }
+
+  queryDetails(): QueryDetails[] {
+    return this.lastQuery ? [this.lastQuery] : []
+  }
+
+  onQueryDetails(listener: () => void): () => void {
+    const listeners = (this.queryListeners ??= new Set())
+    listeners.add(listener)
+    return () => listeners.delete(listener)
+  }
+
+  private recordQuery(statement: string, answer: unknown, connection: XmlaConnection): QueryDetails {
+    // As they were when the statement ran: the details may be opened after the store moved on.
+    const catalog = connection?.catalogName
+    const cube = this.cube
+    const details = xmlaQueryDetails(answer, {
+      statement,
+      server: connection?.url,
+      connection: (connection as { name?: string } | undefined)?.name || undefined,
+      catalog,
+      cube,
+      source: {
+        context: async read => {
+          // The store's own metadata only while it reads that cube; it is shared with the explorer.
+          const metadata = this.cube === read ? await this.metadataStore() : new MetadataStore()
+          if (this.cube !== read) metadata.init(await connection.getApi())
+          return metadata.loadCubeContext(catalog, read)
+        },
+        execute: mdx => connection.fetch({ data: { mdx } }),
+      },
+    })
+    this.lastQuery = details
+    this.queryListeners?.forEach(listener => listener())
+    return details
+  }
+
+  private forgetQuery() {
+    if (!this.lastQuery) return
+    this.lastQuery = null
+    this.queryListeners?.forEach(listener => listener())
   }
 
   /** The levels of the answer that run through time, from the metadata of its hierarchies. */
