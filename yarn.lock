@@ -8277,9 +8277,9 @@ pako@^2.0.4:
   integrity sha512-w+eufiZ1WuJYgPXbV/PO3NCMEc3xqylkKHzp8bxp1uW4qaSNQUkwmLLEc3kKsfz8lpV1F8Ht3U1Cm+9Srog2ug==
 
 papaparse@^5.3.1:
-  version "5.5.3"
-  resolved "https://registry.npmjs.org/papaparse/-/papaparse-5.5.3.tgz"
-  integrity sha512-5QvjGxYVjxO59MGU2lHVYpRWBBtKHnlIAcSe1uNFCkkptUh63NFRj0FJQm7nR67puEruUci/ZkjmEFrjCAyP4A==
+  version "5.7.2"
+  resolved "https://registry.yarnpkg.com/papaparse/-/papaparse-5.7.2.tgz#fd7569ddc7245c1320c81d1b008c76ef9aa921bc"
+  integrity sha512-yRPSoKeuvndaxIyK7YYBQ0ZA9OvF7DkDIH4PYB5Ro7lUi3nB8hQhqELHlJ1DwyrTa25jORyhyiG0OsN1RbBdhA==
 
 parse-headers@^2.0.2:
   version "2.0.6"
