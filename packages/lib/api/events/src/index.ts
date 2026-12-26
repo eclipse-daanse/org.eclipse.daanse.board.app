@@ -190,6 +190,26 @@ export interface ActionTarget {
     label?: string;
 }
 
+/** The part of a rule's action that says what is called, and with what. */
+export type ActionCall = Pick<ActionDefinition, 'actionName' | 'actionArgs' | 'payloadMapping'>
+
+/**
+ * What the rule dialog hands the component a provider names as its `editor`.
+ *
+ * The component answers with `update:modelValue` and an ActionCall. It may
+ * also say with `update:complete` and a boolean whether its input is
+ * complete; until it says false, the dialog takes it as complete. A
+ * component that starts incomplete says so when it is set up.
+ */
+export interface ActionEditorProps {
+    /** The target the action is for. */
+    targetId: string;
+    /** The properties the payload of the chosen event has. */
+    payloadProperties: PayloadPropertyInfo[];
+    /** Changed in place: watch its fields, a watch on the object itself does not fire. */
+    modelValue: ActionCall;
+}
+
 /**
  * Offers actions to rules for targets other than widget types.
  *
@@ -206,6 +226,13 @@ export interface ActionProvider {
     actions(targetId: string): ProvidedAction[];
     /** Carries out one action on a target with the arguments the rule mapped. */
     execute(targetId: string, actionName: string, args: unknown[]): void | Promise<void>;
+    /**
+     * The service id of a Vue component that takes the place of the dialog's
+     * action list and parameter fields for this provider's targets, see
+     * ActionEditorProps. A rule stores the same with it as without it. Where
+     * the component is not there or fails, the dialog shows its list.
+     */
+    editor?: string;
     /**
      * Calls the listener whenever the targets or the actions changed.
      * Returns what removes the listener again.

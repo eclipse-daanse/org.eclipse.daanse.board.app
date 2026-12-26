@@ -27,6 +27,7 @@ import { EVENT_MANAGER, EVENT_REGISTRY, EVENT_ACTIONS_REGISTRY, type ActionProvi
 import { EventActionsRegistry, EventManager, WidgetAction } from 'org.eclipse.daanse.board.app.lib.events'
 import { identifier as PAGE_REGISTRY } from 'org.eclipse.daanse.board.app.lib.api.page'
 import EventManagerUI from '../src/components/EventManagerUI.vue'
+import ActionArgument from '../src/components/ActionArgument.vue'
 
 vi.mock('org.eclipse.daanse.board.app.ui.vue.composables', async (importOriginal) => {
   const actual = (await importOriginal()) as any
@@ -79,6 +80,8 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
+const argument = (wrapper: any, index: number) => wrapper.findAllComponents(ActionArgument)[index].vm as any
+
 async function dialog() {
   vi.spyOn(console, 'log').mockImplementation(() => {})
   const actions = new EventActionsRegistry()
@@ -107,7 +110,7 @@ async function dialog() {
   vm.newMapping.eventType = 'DataTableWidget:row_click'
   vm.showAddDialog = true
   await flushPromises()
-  return { vm, manager, actions, ds }
+  return { wrapper, vm, manager, actions, ds }
 }
 
 describe('a datasource as the target of a rule', () => {
@@ -146,16 +149,16 @@ describe('a datasource as the target of a rule', () => {
   })
 
   it('writes a rule that calls the provider with the mapped values', async () => {
-    const { vm, manager, ds } = await dialog()
+    const { wrapper, vm, manager, ds } = await dialog()
     ds.change([FILTER])
     const action = vm.newMapping.actions[0]
     action.targetContext = 'datasource'
     action.targetContextId = 'ds-1'
     action.actionName = 'filterBy'
     await flushPromises()
-    vm.setParameterValueSource(0, 'manual')
-    vm.updateManualParameterValue(0, 'region')
-    vm.updateParameterMapping(1, 'row.region')
+    argument(wrapper, 0).setSource('manual')
+    argument(wrapper, 0).setManual('region')
+    argument(wrapper, 1).setPath('row.region')
     vm.addMapping()
 
     await manager.handleEvent('widget', 'DataTableWidget:row_click', { row: { region: 'north' } })

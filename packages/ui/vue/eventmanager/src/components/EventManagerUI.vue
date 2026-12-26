@@ -10,8 +10,8 @@
 -->
 <script lang="ts" setup>
 import 'reflect-metadata'
-import { inject, ref, computed, onMounted, onUnmounted } from 'vue'
-import { EventManager, EVENT_MANAGER, EventRegistry, EVENT_REGISTRY, EventActionsRegistry, EVENT_ACTIONS_REGISTRY } from 'org.eclipse.daanse.board.app.lib.api.events'
+import { inject, provide, ref, computed, getCurrentInstance, onMounted, onUnmounted, toRaw, type Component } from 'vue'
+import { EventManager, EVENT_MANAGER, EventRegistry, EVENT_REGISTRY, EventActionsRegistry, EVENT_ACTIONS_REGISTRY, type ActionCall, type PayloadToArgMapping } from 'org.eclipse.daanse.board.app.lib.api.events'
 import { type EventActionMapping, type ActionDefinition, type WidgetEventDefinition, type EventActionContext, type WidgetTypeRegistration, type WidgetActionParameter } from 'org.eclipse.daanse.board.app.lib.events'
 import { Comperator } from 'org.eclipse.daanse.board.app.lib.events'
 import { Condition } from 'org.eclipse.daanse.board.app.lib.events'
@@ -23,9 +23,12 @@ import {
   DModal,
   DSelect,
 } from 'org.eclipse.daanse.board.app.ui.vue.controls'
-import { useDatasourceRepository, useEObject, useGlobalVariables, useTranslation } from 'org.eclipse.daanse.board.app.ui.vue.composables'
+import { useDatasourceRepository, useEObject, useTranslation } from 'org.eclipse.daanse.board.app.ui.vue.composables'
 import { identifier as WidgetRepositoryIdentifier, type WidgetRepository } from 'org.eclipse.daanse.board.app.lib.api.widget'
 import type { EObject } from '@emfts/core'
+import ActionArgument from './ActionArgument.vue'
+import ActionEditor from './ActionEditor.vue'
+import { ARGUMENT_SOURCES, type MappingResult } from '../argumentSources'
 
 const { t } = useTranslation('eventmanager')
 
@@ -124,6 +127,66 @@ const currentProvidedActions = computed(() => {
   return injectedActionsRegistry?.getProvidedActions?.(action.targetContext, action.targetContextId) ?? []
 })
 
+/*
+ * An action of the form, told apart from the others for as long as the
+ * dialog is open. Its position is not enough: removing one moves the rest.
+ */
+const actionKeys = new WeakMap<object, number>()
+let lastActionKey = 0
+const keyOf = (action: ActionDefinition): number => {
+  const raw = toRaw(action)
+  const known = actionKeys.get(raw)
+  if (known) return known
+  actionKeys.set(raw, ++lastActionKey)
+  return lastActionKey
+}
+
+/** Editors that failed since the dialog was opened, by service id. */
+const failedEditors = ref(new Set<string>())
+/** What the editor of an action last said about its input, and for which target. */
+const completeness = ref(new Map<number, { targetId: string; complete: boolean }>())
+
+/*
+ * The component a provider brings for its actions (#1617). The host hands
+ * every service to the app under its id, also one registered later, so it
+ * is looked up each time it is asked for.
+ */
+const services = getCurrentInstance()?.appContext.provides as Record<string, unknown> | undefined
+const editorOf = (action: ActionDefinition): { id: string; component: Component } | undefined => {
+  void providedRevision.value
+  if (!action.targetContext || !action.targetContextId) return undefined
+  const id = injectedActionsRegistry
+    ?.getProvidedTargets?.(action.targetContext)
+    .find((target) => target.id === action.targetContextId)?.provider.editor
+  if (!id || failedEditors.value.has(id)) return undefined
+  const component = services?.[id] as Component | undefined
+  return component ? { id, component } : undefined
+}
+
+const dropEditor = (action: ActionDefinition) => {
+  const editor = editorOf(action)
+  if (editor) failedEditors.value.add(editor.id)
+}
+
+const setCompleteness = (action: ActionDefinition, complete: boolean) => {
+  completeness.value.set(keyOf(action), { targetId: action.targetContextId!, complete })
+}
+
+/** Whether an editor said that something is still missing in one of the actions. */
+const isIncomplete = computed(() =>
+  (newMapping.value.actions ?? []).some((action) => {
+    const said = completeness.value.get(keyOf(action))
+    return !!said && !said.complete && said.targetId === action.targetContextId && !!editorOf(action)
+  }),
+)
+
+/* Only the call: where it goes stays with the dialog. */
+const setCall = (action: ActionDefinition, call: ActionCall) => {
+  action.actionName = call.actionName
+  action.actionArgs = call.actionArgs
+  action.payloadMapping = call.payloadMapping
+}
+
 /* Every page, and the choice of none in particular. */
 const pageOptions = computed(() => [
   { text: t('Rule.anyPage'), value: '' },
@@ -159,9 +222,6 @@ const addAction = () => {
     payloadMapping: []
   })
   currentActionIndex.value = newMapping.value.actions.length - 1
-  // Reset parameter tracking for new action
-  parameterValueSources.value.clear()
-  manualParameterValues.value.clear()
 }
 
 // Remove an action from the mapping
@@ -171,34 +231,11 @@ const removeAction = (index: number) => {
   if (currentActionIndex.value >= newMapping.value.actions.length) {
     currentActionIndex.value = Math.max(0, newMapping.value.actions.length - 1)
   }
-  // Reset parameter tracking
-  parameterValueSources.value.clear()
-  manualParameterValues.value.clear()
 }
 
 // Select an action for editing
 const selectAction = (index: number) => {
   currentActionIndex.value = index
-  // Restore parameter sources for this action
-  parameterValueSources.value.clear()
-  manualParameterValues.value.clear()
-
-  const action = newMapping.value.actions?.[index]
-  if (action) {
-    if (action.payloadMapping) {
-      action.payloadMapping.forEach(pm => {
-        parameterValueSources.value.set(pm.argIndex, 'payload')
-      })
-    }
-    if (action.actionArgs) {
-      action.actionArgs.forEach((arg, idx) => {
-        if (arg !== undefined && !action.payloadMapping?.some(pm => pm.argIndex === idx)) {
-          parameterValueSources.value.set(idx, 'manual')
-          manualParameterValues.value.set(idx, String(arg))
-        }
-      })
-    }
-  }
 }
 
 const loadMappings = () => {
@@ -327,6 +364,7 @@ const offersFreePath = computed(
   () => sourceColumns.value.length === 0 && payloadProperties.value.some((prop) => prop.type === RECORD_TYPE),
 )
 const freePathExample = computed(() => {
+  if (!offersFreePath.value) return undefined
   const record = payloadProperties.value.find((prop) => prop.type === RECORD_TYPE)
   return record ? `${record.name}.…` : ''
 })
@@ -438,17 +476,13 @@ const availableInstances = computed(() => {
   ]
 })
 
-interface ActionParameterInfo {
-  name: string
-  /** What the dialog shows: the declared label from the widget's language pack, else the name. */
-  label: string
-  type: string
-  optional: boolean
+interface ActionParameterInfo extends WidgetActionParameter {
   /** The argument position - what a stored rule's argIndex refers to. */
   index: number
-  /** What the parameter stands for, as the action declares it (#1237). */
-  kind?: WidgetActionParameter['kind']
 }
+
+const asArguments = (parameters?: WidgetActionParameter[]): ActionParameterInfo[] =>
+  (parameters ?? []).map((parameter, index) => ({ ...parameter, optional: !!parameter.optional, index }))
 
 const selectedActionParameters = computed<ActionParameterInfo[]>(() => {
   if (!currentAction.value?.actionName || !currentAction.value?.targetContext) return []
@@ -477,29 +511,13 @@ const selectedActionParameters = computed<ActionParameterInfo[]>(() => {
 
     if (action) {
       /* Declared on the action (#1223) - the position is the argument index. */
-      return (action.parameters ?? []).map((param, index) => ({
-        name: param.name,
-        label: param.label ? t(param.label) : param.name,
-        type: param.type,
-        optional: !!param.optional,
-        index,
-        ...(param.kind ? { kind: param.kind } : {})
-      }))
+      return asArguments(action.parameters)
     }
   }
 
   /* An action the target's provider offers declares its parameters the same way. */
   const provided = currentProvidedActions.value.find(a => a.name === currentAction.value?.actionName)
-  if (provided) {
-    return (provided.parameters ?? []).map((param, index) => ({
-      name: param.name,
-      label: param.label ? t(param.label) : param.name,
-      type: param.type,
-      optional: !!param.optional,
-      index,
-      ...(param.kind ? { kind: param.kind } : {})
-    }))
-  }
+  if (provided) return asArguments(provided.parameters)
 
   return []
 })
@@ -555,17 +573,26 @@ const addMapping = () => {
   editingMappingId.value = null
 }
 
+const copyAction = (action: ActionDefinition): ActionDefinition => ({
+  ...action,
+  ...(action.actionArgs && { actionArgs: [...action.actionArgs] }),
+  ...(action.payloadMapping && { payloadMapping: action.payloadMapping.map((each) => ({ ...each })) }),
+})
+
 const editMapping = (mapping: EventActionMapping) => {
   editingMappingId.value = mapping.id
 
-  // Convert legacy format to actions array
-  const actions = getMappingActions(mapping)
+  /*
+   * A copy: the manager hands out the rule it runs, and the form writes into
+   * what it is given. Only saving changes the rule (#1618).
+   */
+  const actions = getMappingActions(mapping).map(copyAction)
 
   newMapping.value = {
     context: mapping.context,
     contextId: mapping.contextId,
     eventType: mapping.eventType,
-    conditions: mapping.conditions || [],
+    conditions: (mapping.conditions || []).map((condition) => Object.assign(new Condition(), condition)),
     actions: actions.length > 0 ? actions : [{
       targetContext: 'widget',
       actionName: '',
@@ -576,28 +603,6 @@ const editMapping = (mapping: EventActionMapping) => {
 
   // Reset to first action
   currentActionIndex.value = 0
-
-  // Restore parameter sources and manual values for first action
-  parameterValueSources.value.clear()
-  manualParameterValues.value.clear()
-
-  const firstAction = newMapping.value.actions?.[0]
-  if (firstAction) {
-    if (firstAction.payloadMapping) {
-      firstAction.payloadMapping.forEach(pm => {
-        parameterValueSources.value.set(pm.argIndex, 'payload')
-      })
-    }
-
-    if (firstAction.actionArgs) {
-      firstAction.actionArgs.forEach((arg, index) => {
-        if (arg !== undefined && !firstAction.payloadMapping?.some(pm => pm.argIndex === index)) {
-          parameterValueSources.value.set(index, 'manual')
-          manualParameterValues.value.set(index, String(arg))
-        }
-      })
-    }
-  }
 
   showEditDialog.value = true
 }
@@ -645,8 +650,8 @@ const resetForm = () => {
   }
   editingMappingId.value = null
   currentActionIndex.value = 0
-  parameterValueSources.value.clear()
-  manualParameterValues.value.clear()
+  failedEditors.value.clear()
+  completeness.value.clear()
 }
 
 const addCondition = () => {
@@ -659,62 +664,6 @@ const addCondition = () => {
 const removeCondition = (index: number) => {
   newMapping.value.conditions?.splice(index, 1)
 }
-
-// Track parameter value sources: 'payload' or 'manual'
-const parameterValueSources = ref<Map<number, 'payload' | 'manual'>>(new Map())
-const manualParameterValues = ref<Map<number, string>>(new Map())
-
-const updateParameterMapping = (paramIndex: number, payloadPath: string) => {
-  const action = currentAction.value
-  if (!action) return
-
-  if (!action.payloadMapping) {
-    action.payloadMapping = []
-  }
-
-  const previous = action.payloadMapping.find(pm => pm.argIndex === paramIndex)
-
-  // Remove existing mapping for this parameter index
-  action.payloadMapping = action.payloadMapping.filter(
-    pm => pm.argIndex !== paramIndex
-  )
-
-  // Add new mapping if a payload path is selected - keeping its expression,
-  // which computes from whichever field is chosen (#1224)
-  if (payloadPath || previous?.expression) {
-    action.payloadMapping.push({
-      payloadPath,
-      argIndex: paramIndex,
-      ...(previous?.expression ? { expression: previous.expression } : {})
-    })
-  }
-}
-
-/*
- * The expression that computes the argument from the chosen field (#1224).
- * Emptied, the key goes, so the rule is stored as one without an expression.
- */
-const updateParameterExpression = (paramIndex: number, expression: string) => {
-  const action = currentAction.value
-  if (!action) return
-
-  const mappings = action.payloadMapping ?? []
-  const previous = mappings.find(pm => pm.argIndex === paramIndex)
-  const rest = mappings.filter(pm => pm.argIndex !== paramIndex)
-  const payloadPath = previous?.payloadPath ?? ''
-
-  if (!expression.trim() && !payloadPath) {
-    action.payloadMapping = rest
-    return
-  }
-  action.payloadMapping = [
-    ...rest,
-    { payloadPath, argIndex: paramIndex, ...(expression.trim() ? { expression } : {}) }
-  ]
-}
-
-const getExpressionForParameter = (paramIndex: number): string =>
-  currentAction.value?.payloadMapping?.find(pm => pm.argIndex === paramIndex)?.expression ?? ''
 
 /*
  * A payload to show a result for where the rule has seen no event yet:
@@ -749,13 +698,10 @@ const formatResult = (result: unknown): string => {
 }
 
 /**
- * What the parameter's mapping yields, by the manager's own evaluation:
+ * What a parameter's mapping yields, by the manager's own evaluation:
  * for the last event the rule saw, else for the sample payload.
  */
-const getResultPreview = (paramIndex: number): { text: string; failed: boolean } | null => {
-  const mapping = currentAction.value?.payloadMapping?.find(pm => pm.argIndex === paramIndex)
-  if (!mapping || (!mapping.payloadPath && !mapping.expression?.trim())) return null
-
+const evaluate = (mapping: PayloadToArgMapping): MappingResult => {
   const last = editingMappingId.value ? eventManager?.getLastPayload?.(editingMappingId.value) : undefined
   try {
     if (last !== undefined) {
@@ -773,91 +719,7 @@ const getResultPreview = (paramIndex: number): { text: string; failed: boolean }
   }
 }
 
-const updateManualParameterValue = (paramIndex: number, value: string) => {
-  manualParameterValues.value.set(paramIndex, value)
-
-  const action = currentAction.value
-  if (!action) return
-
-  // Also store in actionArgs if using manual values
-  if (!action.actionArgs) {
-    action.actionArgs = []
-  }
-  // Ensure array is large enough
-  while (action.actionArgs.length <= paramIndex) {
-    action.actionArgs.push(undefined)
-  }
-
-  // Parse value based on type
-  const param = selectedActionParameters.value.find(p => p.index === paramIndex)
-  if (param) {
-    if (param.type === 'number' || param.type.includes('number')) {
-      action.actionArgs[paramIndex] = parseFloat(value) || 0
-    } else if (param.type === 'boolean') {
-      action.actionArgs[paramIndex] = value === 'true'
-    } else {
-      action.actionArgs[paramIndex] = value
-    }
-  }
-}
-
-/*
- * A parameter naming a variable is fixed by default: the variable is
- * chosen, not taken from the event.
- */
-const getParameterValueSource = (paramIndex: number): 'payload' | 'manual' => {
-  const chosen = parameterValueSources.value.get(paramIndex)
-  if (chosen) return chosen
-  return selectedActionParameters.value.find(p => p.index === paramIndex)?.kind === 'variable' ? 'manual' : 'payload'
-}
-
-/*
- * The global variables, for a parameter declared as naming one (#1237):
- * by name, with their type. Asked again whenever the list is drawn, since
- * a variable is added on another screen.
- */
-const globalVariables = useGlobalVariables()
-const variableOptions = computed(() => {
-  void showAddDialog.value
-  void showEditDialog.value
-  return globalVariables().map(variable => ({
-    text: variable.type ? `${variable.name} (${variable.type})` : variable.name,
-    value: variable.name
-  }))
-})
-
-const setParameterValueSource = (paramIndex: number, source: 'payload' | 'manual') => {
-  parameterValueSources.value.set(paramIndex, source)
-
-  const action = currentAction.value
-  if (!action) return
-
-  if (source === 'manual') {
-    // Clear payload mapping
-    if (action.payloadMapping) {
-      action.payloadMapping = action.payloadMapping.filter(
-        pm => pm.argIndex !== paramIndex
-      )
-    }
-  } else {
-    // Clear manual value
-    manualParameterValues.value.delete(paramIndex)
-    if (action.actionArgs && action.actionArgs[paramIndex] !== undefined) {
-      action.actionArgs[paramIndex] = undefined
-    }
-  }
-}
-
-const getPayloadPathForParameter = (paramIndex: number): string => {
-  const action = currentAction.value
-  if (!action?.payloadMapping) return ''
-  const mapping = action.payloadMapping.find(pm => pm.argIndex === paramIndex)
-  return mapping?.payloadPath || ''
-}
-
-const getManualValueForParameter = (paramIndex: number): string => {
-  return manualParameterValues.value.get(paramIndex) || ''
-}
+provide(ARGUMENT_SOURCES, { options: availablePayloadProperties, freePathExample, evaluate })
 
 /**
  * The conditions as one phrase, or nothing at all.
@@ -1092,7 +954,7 @@ onMounted(() => {
             <div v-if="newMapping.actions && newMapping.actions.length" class="actions">
               <div
                 v-for="(action, idx) in newMapping.actions"
-                :key="idx"
+                :key="keyOf(action)"
                 :class="['action', { 'action--open': currentActionIndex === idx }]"
               >
                 <!-- A row to switch between, which a single action is not. -->
@@ -1161,6 +1023,7 @@ onMounted(() => {
                       :placeholder="t('Rule.allInstances')"
                     />
                     <DSelect
+                      v-if="!editorOf(action)"
                       v-model="action.actionName"
                       :label="t('Rule.action')"
                       stacked
@@ -1171,84 +1034,26 @@ onMounted(() => {
                     />
                   </div>
 
-                  <div v-if="selectedActionParameters.length" class="params">
-                    <div v-for="param in selectedActionParameters" :key="param.index" class="param">
-                      <span class="param__name">
-                        {{ param.label }}<span v-if="param.optional" class="param__optional">, {{ t('Rule.optional') }}</span>
-                      </span>
-                      <div class="param__value">
-                        <div class="source" role="group" :aria-label="t('Rule.valueFor', { name: param.label })">
-                          <button
-                            type="button"
-                            :class="['source__side', { 'source__side--on': getParameterValueSource(param.index) === 'payload' }]"
-                            :aria-pressed="getParameterValueSource(param.index) === 'payload'"
-                            @click.stop="setParameterValueSource(param.index, 'payload')"
-                          >
-                            {{ t('Rule.fromEvent') }}
-                          </button>
-                          <button
-                            type="button"
-                            :class="['source__side', { 'source__side--on': getParameterValueSource(param.index) === 'manual' }]"
-                            :aria-pressed="getParameterValueSource(param.index) === 'manual'"
-                            @click.stop="setParameterValueSource(param.index, 'manual')"
-                          >
-                            {{ t('Rule.fixedValue') }}
-                          </button>
-                        </div>
-                        <DSelect
-                          v-if="getParameterValueSource(param.index) === 'payload'"
-                          :model-value="getPayloadPathForParameter(param.index)"
-                          :options="availablePayloadProperties"
-                          label-key="text"
-                          value-key="value"
-                          :placeholder="param.optional ? t('Rule.optional') : t('Rule.chooseProperty')"
-                          clearable
-                          @update:model-value="updateParameterMapping(param.index, String($event ?? ''))"
-                        />
-                        <DInput
-                          v-if="getParameterValueSource(param.index) === 'payload' && offersFreePath"
-                          :model-value="getPayloadPathForParameter(param.index)"
-                          :placeholder="t('Rule.freePath', { example: freePathExample })"
-                          @update:model-value="updateParameterMapping(param.index, String($event ?? ''))"
-                        />
-                        <DInput
-                          v-if="getParameterValueSource(param.index) === 'payload'"
-                          class="param__expression"
-                          :model-value="getExpressionForParameter(param.index)"
-                          :aria-label="t('Rule.expression')"
-                          placeholder="value * 100"
-                          @update:model-value="updateParameterExpression(param.index, String($event ?? ''))"
-                        />
-                        <!-- On the manual source only. It hung by v-else on the free path
-                          field above, and so stood beside the payload choice too, a field
-                          that did nothing with the type as its placeholder (#1227). -->
-                        <!-- A parameter naming a variable offers the global ones; the field
-                          beside it still takes a name for one that does not exist yet (#1237). -->
-                        <DSelect
-                          v-if="getParameterValueSource(param.index) === 'manual' && param.kind === 'variable'"
-                          class="param__variable"
-                          :model-value="getManualValueForParameter(param.index)"
-                          :options="variableOptions"
-                          label-key="text"
-                          value-key="value"
-                          :placeholder="t('Rule.chooseVariable')"
-                          @update:model-value="updateManualParameterValue(param.index, String($event ?? ''))"
-                        />
-                        <DInput
-                          v-if="getParameterValueSource(param.index) === 'manual'"
-                          :model-value="getManualValueForParameter(param.index)"
-                          :placeholder="param.kind === 'variable' ? t('Rule.newVariable') : param.type"
-                          @update:model-value="updateManualParameterValue(param.index, String($event ?? ''))"
-                        />
-                      </div>
-                      <p
-                        v-if="getParameterValueSource(param.index) === 'payload' && getResultPreview(param.index)"
-                        :class="['param__result', { 'param__result--failed': getResultPreview(param.index)?.failed }]"
-                        aria-live="polite"
-                      >
-                        {{ getResultPreview(param.index)?.text }}
-                      </p>
-                    </div>
+                  <ActionEditor
+                    v-if="editorOf(action)"
+                    :key="`${editorOf(action)!.id}:${action.targetContextId}`"
+                    :editor="editorOf(action)!.component"
+                    :target-id="action.targetContextId!"
+                    :payload-properties="payloadProperties"
+                    :model-value="action"
+                    @update:model-value="setCall(action, $event)"
+                    @update:complete="setCompleteness(action, $event)"
+                    @failed="dropEditor(action)"
+                  />
+                  <div v-else-if="selectedActionParameters.length" class="params">
+                    <ActionArgument
+                      v-for="param in selectedActionParameters"
+                      :key="`${action.actionName}:${param.index}`"
+                      :parameter="param"
+                      :index="param.index"
+                      :model-value="action"
+                      @update:model-value="setCall(action, $event)"
+                    />
                   </div>
                 </div>
               </div>
@@ -1262,7 +1067,7 @@ onMounted(() => {
 
       <template #actions>
         <DButton intent="quiet" @click="dialogOpen = false; resetForm()">{{ t('common:Action.cancel') }}</DButton>
-        <DButton intent="primary" @click="addMapping">
+        <DButton intent="primary" :disabled="isIncomplete" @click="addMapping">
           {{ isEditing ? t('common:Action.save') : t('common:Action.create') }}
         </DButton>
       </template>
@@ -1585,89 +1390,6 @@ onMounted(() => {
   gap: 10px;
 }
 
-.param {
-  display: grid;
-  grid-template-columns: 9rem minmax(0, 1fr);
-  gap: 12px;
-  align-items: center;
-}
-
-.param__name {
-  font-family: var(--font-mono);
-  font-size: var(--text-sm);
-  overflow-wrap: anywhere;
-}
-
-.param__optional {
-  font-family: var(--font-sans);
-  color: var(--color-dim);
-}
-
-.param__value {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-
-.param__value > *:last-child,
-.param__value > .param__expression {
-  flex: 1 1 0;
-  min-width: 0;
-}
-
-/* What the mapping yields, under the fields that make it. */
-.param__result {
-  grid-column: 2;
-  margin: -6px 0 0;
-  font-family: var(--font-mono);
-  font-size: var(--text-sm);
-  color: var(--color-dim);
-  overflow-wrap: anywhere;
-}
-
-.param__result--failed {
-  color: var(--color-err);
-}
-
-/* Where a value comes from is a choice between two, so it is shown as two. */
-.source {
-  display: inline-flex;
-  flex: 0 0 auto;
-  border: 1px solid var(--color-outline);
-  border-radius: var(--radius-md);
-  overflow: hidden;
-}
-
-.source__side {
-  padding: 5px 10px;
-  border: 0;
-  background-color: transparent;
-  color: var(--color-dim);
-  font-family: var(--font-sans);
-  font-size: var(--text-sm);
-  cursor: pointer;
-  transition: background-color 120ms ease, color 120ms ease;
-}
-
-.source__side + .source__side {
-  border-left: 1px solid var(--color-outline);
-}
-
-.source__side:hover {
-  color: var(--color-fg);
-}
-
-.source__side--on {
-  background-color: var(--color-accent);
-  color: var(--color-onAccent);
-}
-
-.source__side:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: -2px;
-}
-
 /* -------------------------------------------------------------- confirming */
 
 .confirm__title {
@@ -1698,11 +1420,6 @@ onMounted(() => {
   .part__word {
     text-align: left;
     padding-top: 0;
-  }
-
-  .param {
-    grid-template-columns: minmax(0, 1fr);
-    align-items: start;
   }
 }
 </style>
