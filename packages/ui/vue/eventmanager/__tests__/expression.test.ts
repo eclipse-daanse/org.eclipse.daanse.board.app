@@ -29,6 +29,7 @@ import { EventManager } from 'org.eclipse.daanse.board.app.lib.events'
 import { identifier as PAGE_REGISTRY } from 'org.eclipse.daanse.board.app.lib.api.page'
 import { identifier as WIDGET_REPOSITORY } from 'org.eclipse.daanse.board.app.lib.api.widget'
 import EventManagerUI from '../src/components/EventManagerUI.vue'
+import ActionArgument from '../src/components/ActionArgument.vue'
 
 const ROWS = [{ kasse: 'K1', valueNum: 3 }]
 
@@ -108,30 +109,34 @@ afterEach(() => {
   document.body.innerHTML = ''
 })
 
+const argument = (wrapper: any, index: number) => wrapper.findAllComponents(ActionArgument)[index].vm as any
+
 const resultLine = () => document.querySelector('.param__result')
 
 describe('the expression of a parameter taken from the event', () => {
   it('is stored on the mapping, and a field chosen afterwards keeps it', async () => {
-    const { vm } = await dialogOn(new EventManager(registry as any))
+    const { wrapper, vm } = await dialogOn(new EventManager(registry as any))
 
-    vm.updateParameterMapping(1, 'row.valueNum')
+    argument(wrapper, 1).setPath('row.valueNum')
     expect(vm.newMapping.actions[0].payloadMapping).toEqual([{ payloadPath: 'row.valueNum', argIndex: 1 }])
 
-    vm.updateParameterExpression(1, 'value * 100')
-    vm.updateParameterMapping(1, 'rowIndex')
+    argument(wrapper, 1).setExpression('value * 100')
+    await flushPromises()
+    argument(wrapper, 1).setPath('rowIndex')
     expect(vm.newMapping.actions[0].payloadMapping).toEqual([
       { payloadPath: 'rowIndex', argIndex: 1, expression: 'value * 100' },
     ])
 
-    vm.updateParameterExpression(1, '')
+    argument(wrapper, 1).setExpression('')
     expect(vm.newMapping.actions[0].payloadMapping).toEqual([{ payloadPath: 'rowIndex', argIndex: 1 }])
   })
 
   it('shows its result for a sample payload built from the source’s first row', async () => {
-    const { vm } = await dialogOn(new EventManager(registry as any))
+    const { wrapper } = await dialogOn(new EventManager(registry as any))
 
-    vm.updateParameterMapping(1, 'row.valueNum')
-    vm.updateParameterExpression(1, 'value * 100')
+    argument(wrapper, 1).setPath('row.valueNum')
+    await flushPromises()
+    argument(wrapper, 1).setExpression('value * 100')
     await flushPromises()
 
     expect(document.querySelector('input[placeholder="value * 100"]')).not.toBeNull()
@@ -164,10 +169,11 @@ describe('the expression of a parameter taken from the event', () => {
   })
 
   it('says so when it fails', async () => {
-    const { vm } = await dialogOn(new EventManager(registry as any))
+    const { wrapper } = await dialogOn(new EventManager(registry as any))
 
-    vm.updateParameterMapping(1, 'row.valueNum')
-    vm.updateParameterExpression(1, 'value.missing.deeper')
+    argument(wrapper, 1).setPath('row.valueNum')
+    await flushPromises()
+    argument(wrapper, 1).setExpression('value.missing.deeper')
     await flushPromises()
 
     expect(resultLine()?.classList.contains('param__result--failed')).toBe(true)

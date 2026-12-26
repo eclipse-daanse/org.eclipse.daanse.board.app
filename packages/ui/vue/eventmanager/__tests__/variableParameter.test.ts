@@ -28,6 +28,7 @@ import { identifier as PAGE_REGISTRY } from 'org.eclipse.daanse.board.app.lib.ap
 import { identifier as VARIABLE_REPOSITORY } from 'org.eclipse.daanse.board.app.lib.api.variable'
 import variableActionsEcore from '../../../../lib/repository/variable/model/VariableActions.ecore?raw'
 import EventManagerUI from '../src/components/EventManagerUI.vue'
+import ActionArgument from '../src/components/ActionArgument.vue'
 
 vi.mock('org.eclipse.daanse.board.app.ui.vue.composables', async (importOriginal) => {
   const actual = (await importOriginal()) as any
@@ -38,6 +39,8 @@ const GLOBALS = [
   ['Wind', { type: 'ConstantVariable' }],
   ['Temperatur', { type: 'ComputedVariable' }],
 ]
+
+const argument = (wrapper: any, index: number) => wrapper.findAllComponents(ActionArgument)[index].vm as any
 
 async function dialog() {
   const actions = new EventActionsRegistry()
@@ -90,21 +93,21 @@ describe('a parameter declared as naming a variable', () => {
   })
 
   it('lists the global variables, by name with their type', async () => {
-    const { vm } = await dialog()
-    expect(vm.getParameterValueSource(0)).toBe('manual')
-    expect(vm.variableOptions).toEqual([
+    const { wrapper } = await dialog()
+    expect(argument(wrapper, 0).source).toBe('manual')
+    expect(argument(wrapper, 0).variableOptions).toEqual([
       { text: 'Temperatur (ComputedVariable)', value: 'Temperatur' },
       { text: 'Wind (ConstantVariable)', value: 'Wind' },
     ])
     expect(document.querySelector('.param__variable')).not.toBeNull()
     /* The other parameter is taken from the event, as before. */
-    expect(vm.getParameterValueSource(1)).toBe('payload')
+    expect(argument(wrapper, 1).source).toBe('payload')
   })
 
   it('writes the chosen variable’s name into the mapping', async () => {
     const { wrapper, vm, manager } = await dialog()
     wrapper.findComponent('.param__variable' as any).vm.$emit('update:modelValue', 'Wind')
-    vm.updateParameterMapping(1, 'value')
+    argument(wrapper, 1).setPath('value')
     vm.addMapping()
 
     const [rule] = manager.getAllMappings()
@@ -113,8 +116,8 @@ describe('a parameter declared as naming a variable', () => {
   })
 
   it('still takes the name of a variable that does not exist yet', async () => {
-    const { vm, manager } = await dialog()
-    vm.updateManualParameterValue(0, 'Böen')
+    const { wrapper, vm, manager } = await dialog()
+    argument(wrapper, 0).setManual('Böen')
     vm.addMapping()
     expect(manager.getAllMappings()[0].actions![0].actionArgs![0]).toBe('Böen')
   })

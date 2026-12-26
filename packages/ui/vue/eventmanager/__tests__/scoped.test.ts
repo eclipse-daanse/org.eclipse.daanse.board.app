@@ -29,6 +29,7 @@ import {
 } from 'org.eclipse.daanse.board.app.lib.api.events'
 import { identifier as PAGE_REGISTRY } from 'org.eclipse.daanse.board.app.lib.api.page'
 import EventManagerUI from '../src/components/EventManagerUI.vue'
+import ActionArgument from '../src/components/ActionArgument.vue'
 import WidgetEventsTab from '../src/components/WidgetEventsTab.vue'
 
 const RULES = [
@@ -260,7 +261,8 @@ describe('a parameter of an action', () => {
     const action = vm.newMapping.actions[vm.newMapping.actions.length - 1]
     action.targetContext = 'widget'
     action.actionName = 'setValue'
-    if (source) vm.setParameterValueSource(0, source)
+    await flushPromises()
+    if (source) (wrapper.findComponent(ActionArgument).vm as any).setSource(source)
     await flushPromises()
     const row = document.querySelector('.param')
     const inputs = row?.querySelectorAll('input') ?? []

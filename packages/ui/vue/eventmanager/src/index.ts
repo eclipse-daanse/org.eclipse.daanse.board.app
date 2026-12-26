@@ -90,5 +90,8 @@ export function deactivate({ services }: ActivationContext) {
 
 export { EventManagerUI, WidgetEventsTab }
 
+/* For the editor an action provider brings (#1617): one argument, as the dialog shows it. */
+export { default as ActionArgument } from './components/ActionArgument.vue'
+
 /* Its texts - collected by lib.i18next, see src/i18n. */
 export { EventmanagerTranslations } from './i18n'
