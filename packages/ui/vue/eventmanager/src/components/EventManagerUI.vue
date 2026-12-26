@@ -555,17 +555,26 @@ const addMapping = () => {
   editingMappingId.value = null
 }
 
+const copyAction = (action: ActionDefinition): ActionDefinition => ({
+  ...action,
+  ...(action.actionArgs && { actionArgs: [...action.actionArgs] }),
+  ...(action.payloadMapping && { payloadMapping: action.payloadMapping.map((each) => ({ ...each })) }),
+})
+
 const editMapping = (mapping: EventActionMapping) => {
   editingMappingId.value = mapping.id
 
-  // Convert legacy format to actions array
-  const actions = getMappingActions(mapping)
+  /*
+   * A copy: the manager hands out the rule it runs, and the form writes into
+   * what it is given. Only saving changes the rule (#1618).
+   */
+  const actions = getMappingActions(mapping).map(copyAction)
 
   newMapping.value = {
     context: mapping.context,
     contextId: mapping.contextId,
     eventType: mapping.eventType,
-    conditions: mapping.conditions || [],
+    conditions: (mapping.conditions || []).map((condition) => Object.assign(new Condition(), condition)),
     actions: actions.length > 0 ? actions : [{
       targetContext: 'widget',
       actionName: '',
