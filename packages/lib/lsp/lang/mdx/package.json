@@ -32,7 +32,7 @@
     "org.eclipse.daanse.board.app.lib.lsp.server": "^0.0.1-next.1",
     "@codemirror/autocomplete": "~6.20.4",
     "@codemirror/state": "~6.7.6",
-    "@codemirror/view": "~6.44.3"
+    "@codemirror/view": "~6.44.5"
   },
   "devDependencies": {
     "langium-cli": "~4.5.0",
